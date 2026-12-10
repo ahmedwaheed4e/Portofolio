@@ -1,4 +1,4 @@
-import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js';
+import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js?v=8';
 import { living } from './living.js';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';

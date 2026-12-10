@@ -149,22 +149,28 @@ export function justify(wall) {
 
 // ظهور العناصر مع السكرول، وكلام أول رأي بينوّر كلمة كلمة
 export function reveal(root) {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10%' });
-  root.querySelectorAll('.rv:not(.on)').forEach((x) => io.observe(x));
+  const watch = (rootMargin) => { const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); o.unobserve(e.target); } }), { rootMargin }); return o; };
+  const io = watch('0px 0px -10%');
+  // آخر سكشن ممكن مايطلعش لفوق كفاية على الشاشات الصغيرة، فبيظهر أول ما يدخل الشاشة
+  const end = watch('0px 0px 40px');
+  const last = [...root.querySelectorAll('.sec')].at(-1);
+  root.querySelectorAll('.rv:not(.on)').forEach((x) => (last?.contains(x) ? end : io).observe(x));
   const quotes = [...root.querySelectorAll('.quote:first-child blockquote')];
   let raf = 0;
   const light = () => {
     raf = 0;
+    const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 120;
+    if (bottom) last?.querySelectorAll('.rv:not(.on)').forEach((x) => x.classList.add('on'));
     for (const q of quotes) {
       const r = q.getBoundingClientRect(), ws = q.children;
-      const p = (innerHeight * 0.92 - r.top) / (innerHeight * 0.4);
+      const p = bottom ? 2 : (innerHeight * 0.92 - r.top) / (innerHeight * 0.4);
       for (let i = 0; i < ws.length; i++) ws[i].style.opacity = Math.max(0.18, Math.min(1, p * (ws.length + 2) - i));
     }
   };
   const ask = () => { raf ||= requestAnimationFrame(light); };
   addEventListener('scroll', ask, { passive: true });
   light();
-  return () => { io.disconnect(); removeEventListener('scroll', ask); cancelAnimationFrame(raf); };
+  return () => { io.disconnect(); end.disconnect(); removeEventListener('scroll', ask); cancelAnimationFrame(raf); };
 }
 
 // ميل بسيط ولمعة تحت الماوس
