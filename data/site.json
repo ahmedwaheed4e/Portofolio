@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "fff61b4a696d",
+ "rev": "63d5b97b90a4",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -126,13 +126,6 @@
        "ar": "سوشيال ميديا",
        "en": "Social media"
       }
-     },
-     {
-      "id": "ads",
-      "name": {
-       "ar": "إعلانات",
-       "en": "Ads"
-      }
      }
     ],
     "items": [
@@ -161,7 +154,7 @@
      {
       "id": "w2",
       "on": true,
-      "featured": true,
+      "featured": false,
       "cat": "social",
       "ratio": 0.8,
       "title": {
@@ -206,7 +199,7 @@
       "id": "w4",
       "on": true,
       "featured": false,
-      "cat": "ads",
+      "cat": "social",
       "ratio": 1,
       "title": {
        "ar": "إعلان ممول",
@@ -253,7 +246,7 @@
      {
       "id": "w6",
       "on": true,
-      "featured": false,
+      "featured": true,
       "cat": "thumb",
       "ratio": 1.7778,
       "title": {
@@ -291,6 +284,182 @@
        "en": ""
       },
       "image": "125fb8375b6ae53d876c.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "885003a0",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "55a72367d6118dd36ac7.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "e03cbf17",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "449bef3bcf85af894b42.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "f5bcb455",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "85418df6873378cefcd4.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "76802d47",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "32cb16c688da3ab3b209.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "08900e58",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "03d1326f1cccbd712c40.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "98f36101",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "95ced39f907fccc86f5f.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "6cf7757a",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "615dc116ce6e5d66d4d6.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "90d5ba3c",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "6cb5a6aaab1f92a82eec.webp",
       "gallery": [],
       "link": ""
      }
@@ -368,7 +537,7 @@
     "id": "reviews",
     "type": "reviews",
     "on": true,
-    "tone": "accent",
+    "tone": "primary",
     "nav": {
      "ar": "آراء العملاء",
      "en": "Reviews"
@@ -586,6 +755,46 @@
     "e": "822126b152353c6dee429d1cf2474e58502142e9",
     "k": "OxUec2jBWcZ8BlRI9jjHew==",
     "p": "a38bb18ac02a27cc280f84df0dbff538e8f91ea3"
+   },
+   "55a72367d6118dd36ac7.webp": {
+    "w": 2000,
+    "h": 2500,
+    "p": "cabe90d1a7777b6eb7077b954899732147ffe608"
+   },
+   "449bef3bcf85af894b42.webp": {
+    "w": 1838,
+    "h": 2600,
+    "p": "a96ffd0e618c1c2143ff6004bcce7d9cbeab94c4"
+   },
+   "85418df6873378cefcd4.webp": {
+    "w": 1920,
+    "h": 1080,
+    "p": "08b893e10dcface5a488b31789bc22f41430ac50"
+   },
+   "32cb16c688da3ab3b209.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "812e5ae7062e53a80b827a73081ea536086c9c0c"
+   },
+   "03d1326f1cccbd712c40.webp": {
+    "w": 1920,
+    "h": 1080,
+    "p": "5df7bafe41a86590f52a7a4b22be8af75868ba16"
+   },
+   "95ced39f907fccc86f5f.webp": {
+    "w": 1920,
+    "h": 1080,
+    "p": "dfec674b979051d803c5971b82a8fcd1eb8568a3"
+   },
+   "615dc116ce6e5d66d4d6.webp": {
+    "w": 1920,
+    "h": 1080,
+    "p": "515a7f55cbd388819a19474605c78b142cbfaaab"
+   },
+   "6cb5a6aaab1f92a82eec.webp": {
+    "w": 1920,
+    "h": 1080,
+    "p": "d74e4d3b970b3ace1e44fdf3b92c6b627ebb86de"
    }
   },
   "ui": {
