@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "63d5b97b90a4",
+ "rev": "f4ae5ceea800",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -22,7 +22,8 @@
    },
    "look": {
     "straight": false
-   }
+   },
+   "textName": false
   },
   "seo": {
    "title": {
@@ -158,8 +159,8 @@
       "cat": "social",
       "ratio": 0.8,
       "title": {
-       "ar": "يوم المباراة",
-       "en": "Instagram post"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -202,8 +203,8 @@
       "cat": "social",
       "ratio": 1,
       "title": {
-       "ar": "إعلان ممول",
-       "en": "Paid ad"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -225,11 +226,11 @@
       "id": "w5",
       "on": true,
       "featured": false,
-      "cat": "social",
+      "cat": "thumb",
       "ratio": 0.5625,
       "title": {
-       "ar": "ستوري",
-       "en": "Story"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -272,8 +273,8 @@
       "cat": "social",
       "ratio": 0.8,
       "title": {
-       "ar": "كاروسيل",
-       "en": "Carousel"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -463,7 +464,16 @@
       "gallery": [],
       "link": ""
      }
-    ]
+    ],
+    "stage": {
+     "mode": "loop",
+     "speed": 70,
+     "reverse": true,
+     "size": 75,
+     "noPause": false,
+     "flat": false,
+     "noNames": true
+    }
    },
    {
     "id": "services",
@@ -536,7 +546,7 @@
    {
     "id": "reviews",
     "type": "reviews",
-    "on": true,
+    "on": false,
     "tone": "primary",
     "nav": {
      "ar": "آراء العملاء",
@@ -584,7 +594,7 @@
      "en": "I'm DragonX"
     },
     "text": {
-     "ar": "بصمم ثمنيلات وسوشيال ميديا وإعلانات. ببدأ من الفكرة: مين هيشوف التصميم، وإيه اللي لازم يفهمه في ثانية. بعدها ييجي الشكل.",
+     "ar": "بصمم صور مصغرة وسوشيال ميديا وإعلانات. ببدأ من الفكرة: مين هيشوف التصميم، وإيه اللي لازم يفهمه في ثانية. بعدها ييجي الشكل.",
      "en": "I design thumbnails, social media and ads. I start with the idea: who will see it, and what they need to get in one second. The look comes after."
     },
     "image": "",
