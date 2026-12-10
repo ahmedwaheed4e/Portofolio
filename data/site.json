@@ -1,0 +1,75 @@
+{
+  "v": 1,
+  "visibility": "public",
+  "rev": "starter",
+  "content": {
+    "brand": {
+      "name": "DragonX", "logo": "", "favicon": "",
+      "colors": { "primary": "#B71D29", "accent": "#E6D0AF", "light": "#FFFFFF", "dark": "#0D0D0D" },
+      "font": "alexandria", "langs": "both", "defaultLang": "ar"
+    },
+    "seo": {
+      "title": { "ar": "DragonX | ثمنيلات وتصميم سوشيال ميديا", "en": "DragonX | Thumbnails and social media design" },
+      "desc": { "ar": "ثمنيلات يوتيوب وتصميمات سوشيال ميديا وإعلانات. شوف الأعمال وابعت فكرتك.", "en": "YouTube thumbnails, social media design and ad creatives. See the work and send your idea." },
+      "image": ""
+    },
+    "contact": {
+      "whatsapp": "",
+      "waText": { "ar": "أهلاً DragonX، شوفت أعمالك وعندي مشروع محتاج أتكلم معاك فيه.", "en": "Hi DragonX, I saw your work and have a project to discuss." },
+      "cta": { "ar": "ابعت على واتساب", "en": "Message on WhatsApp" },
+      "email": "", "socials": []
+    },
+    "gate": {
+      "title": { "ar": "بجهّز أعمال جديدة", "en": "New work is on its way" },
+      "text": { "ar": "الموقع مقفول مؤقتاً وأنا بحدّثه. لو عندك شغل مستعجل ابعتلي.", "en": "The site is closed for a short update. If your project can't wait, message me." },
+      "showWhatsapp": true
+    },
+    "sections": [
+      { "id": "home", "type": "hero", "on": true, "tone": "primary", "nav": { "ar": "", "en": "" },
+        "title": { "ar": "تصميم يوقّف السكرول", "en": "Design that stops the scroll" },
+        "text": { "ar": "ثمنيلات يوتيوب وتصميمات سوشيال وإعلانات، بتوصّل الفكرة قبل ما حد يقرا العنوان.", "en": "YouTube thumbnails, social posts and ads that land the idea before anyone reads the title." },
+        "workLabel": { "ar": "شوف الأعمال", "en": "See the work" }, "stats": [] },
+      { "id": "work", "type": "work", "on": true, "tone": "dark",
+        "nav": { "ar": "الأعمال", "en": "Work" }, "title": { "ar": "الأعمال", "en": "Work" },
+        "text": { "ar": "افتح أي ثمنيل وصغّره لحجم الفيد، وشوف هل الفكرة لسه واصلة.", "en": "Open any thumbnail, shrink it to feed size, and see if the idea still reads." },
+        "categories": [
+          { "id": "thumb", "name": { "ar": "ثمنيلات", "en": "Thumbnails" } },
+          { "id": "social", "name": { "ar": "سوشيال ميديا", "en": "Social media" } },
+          { "id": "ads", "name": { "ar": "إعلانات", "en": "Ads" } }
+        ],
+        "items": [
+          { "id": "w1", "on": true, "featured": true, "cat": "thumb", "ratio": 1.7778, "title": { "ar": "ثمنيل يوتيوب", "en": "YouTube thumbnail" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w2", "on": true, "featured": true, "cat": "social", "ratio": 0.8, "title": { "ar": "بوست إنستجرام", "en": "Instagram post" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w3", "on": true, "featured": true, "cat": "thumb", "ratio": 1.7778, "title": { "ar": "ثمنيل بودكاست", "en": "Podcast thumbnail" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w4", "on": true, "featured": false, "cat": "ads", "ratio": 1, "title": { "ar": "إعلان ممول", "en": "Paid ad" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w5", "on": true, "featured": false, "cat": "social", "ratio": 0.5625, "title": { "ar": "ستوري", "en": "Story" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w6", "on": true, "featured": false, "cat": "thumb", "ratio": 1.7778, "title": { "ar": "ثمنيل جيمنج", "en": "Gaming thumbnail" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" },
+          { "id": "w7", "on": true, "featured": false, "cat": "social", "ratio": 0.8, "title": { "ar": "كاروسيل", "en": "Carousel" }, "client": { "ar": "", "en": "" }, "text": { "ar": "", "en": "" }, "image": "", "gallery": [], "link": "" }
+        ] },
+      { "id": "services", "type": "services", "on": true, "tone": "dark",
+        "nav": { "ar": "الخدمات", "en": "Services" }, "title": { "ar": "أقدر أعملك إيه", "en": "What I can make for you" }, "text": { "ar": "", "en": "" },
+        "items": [
+          { "id": "s1", "on": true, "title": { "ar": "ثمنيلات يوتيوب", "en": "YouTube thumbnails" }, "text": { "ar": "فكرة واحدة واضحة لكل فيديو، مقروءة على أصغر شاشة.", "en": "One clear idea per video, readable on the smallest screen." }, "price": { "ar": "", "en": "" } },
+          { "id": "s2", "on": true, "title": { "ar": "تصميمات سوشيال ميديا", "en": "Social media design" }, "text": { "ar": "بوستات وستوريز وكاروسيل بشكل واحد يميّز صفحتك.", "en": "Posts, stories and carousels with one look that people recognise as yours." }, "price": { "ar": "", "en": "" } },
+          { "id": "s3", "on": true, "title": { "ar": "تصميمات إعلانات", "en": "Ad creatives" }, "text": { "ar": "تصميم الإعلان بكل المقاسات اللي حملتك محتاجاها.", "en": "Your ad designed in every size the campaign needs." }, "price": { "ar": "", "en": "" } }
+        ] },
+      { "id": "reviews", "type": "reviews", "on": true, "tone": "accent",
+        "nav": { "ar": "آراء العملاء", "en": "Reviews" }, "title": { "ar": "كلام العملاء", "en": "What clients say" }, "text": { "ar": "", "en": "" },
+        "items": [
+          { "id": "r1", "on": true, "sample": true, "name": "اسم العميل", "role": { "ar": "صاحب قناة أو شركة", "en": "Channel or company" }, "text": { "ar": "هنا هيظهر أول رأي، وبيتعرض بخط كبير. اختار أقوى رأي عندك وحطه في الأول.", "en": "Your first review shows here in large type. Put your strongest one first." }, "rating": 5, "photo": "", "shot": "", "link": "" },
+          { "id": "r2", "on": true, "sample": true, "name": "اسم العميل", "role": { "ar": "", "en": "" }, "text": { "ar": "تقدر تضيف صورة العميل، أو سكرين شوت من المحادثة.", "en": "You can add the client's photo or a screenshot of the chat." }, "rating": 0, "photo": "", "shot": "", "link": "" },
+          { "id": "r3", "on": true, "sample": true, "name": "اسم العميل", "role": { "ar": "", "en": "" }, "text": { "ar": "الأمثلة دي مش بتظهر للزوار، بتشوفها إنت بس في المعاينة.", "en": "Visitors never see these examples. They only show in your preview." }, "rating": 0, "photo": "", "shot": "", "link": "" }
+        ] },
+      { "id": "about", "type": "text", "on": true, "tone": "dark",
+        "nav": { "ar": "عني", "en": "About" }, "title": { "ar": "أنا DragonX", "en": "I'm DragonX" },
+        "text": { "ar": "بصمم ثمنيلات وسوشيال ميديا وإعلانات. ببدأ من الفكرة: مين هيشوف التصميم، وإيه اللي لازم يفهمه في ثانية. بعدها ييجي الشكل.", "en": "I design thumbnails, social media and ads. I start with the idea: who will see it, and what they need to get in one second. The look comes after." },
+        "image": "", "button": { "ar": "", "en": "" }, "link": "" },
+      { "id": "faq", "type": "faq", "on": false, "tone": "dark",
+        "nav": { "ar": "", "en": "" }, "title": { "ar": "أسئلة متكررة", "en": "Common questions" }, "text": { "ar": "", "en": "" }, "items": [] },
+      { "id": "contact", "type": "contact", "on": true, "tone": "primary",
+        "nav": { "ar": "تواصل", "en": "Contact" }, "title": { "ar": "عندك فيديو أو حملة جاية؟", "en": "Got a video or campaign coming up?" },
+        "text": { "ar": "ابعت الفكرة والمقاس والميعاد، ونبدأ من هناك.", "en": "Send the idea, the size and the deadline, and we'll start from there." } }
+    ],
+    "media": {}
+  }
+}

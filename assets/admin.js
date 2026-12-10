@@ -1,0 +1,642 @@
+import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
+
+const $ = (q, r = document) => r.querySelector(q);
+const root = $('#root');
+const uid = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const bi = (ar = '', en = '') => ({ ar, en });
+const clone = (x) => structuredClone(x);
+
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k in el && typeof v !== 'string') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+
+// ---------- الحالة ----------
+const S = {
+  repo: null,        // { owner, repo, token, branch }
+  content: null, visibility: 'public',
+  baseSha: null,     // نسخة site.json اللي التعديل مبني عليها
+  dirty: false, panel: 'start', busy: false,
+  pass: '', salt: '', key: null,
+  openItems: new Set(), tab: 'edit', device: 'desktop',
+};
+
+// ---------- تخزين المسودة على الجهاز ----------
+const db = await new Promise((ok, no) => {
+  // اسم منفصل لكل موقع على نفس الدومين
+  const r = indexedDB.open('portfolio-admin:' + new URL('./', location).pathname, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+});
+const idb = (m, fn) => new Promise((ok, no) => { const tx = db.transaction('kv', m); const r = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(r?.result); tx.onerror = tx.onabort = () => no(tx.error); });
+const kvGet = (k) => idb('readonly', (s) => s.get(k));
+const kvSet = (k, v) => idb('readwrite', (s) => s.put(v, k));
+const kvDel = (k) => idb('readwrite', (s) => s.delete(k));
+
+const credKey = 'portfolio-cred:' + new URL('./', location).pathname;
+const readCred = () => { try { return JSON.parse(sessionStorage.getItem(credKey) || localStorage.getItem(credKey)); } catch { return null; } };
+function writeCred(remember) {
+  const v = JSON.stringify({ owner: S.repo.owner, repo: S.repo.repo, token: S.repo.token, pass: S.pass, remember });
+  sessionStorage.setItem(credKey, v);
+  remember ? localStorage.setItem(credKey, v) : localStorage.removeItem(credKey);
+}
+const clearCred = () => { sessionStorage.removeItem(credKey); localStorage.removeItem(credKey); };
+
+// ---------- GitHub ----------
+async function gh(path, opt = {}) {
+  const { owner, repo, token } = S.repo;
+  let res;
+  try {
+    res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}${path}`, {
+      method: opt.method || 'GET', cache: 'no-store',
+      headers: { Authorization: `Bearer ${token}`, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      body: opt.body ? JSON.stringify(opt.body) : undefined,
+    });
+  } catch { throw new Error('مفيش اتصال بـ GitHub. راجع الإنترنت وجرّب تاني.'); }
+  if (!res.ok) {
+    const e = new Error({
+      401: 'المفتاح غلط أو انتهى. اعمل مفتاح جديد وادخل بيه.',
+      403: 'المفتاح مالوش صلاحية الكتابة، أو GitHub موقف الطلبات مؤقتاً. اتأكد إن Contents على Read and write.',
+      404: 'الريبو مش موجود أو المفتاح مش شايفه. راجع الاسم والصلاحيات.',
+      409: 'حصل تعديل تاني على الريبو في نفس الوقت. جرّب تاني.',
+      422: 'GitHub رفض التعديل. حدّث الصفحة وجرّب تاني، ومسودتك محفوظة.',
+    }[res.status] || `GitHub رد بخطأ ${res.status}. جرّب تاني كمان شوية.`);
+    e.status = res.status;
+    throw e;
+  }
+  return opt.raw ? res.arrayBuffer() : res.json();
+}
+const putBlob = async (bytes) => (await gh('/git/blobs', { method: 'POST', body: { content: toB64(bytes), encoding: 'base64' } })).sha;
+async function head() {
+  const ref = await gh(`/git/ref/heads/${S.repo.branch}`);
+  const commit = await gh(`/git/commits/${ref.object.sha}`);
+  const tree = await gh(`/git/trees/${commit.tree.sha}?recursive=1`);
+  return { commit: ref.object.sha, treeSha: commit.tree.sha, tree: tree.tree.filter((x) => x.type === 'blob') };
+}
+const decode = (buf) => new TextDecoder().decode(buf);
+
+// ---------- الصور ----------
+const urls = {};
+async function getBlob(name) {
+  const cached = await kvGet('media:' + name);
+  if (cached) return cached;
+  const m = S.content.media[name] || {};
+  let bytes;
+  if (S.repo && m.p) bytes = await gh(`/git/blobs/${m.p}`, { raw: true });
+  else if (S.repo && m.e && S.key && m.k === S.salt) bytes = await decryptBytes(S.key, await gh(`/git/blobs/${m.e}`, { raw: true }));
+  else {
+    const r = await fetch('uploads/' + name);
+    if (!r.ok) throw new Error('فيه صورة ناقصة ومش عارف أوصلها. احذفها وارفعها تاني.');
+    bytes = await r.arrayBuffer();
+  }
+  const blob = new Blob([bytes], { type: mimeOf(name) });
+  await kvSet('media:' + name, blob);
+  return blob;
+}
+async function loadUrls() {
+  await Promise.all([...usedMedia(S.content)].filter((n) => !urls[n]).map(async (n) => {
+    try { urls[n] = URL.createObjectURL(await getBlob(n)); } catch (e) { console.warn(n, e); }
+  }));
+}
+function usedMedia(c) {
+  const out = new Set();
+  (function walk(v, k) {
+    if (typeof v === 'string') { if (Object.hasOwn(c.media, v)) out.add(v); }
+    else if (v && typeof v === 'object') for (const x in v) if (!(v === c && x === 'media')) walk(v[x], x);
+  })(c);
+  return out;
+}
+
+async function addImage(file, { max = 2000, jpeg = false } = {}) {
+  if (!/^image\/(png|jpeg|webp|gif|svg\+xml|avif|bmp)$/.test(file.type)) throw new Error(`"${file.name}" مش صورة مدعومة. استخدم PNG أو JPG أو WebP.`);
+  let blob = file, ext = { 'image/svg+xml': 'svg', 'image/gif': 'gif' }[file.type], w, height;
+  if (ext && !jpeg) {
+    const el = new Image();
+    el.src = URL.createObjectURL(file);
+    await el.decode();
+    w = el.naturalWidth || 512; height = el.naturalHeight || 512;
+  } else {
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch { throw new Error(`"${file.name}" مش راضي يفتح. احفظه PNG أو JPG وجرّب تاني.`); }
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    w = Math.round(bmp.width * k); height = Math.round(bmp.height * k);
+    const c = h('canvas', { width: w, height });
+    const g = c.getContext('2d');
+    if (jpeg) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, height); }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, 0, 0, w, height);
+    blob = await new Promise((r) => c.toBlob(r, jpeg ? 'image/jpeg' : 'image/webp', 0.88));
+    ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[blob.type];
+    const own = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }[file.type];
+    if (k === 1 && !jpeg && own && file.size <= blob.size) { blob = file; ext = own; }
+  }
+  if (blob.size > 20e6) throw new Error(`"${file.name}" أكبر من 20 ميجا. صغّره وجرّب تاني.`);
+  const name = `${uid(10)}.${ext}`;
+  await kvSet('media:' + name, new Blob([await blob.arrayBuffer()], { type: mimeOf(name) }));
+  S.content.media[name] = { w, h: height };
+  urls[name] = URL.createObjectURL(blob);
+  return name;
+}
+
+// ---------- المسودة والمعاينة ----------
+const repoId = () => (S.repo ? `${S.repo.owner}/${S.repo.repo}`.toLowerCase() : null);
+const saveDraft = () => kvSet('draft', { content: S.content, baseSha: S.baseSha, repo: repoId(), dirty: S.dirty, visibility: S.visibility });
+let timer;
+function touched() {
+  S.dirty = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => { saveDraft().catch(() => toast('المسودة ماتحفظتش على الجهاز. نزّل نسخة احتياطية.')); pushPreview(); }, 180);
+  paintBar();
+}
+function pushPreview() { $('iframe')?.contentWindow?.postMessage({ type: 'content', content: S.content, urls }, location.origin); }
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.source !== $('iframe')?.contentWindow) return;
+  if (e.data.type === 'ready') pushPreview();
+  if (e.data.type === 'edit') {
+    let id = e.data.id;
+    if (e.data.work) {
+      id = S.content.sections.find((s) => s.type === 'work' && s.items.some((w) => w.id === e.data.work))?.id || id;
+      S.openItems.add(e.data.work);
+    }
+    go('sec:' + id, false);
+    if (e.data.work) $(`[data-item="${CSS.escape(e.data.work)}"]`)?.scrollIntoView({ block: 'start' });
+  }
+});
+addEventListener('beforeunload', (e) => { if (S.busy) e.preventDefault(); });
+
+// ---------- رسائل ----------
+let toastTimer;
+function toast(msg, action) {
+  const el = $('#toast');
+  el.replaceChildren(msg, ...(action ? [h('button', { type: 'button', onclick: () => { el.classList.remove('on'); action.run(); } }, action.label)] : []));
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), action ? 8000 : 4500);
+}
+// بترجع null لو المستخدم لغى
+function ask({ title, text, ok, cancel = 'إلغاء', body, read = () => true }) {
+  const d = $('#dlg');
+  return new Promise((done) => {
+    let result = null;
+    const err = h('p', { class: 'err', role: 'alert' });
+    d.replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); try { result = read(); d.close(); } catch (x) { err.textContent = x.message; } } },
+      h('h2', {}, title), text && h('p', {}, text), body, body && err,
+      h('div', { class: 'row' }, h('button', { class: 'b main' }, ok), h('button', { class: 'b', type: 'button', onclick: () => d.close() }, cancel))));
+    d.onclose = () => done(result);
+    d.showModal();
+  });
+}
+
+// ---------- كلمة السر ----------
+async function setPass(pass, salt) {
+  S.pass = pass; S.salt = salt || toB64(crypto.getRandomValues(new Uint8Array(16)));
+  S.key = await deriveKey(pass, S.salt);
+  if (S.repo) writeCred(!!readCred()?.remember);
+}
+function newPass() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const pick = () => { let b; do b = crypto.getRandomValues(new Uint8Array(1))[0]; while (b >= 248); return abc[b % 31]; };
+  return Array.from({ length: 4 }, () => Array.from({ length: 4 }, pick).join('')).join('-');
+}
+function askPass(title, ok) {
+  const input = h('input', { value: S.pass || newPass(), dir: 'ltr', autocomplete: 'off', spellcheck: 'false' });
+  return ask({ title, ok,
+    text: 'الزوار هيشوفوا صفحة "بجهّز أعمال جديدة". اللي معاه كلمة السر بس يقدر يدخل.\nاحفظها عندك: من غيرها مش هتعرف تفتح المحتوى من جهاز تاني.',
+    body: h('label', { class: 'f' }, h('span', {}, 'كلمة السر'), input),
+    read: () => { const v = input.value.trim(); if (v.length < 12) throw new Error('لازم 12 حرف على الأقل، علشان محدش يعرف يخمنها.'); return v; } });
+}
+
+// ---------- النشر ----------
+const siteUrl = () => {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return new URL('./', location).href;
+  if (!S.repo) return '';
+  const { owner, repo } = S.repo;
+  return repo.toLowerCase() === `${owner}.github.io`.toLowerCase() ? `https://${owner}.github.io/` : `https://${owner}.github.io/${repo}/`;
+};
+function metaBlock(c, vis) {
+  const pick = (v) => v[c.brand.langs === 'en' || c.brand.defaultLang === 'en' ? 'en' : 'ar'] || v.ar || v.en;
+  if (vis === 'private') return `<title>${esc(c.brand.name)}</title>\n<meta name="robots" content="noindex">`;
+  const title = esc(pick(c.seo.title) || c.brand.name), desc = esc(pick(c.seo.desc)), url = esc(siteUrl());
+  return [`<title>${title}</title>`, `<meta name="description" content="${desc}">`, `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="${title}">`, `<meta property="og:description" content="${desc}">`, `<meta property="og:url" content="${url}">`,
+    ...(c.seo.image ? [`<meta property="og:image" content="${url}uploads/${esc(c.seo.image)}">`, `<meta name="twitter:card" content="summary_large_image">`] : [])].join('\n');
+}
+
+async function publish(vis) {
+  if (S.busy) return;
+  if (!S.repo) return go('repo');
+  clearTimeout(timer);
+  S.busy = true;
+  paintBar('بجهّز الملفات…');
+  try {
+    if (vis === 'private' && !S.key) throw new Error('حدد كلمة السر الأول.');
+    const c = clone(S.content);
+    const before = JSON.stringify(S.content);
+    const now = await head();
+    const site = now.tree.find((x) => x.path === 'data/site.json');
+    const index = now.tree.find((x) => x.path === 'index.html');
+    if (!index) throw new Error('ملف index.html مش موجود في الريبو. ارفع ملفات المشروع الأول.');
+    if (site && site.sha !== S.baseSha) {
+      const yes = await ask({ title: 'فيه نسخة أحدث على GitHub', text: 'الموقع اتعدل من جهاز تاني بعد ما فتحت اللوحة هنا. لو كملت، نسختك دي هتحل مكانها.', ok: 'انشر نسختي', cancel: 'ارجع' });
+      if (!yes) return;
+    }
+    // نحذف من السجل الصور اللي ماعادتش مستخدمة
+    const used = usedMedia(c);
+    for (const n in c.media) if (!used.has(n)) delete c.media[n];
+
+    const entries = [], want = new Set(), open = alwaysPlain(c);
+    let i = 0;
+    for (const n of used) {
+      paintBar(`برفع الصور ${++i} من ${used.size}`);
+      const m = c.media[n];
+      const plain = vis === 'public' || open.has(n);
+      const path = `uploads/${n}${plain ? '' : '.enc'}`;
+      let sha;
+      if (plain) sha = m.p ||= await putBlob(await (await getBlob(n)).arrayBuffer());
+      else {
+        if (!m.e || m.k !== S.salt) { m.e = await putBlob(await encryptBytes(S.key, await (await getBlob(n)).arrayBuffer())); m.k = S.salt; }
+        sha = m.e;
+      }
+      want.add(path);
+      if (now.tree.find((x) => x.path === path)?.sha !== sha) entries.push({ path, mode: '100644', type: 'blob', sha });
+    }
+    for (const x of now.tree) if (/^uploads\/[0-9a-f]{20}\.\w+(\.enc)?$/.test(x.path) && !want.has(x.path)) entries.push({ path: x.path, mode: '100644', type: 'blob', sha: null });
+
+    paintBar('بنشر…');
+    const env = { v: 1, visibility: vis, rev: uid(6) };
+    if (vis === 'public') env.content = c;
+    else {
+      env.gate = { ...c.gate, brand: c.brand, cta: c.contact.cta, whatsapp: c.gate.showWhatsapp ? c.contact.whatsapp : '', waText: c.contact.waText };
+      env.enc = { salt: S.salt, iter: ITERATIONS, data: toB64(await encryptBytes(S.key, new TextEncoder().encode(JSON.stringify(c)))) };
+    }
+    const siteSha = await putBlob(new TextEncoder().encode(JSON.stringify(env, null, 1)));
+    entries.push({ path: 'data/site.json', mode: '100644', type: 'blob', sha: siteSha });
+    const html = decode(await gh(`/git/blobs/${index.sha}`, { raw: true }));
+    const next = html.replace(/<!--meta:start-->[\s\S]*?<!--meta:end-->/, () => `<!--meta:start-->\n${metaBlock(c, vis)}\n<!--meta:end-->`);
+    if (next !== html) entries.push({ path: 'index.html', mode: '100644', type: 'blob', sha: await putBlob(new TextEncoder().encode(next)) });
+
+    const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: now.treeSha, tree: entries } });
+    const commit = await gh('/git/commits', { method: 'POST', body: { message: 'Update site', tree: tree.sha, parents: [now.commit] } });
+    await gh(`/git/refs/heads/${S.repo.branch}`, { method: 'PATCH', body: { sha: commit.sha } });
+
+    // لو المستخدم كتب حاجة أثناء النشر، نسيبها كمسودة
+    const changed = JSON.stringify(S.content) !== before;
+    for (const n in c.media) if (S.content.media[n]) Object.assign(S.content.media[n], c.media[n]);
+    S.baseSha = siteSha; S.visibility = vis; S.dirty = changed;
+    await saveDraft();
+    watchLive(env.rev);
+    toast('اتنشر على GitHub. بيظهر على اللينك خلال دقيقة أو اتنين.');
+    if (S.panel === 'access' || S.panel === 'start') paintForm();
+  } catch (e) {
+    console.error(e);
+    await ask({ title: 'النشر ماكملش', text: `${e.message}\nتعديلاتك محفوظة على الجهاز.`, ok: 'تمام', cancel: 'إغلاق' });
+  } finally { S.busy = false; paintBar(); }
+}
+
+// نتأكد إن النسخة الجديدة وصلت للينك فعلاً
+let liveNote = '', watching = '';
+async function watchLive(rev) {
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  watching = rev; liveNote = 'مستني التحديث يوصل للينك…'; paintBar();
+  for (let i = 0; i < 40 && watching === rev; i++) {
+    await new Promise((r) => setTimeout(r, 6000));
+    try {
+      const r = await (await fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      if (r.rev === rev && watching === rev) { liveNote = 'آخر نشر ظاهر على اللينك'; paintBar(); return toast('التحديث ظهر على اللينك.'); }
+    } catch {}
+  }
+  if (watching === rev) { liveNote = 'لسه ماوصلش للينك. راجع تبويب Actions في الريبو.'; paintBar(); }
+}
+
+async function goPrivate() {
+  const pass = await askPass('تقفل الموقع؟', 'اقفل الموقع');
+  if (!pass) return;
+  if (pass !== S.pass || !S.key) await setPass(pass);
+  await publish('private');
+}
+async function goPublic() {
+  const c = S.content;
+  const missing = !c.contact.whatsapp && !c.contact.email ? '\nلسه ماحطتش رقم واتساب ولا إيميل، فالعميل مش هيعرف يوصلك.' : '';
+  if (await ask({ title: 'تفتح الموقع للجميع؟', text: `أي حد معاه اللينك هيشوف الموقع بآخر تعديلاتك.${missing}`, ok: 'افتح الموقع' })) await publish('public');
+}
+
+// ---------- الحقول ----------
+const field = (label, el, hint) => h('label', { class: 'f' }, h('span', {}, label), el, hint && h('span', { class: 'hint', style: 'font-weight:400' }, hint));
+const set = (o, k, after) => (e) => { o[k] = e.target.value; after?.(); touched(); };
+const text = (o, k, label, p = {}) => field(label, h('input', { value: o[k] ?? '', dir: p.ltr ? 'ltr' : 'auto', type: p.type || 'text', placeholder: p.ph, oninput: set(o, k, p.after) }), p.hint);
+function both(o, k, label, p = {}) {
+  o[k] ||= bi();
+  const langs = S.content.brand.langs === 'both' ? ['ar', 'en'] : [S.content.brand.langs];
+  const one = (l) => {
+    const el = h(p.long ? 'textarea' : 'input', { dir: l === 'ar' ? 'rtl' : 'ltr', lang: l, 'aria-label': `${label} ${l === 'ar' ? 'عربي' : 'English'}`, oninput: set(o[k], l, p.after) });
+    el.value = o[k][l] ?? '';
+    return langs.length > 1 ? h('label', {}, h('span', {}, l === 'ar' ? 'عربي' : 'EN'), el) : el;
+  };
+  return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'bi' }, langs.map(one)), p.hint && h('span', { class: 'hint', style: 'font-weight:400' }, p.hint));
+}
+const select = (o, k, label, opts, after) => field(label, h('select', { onchange: set(o, k, after) }, opts.map(([v, l]) => h('option', { value: v, selected: o[k] === v }, l))));
+const check = (o, k, label, after) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; after?.(); touched(); } }), label);
+function color(o, k, label) {
+  const c = h('input', { type: 'color', value: o[k], 'aria-label': label });
+  const x = h('input', { value: o[k], dir: 'ltr', 'aria-label': `${label} HEX`, maxlength: '7' });
+  c.oninput = () => { o[k] = x.value = c.value.toUpperCase(); touched(); };
+  x.oninput = () => { const v = x.value.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{6}$/i.test(v)) { o[k] = c.value = v; touched(); } };
+  x.onblur = () => { x.value = o[k]; };
+  return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'color' }, c, x));
+}
+const pickFile = (label, onfiles, multiple) => h('label', { class: 'b' }, label, h('input', { type: 'file', accept: 'image/*', multiple: !!multiple, onchange: async (e) => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  try { await onfiles(files); } catch (x) { toast(x.message); }
+} }));
+function image(o, k, label, p = {}) {
+  return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'pic' },
+    o[k] && h('img', { src: urls[o[k]] || 'data:,', alt: '' }),
+    pickFile(o[k] ? 'غيّر الصورة' : 'ارفع صورة', async ([f]) => { if (!f) return; o[k] = await addImage(f, p); p.after?.(); touched(); paintForm(); }),
+    o[k] && h('button', { class: 'b bare', type: 'button', onclick: () => undoable('الصورة اتشالت', () => { o[k] = ''; }) }, 'شيل الصورة')),
+  p.hint && h('span', { class: 'hint', style: 'font-weight:400' }, p.hint));
+}
+function undoable(msg, fn) {
+  const before = clone(S.content);
+  fn(); touched(); paint();
+  toast(msg, { label: 'تراجع', run: () => { S.content = before; touched(); paint(); } });
+}
+function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; touched(); paint(); }
+
+function list(arr, { name, thumb, note, body, add, make }) {
+  return h('div', { class: 'f' },
+    h('div', { class: 'list' }, arr.map((it, i) => {
+      const id = it.id || (it.id = uid(4));
+      const title = h('b', {}, name(it) || 'من غير اسم');
+      const retitle = () => { title.textContent = name(it) || 'من غير اسم'; };
+      const inner = h('div');
+      const d = h('details', { class: 'item', 'data-item': id }, h('summary', {}, thumb?.(it) && h('img', { src: urls[thumb(it)] || 'data:,', alt: '' }), title, h('i', {}, it.on === false ? 'مخفي' : note?.(it) || '')), inner);
+      const fill = () => { if (!inner.childNodes.length) inner.append(...body(it, retitle).filter(Boolean), h('div', { class: 'row end' },
+        'on' in it && check(it, 'on', 'ظاهر', paintForm),
+        h('button', { class: 'b', type: 'button', disabled: i === 0, onclick: () => move(arr, i, -1) }, 'لفوق'),
+        h('button', { class: 'b', type: 'button', disabled: i === arr.length - 1, onclick: () => move(arr, i, 1) }, 'لتحت'),
+        h('button', { class: 'b bare', type: 'button', onclick: () => undoable('اتحذف', () => arr.splice(i, 1)) }, 'احذف'))); };
+      if (S.openItems.has(id)) { d.open = true; fill(); }
+      d.ontoggle = () => { d.open ? (S.openItems.add(id), fill()) : S.openItems.delete(id); };
+      return d;
+    })),
+    add && h('div', { class: 'row' }, h('button', { class: 'b', type: 'button', onclick: () => { const it = { id: uid(4), ...make() }; arr.push(it); S.openItems.add(it.id); touched(); paintForm(); $(`[data-item="${it.id}"]`)?.scrollIntoView({ block: 'nearest' }); } }, add)));
+}
+const label = (v) => (typeof v === 'string' ? v : v?.ar || v?.en || '');
+
+// ---------- السكاشن ----------
+const TYPES = { hero: 'البداية', work: 'الأعمال', services: 'الخدمات', reviews: 'آراء العملاء', text: 'نص وصورة', faq: 'الأسئلة', contact: 'التواصل' };
+const TONES = [['dark', 'الأسود'], ['primary', 'الأحمر (الأساسي)'], ['accent', 'البيج'], ['light', 'الأبيض']];
+const secName = (s) => (s.type === 'hero' ? TYPES.hero : '') || label(s.nav) || label(s.title) || TYPES[s.type];
+
+const EDIT = {
+  hero: (s) => [both(s, 'title', 'العنوان الكبير'), both(s, 'text', 'الوصف', { long: true }), both(s, 'workLabel', 'نص رابط الأعمال'),
+    h('p', { class: 'hint' }, 'الأعمال اللي في البداية هي اللي معلّم عليها "اعرضه في البداية"، وبيظهر أول 4. لو أقل من 3، الموقع بيكمّل من باقي الأعمال.'),
+    h('span', { class: 'lbl' }, 'أرقام (اختياري)'),
+    list(s.stats, { name: (x) => [x.value, label(x.label)].filter(Boolean).join(' '), add: 'ضيف رقم', make: () => ({ value: '', label: bi() }), body: (x, r) => [text(x, 'value', 'الرقم', { after: r }), both(x, 'label', 'بيعبّر عن إيه', { after: r })] })],
+  work: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
+    h('div', { class: 'pic' }, pickFile('ارفع أعمال (أكتر من صورة مرة واحدة)', async (files) => {
+      let n = 0; const bad = [];
+      for (const f of files) {
+        toast(`بجهّز ${++n} من ${files.length}`);
+        try {
+          const image = await addImage(f);
+          const m = S.content.media[image], r = m.w / m.h;
+          s.items.push({ id: uid(4), on: true, featured: false, cat: s.categories.find((c) => c.id === (r > 1.5 ? 'thumb' : 'social'))?.id || s.categories[0]?.id || '', ratio: r, title: bi(), client: bi(), text: bi(), image, gallery: [], link: '' });
+        } catch (e) { bad.push(e.message); }
+      }
+      touched(); paintForm();
+      toast(bad.length ? bad.join(' ') : `اتضاف ${files.length} عمل. افتح كل واحد واكتب اسمه.`);
+    }, true)),
+    h('p', { class: 'hint' }, 'الأعمال اللي من غير صورة بتظهر لك هنا بس، ومش بتظهر للزوار.'),
+    list(s.items, { name: (w) => label(w.title), thumb: (w) => w.image, note: (w) => (w.image ? (w.featured ? 'في البداية' : '') : 'ناقص صورة'), add: 'ضيف عمل فاضي',
+      make: () => ({ on: true, featured: false, cat: s.categories[0]?.id || '', ratio: 1.7778, title: bi(), client: bi(), text: bi(), image: '', gallery: [], link: '' }),
+      body: (w, r) => [image(w, 'image', 'الصورة'), both(w, 'title', 'الاسم', { after: r }), select(w, 'cat', 'القسم', s.categories.map((c) => [c.id, label(c.name)])), check(w, 'featured', 'اعرضه في البداية', paintForm),
+        both(w, 'client', 'العميل (اختياري)'), both(w, 'text', 'عن المشروع (اختياري)', { long: true }), text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
+        h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('div', { class: 'pic' }, (w.gallery ||= []).map((g, i) => h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', title: 'اضغط علشان تشيلها', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, h('img', { src: urls[g] || 'data:,', alt: '' }))),
+          pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
+    h('span', { class: 'lbl' }, 'الأقسام'),
+    list(s.categories, { name: (c) => label(c.name), add: 'ضيف قسم', make: () => ({ name: bi() }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r })] })],
+  services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
+    list(s.items, { name: (x) => label(x.title), add: 'ضيف خدمة', make: () => ({ on: true, title: bi(), text: bi(), price: bi() }), body: (x, r) => [both(x, 'title', 'الخدمة', { after: r }), both(x, 'text', 'الوصف', { long: true }), both(x, 'price', 'السعر (اختياري)')] })],
+  reviews: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
+    h('p', { class: 'hint' }, 'أول رأي بيتعرض بخط كبير. الأمثلة مش بتظهر للزوار.'),
+    list(s.items, { name: (r) => r.name, thumb: (r) => r.photo, note: (r) => (r.sample ? 'مثال' : ''), add: 'ضيف رأي عميل', make: () => ({ on: true, name: '', role: bi(), text: bi(), rating: 5, photo: '', shot: '', link: '' }),
+      body: (r, t) => r.sample ? [h('div', {}, h('button', { class: 'b main', type: 'button', onclick: () => { delete r.sample; Object.assign(r, { name: '', role: bi(), text: bi(), rating: 5 }); touched(); paintForm(); } }, 'اكتب رأي حقيقي مكانه'))] : [both(r, 'text', 'الرأي', { long: true }), text(r, 'name', 'اسم العميل', { after: t }), both(r, 'role', 'القناة أو الشركة'),
+        field('التقييم', h('select', { onchange: (e) => { r.rating = +e.target.value; touched(); } }, [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, 'نجمتين'], [1, 'نجمة'], [0, 'من غير نجوم']].map(([v, l]) => h('option', { value: String(v), selected: +r.rating === v }, l)))),
+        image(r, 'photo', 'صورة العميل', { max: 400 }), image(r, 'shot', 'سكرين شوت من المحادثة', { max: 1400, hint: 'غطّي أي رقم أو بيانات خاصة قبل ما ترفعها.' }), text(r, 'link', 'لينك العميل (اختياري)', { ltr: true, ph: 'https://' })] })],
+  text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
+  faq: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
+    list(s.items, { name: (x) => label(x.q), add: 'ضيف سؤال', make: () => ({ on: true, q: bi(), a: bi() }), body: (x, r) => [both(x, 'q', 'السؤال', { after: r }), both(x, 'a', 'الإجابة', { long: true })] })],
+  contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
+};
+
+// ---------- الصفحات ----------
+const PANELS = {
+  start() {
+    const c = S.content, w = c.sections.filter((s) => s.type === 'work'), r = c.sections.filter((s) => s.type === 'reviews');
+    const ready = w.flatMap((s) => s.items).filter((x) => x.image).length;
+    const said = r.flatMap((s) => s.items).filter((x) => !x.sample && (label(x.text) || x.shot)).length;
+    const todo = [['اللوجو', c.brand.logo, 'brand'], ['رقم الواتساب', waLink(c.contact.whatsapp), 'contact'], [`الأعمال${ready ? ` (${ready})` : ''}`, ready, 'sec:' + w[0]?.id], [`آراء العملاء${said ? ` (${said})` : ''}`, said, 'sec:' + r[0]?.id], ['صورة اللينك لما تبعته', c.seo.image, 'seo'], ['الربط مع GitHub', S.repo, 'repo']];
+    return ['قبل ما تبعت اللينك', h('ul', { class: 'todo' }, todo.map(([n, ok, p]) => h('li', {}, h('button', { class: ok ? 'ok' : '', type: 'button', onclick: () => go(p) }, n, h('span', {}, ok ? 'جاهز' : 'ناقص'))))),
+      h('p', { class: 'hint' }, 'تعديلاتك بتتحفظ على الجهاز ده لوحدها، والزوار مش بيشوفوها غير لما تدوس "انشر". اضغط على أي جزء في المعاينة علشان تعدله.')];
+  },
+  brand() {
+    const b = S.content.brand;
+    return ['الهوية', text(b, 'name', 'الاسم'), image(b, 'logo', 'اللوجو', { max: 800, hint: 'بيظهر على خلفية حمرا. الأفضل PNG أو SVG شفاف بلون فاتح.' }), image(b, 'favicon', 'أيقونة المتصفح', { max: 256, hint: 'صورة مربعة. لو فاضية هيستخدم اللوجو.' }),
+      h('div', { class: 'colors' }, color(b.colors, 'primary', 'الأساسي'), color(b.colors, 'accent', 'المساعد'), color(b.colors, 'light', 'الفاتح'), color(b.colors, 'dark', 'الغامق')),
+      select(b, 'font', 'الخط', Object.entries(FONTS).map(([k, v]) => [k, v[0]])),
+      select(b, 'langs', 'لغات الموقع', [['both', 'عربي وإنجليزي'], ['ar', 'عربي بس'], ['en', 'إنجليزي بس']], () => setTimeout(paintForm)),
+      b.langs === 'both' && select(b, 'defaultLang', 'اللغة اللي بيفتح بيها', [['ar', 'عربي'], ['en', 'إنجليزي']])];
+  },
+  contact() {
+    const k = S.content.contact;
+    return ['التواصل', text(k, 'whatsapp', 'رقم الواتساب', { ltr: true, type: 'tel', ph: '201000000000', hint: 'بكود الدولة ومن غير +، زي 20 لمصر.' }), both(k, 'cta', 'نص الزرار'), both(k, 'waText', 'الرسالة اللي بتتكتب للعميل تلقائياً', { long: true }), text(k, 'email', 'الإيميل (اختياري)', { ltr: true, type: 'email' }),
+      h('span', { class: 'lbl' }, 'لينكات السوشيال'), list(k.socials, { name: (x) => x.label, add: 'ضيف لينك', make: () => ({ label: '', url: '' }), body: (x, r) => [text(x, 'label', 'الاسم', { ph: 'Behance', after: r }), text(x, 'url', 'اللينك', { ltr: true, ph: 'https://' })] })];
+  },
+  seo() {
+    const s = S.content.seo;
+    return ['شكل اللينك', h('p', { class: 'hint' }, 'ده اللي بيظهر في واتساب وفيسبوك وجوجل لما تبعت اللينك.'), both(s, 'title', 'العنوان'), both(s, 'desc', 'الوصف', { long: true }), image(s, 'image', 'الصورة', { max: 1200, jpeg: true, hint: 'أفضل مقاس 1200×630.' })];
+  },
+  layout() {
+    const a = S.content.sections;
+    const add = (type, extra) => () => { const s = { id: 's' + uid(3), type, on: true, tone: 'dark', nav: bi(), title: bi('عنوان جديد', 'New title'), text: bi(), ...extra() }; const at = a.findIndex((x) => x.type === 'contact'); a.splice(at < 0 ? a.length : at, 0, s); touched(); go('sec:' + s.id); };
+    return ['ترتيب السكاشن', h('div', { class: 'list' }, a.map((s, i) => h('div', { class: 'item', style: 'padding-block:.6rem' }, h('div', { style: 'padding:0;gap:.25rem' }, h('b', {}, secName(s)), h('div', { class: 'row' }, check(s, 'on', 'ظاهر', paintSide),
+      h('button', { class: 'b', type: 'button', disabled: i === 0, onclick: () => move(a, i, -1) }, 'لفوق'), h('button', { class: 'b', type: 'button', disabled: i === a.length - 1, onclick: () => move(a, i, 1) }, 'لتحت'), h('button', { class: 'b bare', type: 'button', onclick: () => undoable('السكشن اتحذف', () => a.splice(i, 1)) }, 'احذف')))))),
+      h('span', { class: 'lbl' }, 'ضيف سكشن'), h('div', { class: 'row' }, h('button', { class: 'b', type: 'button', onclick: add('text', () => ({ image: '', button: bi(), link: '' })) }, 'نص وصورة'), h('button', { class: 'b', type: 'button', onclick: add('services', () => ({ items: [] })) }, 'خدمات أو باقات'), h('button', { class: 'b', type: 'button', onclick: add('work', () => ({ categories: [{ id: uid(4), name: bi('عام', 'General') }], items: [] })) }, 'أعمال'), h('button', { class: 'b', type: 'button', onclick: add('reviews', () => ({ items: [], tone: 'accent' })) }, 'آراء'), h('button', { class: 'b', type: 'button', onclick: add('faq', () => ({ items: [] })) }, 'أسئلة'))];
+  },
+  access() {
+    const g = S.content.gate, priv = S.visibility === 'private', link = priv && S.pass ? `${siteUrl()}#k=${encodeURIComponent(S.pass)}` : '';
+    const copy = async (v) => { try { await navigator.clipboard.writeText(v); toast('اللينك اتنسخ.'); } catch { toast('النسخ مش متاح هنا. حدد اللينك وانسخه.'); } };
+    return ['الخصوصية', h('p', {}, priv ? 'الموقع برايفت. الزوار شايفين صفحة القفل بس.' : 'الموقع متاح لأي حد معاه اللينك.'),
+      S.repo ? h('div', { class: 'row' }, h('button', { class: 'b main', type: 'button', disabled: S.busy, onclick: priv ? goPublic : goPrivate }, priv ? 'افتحه للجميع' : 'خليه برايفت'), priv && h('button', { class: 'b', type: 'button', disabled: S.busy, onclick: async () => { const p = await askPass('كلمة سر جديدة', 'غيّرها'); if (p && p !== S.pass) { await setPass(p); await publish('private'); } } }, 'غيّر كلمة السر')) : h('p', { class: 'hint' }, 'اربط GitHub الأول علشان تقفل الموقع أو تفتحه.'),
+      S.repo && h('div', { class: 'f' }, h('span', {}, 'لينك الموقع'), h('div', { class: 'link-box' }, siteUrl()), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => copy(siteUrl()) }, 'انسخ اللينك'))),
+      link && h('div', { class: 'f' }, h('span', {}, 'لينك خاص بيفتح الموقع وهو مقفول'), h('div', { class: 'link-box' }, link), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => copy(link) }, 'انسخ اللينك الخاص')), h('span', { class: 'hint', style: 'font-weight:400' }, 'أي حد معاه اللينك ده هيدخل، لحد ما تغيّر كلمة السر.')),
+      h('p', { class: 'hint' }, 'القفل بيشفّر النصوص والصور الحالية. اللي كان منشور قبل كده بيفضل في سجل الريبو على GitHub لو الريبو عام.'),
+      h('span', { class: 'lbl' }, 'صفحة القفل'), both(g, 'title', 'العنوان'), both(g, 'text', 'الرسالة', { long: true }), check(g, 'showWhatsapp', 'اعرض زرار الواتساب')];
+  },
+  repo() {
+    return ['GitHub والنسخ الاحتياطي', ...(S.repo ? [h('p', {}, 'مربوط بـ ', h('code', {}, `${S.repo.owner}/${S.repo.repo}`)), h('div', {}, h('button', { class: 'b', type: 'button', onclick: async () => {
+      if (await ask({ title: 'تسجّل خروج؟', text: S.dirty ? 'هيتمسح المفتاح وكلمة السر والمسودة من الجهاز ده. عندك تعديلات لسه مانشرتهاش وهتضيع.' : 'هيتمسح المفتاح وكلمة السر والمسودة من الجهاز ده.', ok: 'سجّل خروج' })) { clearTimeout(timer); clearCred(); await idb('readwrite', (s) => s.clear()); location.reload(); }
+    } }, 'سجّل خروج من الجهاز ده'))] : [h('p', {}, 'إنت بتجرّب على جهازك بس. اربط GitHub علشان تنشر.'), h('div', {}, h('button', { class: 'b main', type: 'button', onclick: () => setup() }, 'اربط GitHub'))]),
+    h('span', { class: 'lbl' }, 'نسخة احتياطية'), h('p', { class: 'hint' }, 'ملف واحد فيه كل النصوص والصور. الملف مش مشفّر.'),
+    h('div', { class: 'row' }, h('button', { class: 'b', type: 'button', onclick: backup }, 'نزّل نسخة'), h('label', { class: 'b', style: 'display:inline-flex;align-items:center;cursor:pointer' }, 'استرجع نسخة', h('input', { type: 'file', accept: '.json', style: 'width:1px;height:1px;opacity:0;position:absolute', onchange: restore })))];
+  },
+};
+
+async function backup() {
+  try {
+    const media = {};
+    for (const n of usedMedia(S.content)) media[n] = toB64(await (await getBlob(n)).arrayBuffer());
+    const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ kind: 'portfolio-backup', content: S.content, media })], { type: 'application/json' })), download: `portfolio-${new Date().toISOString().slice(0, 10)}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) { toast(e.message); }
+}
+const forget = (c) => { for (const n in c.media) c.media[n] = { w: c.media[n].w, h: c.media[n].h }; return c; };
+async function restore(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.kind !== 'portfolio-backup' || !Array.isArray(d.content?.sections)) throw 0;
+    if (!await ask({ title: 'تسترجع النسخة دي؟', text: 'هتحل مكان المسودة الحالية. الموقع نفسه مش هيتغير غير لما تنشر.', ok: 'استرجع' })) return;
+    for (const n in d.media) {
+      const blob = new Blob([Uint8Array.from(atob(d.media[n]), (c) => c.charCodeAt(0))], { type: mimeOf(n) });
+      await kvSet('media:' + n, blob);
+      urls[n] = URL.createObjectURL(blob);
+    }
+    S.content = forget(d.content);
+    touched(); paint(); toast('النسخة رجعت. راجعها وانشر.');
+  } catch { toast('الملف ده مش نسخة احتياطية من اللوحة.'); }
+}
+
+// ---------- الرسم ----------
+const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['repo', 'GitHub والنسخ']];
+function go(p, scroll = true) {
+  S.panel = p; S.tab = 'edit';
+  paintSide(); paintForm(true);
+  $('.shell').dataset.tab = S.tab; paintTabs();
+  if (scroll && p.startsWith('sec:')) $('iframe').contentWindow.postMessage({ type: 'goto', id: p.slice(4) }, location.origin);
+}
+function paint() { paintBar(); paintSide(); paintForm(); }
+function paintBar(progress) {
+  const bar = $('.bar');
+  if (!bar) return;
+  const priv = S.visibility === 'private';
+  const sub = progress || (S.busy ? $('.state span')?.textContent : !S.repo ? 'تجربة على جهازك، مش مربوط بـ GitHub' : S.dirty ? 'عندك تعديلات لسه مانشرتهاش' : liveNote || 'كل التعديلات منشورة');
+  bar.replaceChildren(
+    h('div', { class: 'state' }, h('b', {}, !S.repo ? 'مسودة' : priv ? 'الموقع برايفت' : 'الموقع متاح للجميع'), h('span', { role: 'status' }, sub)),
+    S.repo && h('a', { class: 'b bare', href: siteUrl(), target: '_blank', rel: 'noopener', style: 'color:#fff;display:inline-flex;align-items:center' }, 'افتح الموقع') || '',
+    S.repo ? h('button', { class: 'b', type: 'button', disabled: S.busy, onclick: priv ? goPublic : goPrivate }, priv ? 'افتحه للجميع' : 'خليه برايفت') : '',
+    h('button', { class: 'b main', type: 'button', disabled: S.busy || (!!S.repo && !S.dirty), onclick: () => (S.repo ? publish(S.visibility) : setup()) }, !S.repo ? 'اربط GitHub' : priv ? 'احفظ وهو مقفول' : 'انشر التعديلات'));
+}
+function paintSide() {
+  const btn = (id, name, dim) => h('button', { type: 'button', class: dim ? 'dim' : '', 'aria-current': String(S.panel === id), onclick: () => go(id) }, name + (dim ? ' (مخفي)' : ''));
+  $('.side').replaceChildren(h('h2', {}, 'الإعدادات'), ...NAV.map(([id, n]) => btn(id, n)), h('h2', {}, 'محتوى الموقع'), ...S.content.sections.map((s) => btn('sec:' + s.id, secName(s), !s.on)));
+}
+function paintForm(top) {
+  const el = $('.form'), y = el.scrollTop;
+  let parts;
+  if (S.panel.startsWith('sec:')) {
+    const s = S.content.sections.find((x) => 'sec:' + x.id === S.panel);
+    if (!s) { S.panel = 'layout'; paintSide(); parts = PANELS.layout(); }
+    else parts = [secName(s), ...EDIT[s.type](s), both(s, 'nav', 'الاسم في القائمة', { hint: 'سيبه فاضي لو مش عايزه يظهر في القائمة.' }), select(s, 'tone', 'لون الخلفية', TONES), check(s, 'on', 'السكشن ظاهر', paintSide)];
+  } else parts = PANELS[S.panel]();
+  el.replaceChildren(h('h1', {}, parts[0]), ...parts.slice(1).filter(Boolean));
+  el.scrollTop = top === true ? 0 : y;
+}
+function paintTabs() { document.querySelectorAll('.tabs .b').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === S.tab)); fit(); }
+// المعاينة بعرض شاشة حقيقي ومتصغرة على قد المساحة
+function fit() {
+  const f = $('.frame'), i = $('iframe');
+  if (!f || !f.clientWidth) return;
+  const w = S.device === 'mobile' ? 390 : Math.max(1280, f.clientWidth), k = Math.min(1, f.clientWidth / w);
+  Object.assign(i.style, { width: w + 'px', height: f.clientHeight / k + 'px', transform: `scale(${k})`, marginInline: `${Math.min(0, (f.clientWidth - w) / 2)}px` });
+}
+addEventListener('resize', fit);
+
+function shell() {
+  const dev = (id, n) => h('button', { class: 'b bare', type: 'button', 'data-d': id, 'aria-pressed': String(S.device === id), onclick: () => { S.device = id; document.querySelectorAll('[data-d]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === id)); fit(); } }, n);
+  const tab = (id, n) => h('button', { class: 'b', type: 'button', 'data-t': id, onclick: () => { S.tab = id; $('.shell').dataset.tab = id; paintTabs(); } }, n);
+  root.replaceChildren(h('div', { class: 'shell', 'data-tab': S.tab }, h('header', { class: 'bar' }), h('nav', { class: 'side', 'aria-label': 'أقسام اللوحة' }), h('div', { class: 'tabs' }, tab('edit', 'تعديل'), tab('view', 'معاينة')), h('main', { class: 'form' }),
+    h('section', { class: 'view', 'aria-label': 'المعاينة' }, h('div', { class: 'vtools' }, dev('desktop', 'كمبيوتر'), dev('mobile', 'موبايل'), h('span', { class: 'hint' }, 'اضغط على أي جزء علشان تعدله')), h('div', { class: 'frame' }, h('iframe', { src: 'index.html?preview', title: 'معاينة الموقع' })))));
+  paint(); paintTabs();
+}
+
+// ---------- الدخول ----------
+function guessRepo() {
+  const m = location.hostname.match(/^([\w-]+)\.github\.io$/);
+  return m ? { owner: m[1], repo: location.pathname.split('/').filter((x) => x && !x.endsWith('.html'))[0] || `${m[1]}.github.io` } : { owner: '', repo: '' };
+}
+function setup(message = '') {
+  const g = readCred() || guessRepo();
+  const f = { owner: h('input', { value: g.owner, dir: 'ltr', required: true, autocomplete: 'off', spellcheck: 'false' }), repo: h('input', { value: g.repo, dir: 'ltr', required: true, autocomplete: 'off', spellcheck: 'false' }), token: h('input', { type: 'password', dir: 'ltr', required: true, autocomplete: 'off', placeholder: 'github_pat_…' }), remember: h('input', { type: 'checkbox' }) };
+  const err = h('p', { class: 'err', role: 'alert' }, message), go = h('button', { class: 'b main' }, 'اربط وافتح اللوحة');
+  root.replaceChildren(h('div', { class: 'setup' }, h('h1', {}, 'اربط اللوحة بالريبو بتاعك'), h('p', {}, 'اللوحة بتعدّل الموقع بمفتاح من GitHub. من غير المفتاح محدش يقدر يغيّر حاجة، حتى لو فتح الصفحة دي.'),
+    h('form', { onsubmit: async (e) => {
+      e.preventDefault(); go.disabled = true; err.textContent = 'بتأكد من المفتاح…';
+      try { await connect({ owner: f.owner.value.trim(), repo: f.repo.value.trim(), token: f.token.value.trim() }, f.remember.checked); } catch (x) { S.repo = null; err.textContent = x.message; go.disabled = false; }
+    } }, h('div', { class: 'two' }, field('اسم حسابك', f.owner), field('اسم الريبو', f.repo)), field('المفتاح', f.token), h('label', { class: 'check' }, f.remember, 'افتكرني على الجهاز ده'), h('p', { class: 'hint' }, 'ماتعلّمش عليها لو الجهاز مش بتاعك.'), err, h('div', { class: 'row' }, go, h('button', { class: 'b', type: 'button', onclick: local }, 'جرّب من غير ربط'))),
+    h('details', {}, h('summary', { style: 'cursor:pointer;font-weight:500' }, 'أجيب المفتاح منين؟'), h('ol', { style: 'margin-top:.75rem' }, h('li', {}, 'افتح ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'صفحة المفاتيح على GitHub'), '.'), h('li', {}, 'في Repository access اختار Only select repositories وحدد ريبو الموقع بس.'), h('li', {}, 'في Permissions ضيف Contents وخليها Read and write.'), h('li', {}, 'دوس Generate token، وانسخ المفتاح هنا.')))));
+}
+
+async function connect(cred, remember) {
+  S.repo = { ...cred, branch: 'main' };
+  const info = await gh('');
+  if (info.permissions && !info.permissions.push) throw new Error('الحساب ده مالوش صلاحية تعديل على الريبو.');
+  S.repo.branch = info.default_branch;
+  S.repo.owner = info.owner.login; S.repo.repo = info.name;
+  const now = await head().catch((e) => { throw e.status === 409 || e.status === 404 ? new Error('الريبو لسه فاضي. ارفع ملفات المشروع الأول.') : e; });
+  const site = now.tree.find((x) => x.path === 'data/site.json');
+  if (!site) throw new Error('ملف data/site.json مش موجود. ارفع ملفات المشروع كلها الأول.');
+  const env = JSON.parse(decode(await gh(`/git/blobs/${site.sha}`, { raw: true })));
+  let content = env.content;
+  if (env.visibility === 'private') {
+    let pass = readCred()?.pass, opened = null;
+    while (!opened) {
+      if (pass) try { opened = await openEnvelope(env, pass); break; } catch {}
+      const input = h('input', { type: 'password', dir: 'ltr', autocomplete: 'off' });
+      pass = await ask({ title: 'الموقع مقفول', text: pass ? 'كلمة السر غلط. جرّب تاني.' : 'اكتب كلمة السر علشان نفتح المحتوى ونعدله.', ok: 'افتح', body: h('label', { class: 'f' }, h('span', {}, 'كلمة السر'), input), read: () => input.value.trim() || (() => { throw new Error('اكتب كلمة السر.'); })() });
+      if (!pass) throw new Error('محتاج كلمة السر علشان تعدّل الموقع وهو مقفول.');
+    }
+    content = opened.content; S.key = opened.key; S.pass = pass; S.salt = env.enc.salt;
+  }
+  S.visibility = env.visibility;
+  const draft = await kvGet('draft');
+  let keep = false;
+  if (draft?.dirty) keep = (draft.repo === repoId() && draft.baseSha === site.sha) || !!(await ask({ title: 'عندك مسودة على الجهاز ده', text: 'المسودة مختلفة عن النسخة اللي على GitHub. تحب تكمل على أنهي واحدة؟', ok: 'كمّل على المسودة', cancel: 'افتح نسخة GitHub' }));
+  S.content = keep ? (draft.repo === repoId() ? draft.content : forget(draft.content)) : content;
+  S.dirty = keep; S.baseSha = site.sha;
+  writeCred(remember);
+  await saveDraft();
+  await loadUrls();
+  shell();
+}
+async function local() {
+  const draft = await kvGet('draft');
+  S.repo = null;
+  if (draft) { S.content = draft.content; S.dirty = draft.dirty; S.visibility = draft.visibility || 'public'; }
+  else {
+    const env = await (await fetch('data/site.json', { cache: 'no-store' })).json();
+    if (env.visibility === 'private') return setup('الموقع مقفول. ادخل بالمفتاح علشان تعدله.');
+    S.content = env.content;
+  }
+  await loadUrls();
+  shell();
+}
+
+const saved = readCred();
+if (saved?.token) {
+  root.replaceChildren(h('p', { class: 'setup' }, 'بفتح اللوحة…'));
+  connect({ owner: saved.owner, repo: saved.repo, token: saved.token }, !!saved.remember).catch((e) => { S.repo = null; setup(e.message); });
+} else setup();
