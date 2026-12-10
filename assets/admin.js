@@ -407,6 +407,19 @@ const TYPES = { hero: 'البداية', work: 'الأعمال', services: 'ال�
 const TONES = [['dark', 'الأسود'], ['primary', 'الأحمر (الأساسي)'], ['accent', 'البيج'], ['light', 'الأبيض']];
 const secName = (s) => (s.type === 'hero' ? TYPES.hero : '') || label(s.nav) || label(s.title) || TYPES[s.type];
 
+function stageForm(s) {
+  const t = (s.stage ||= {});
+  t.mode ||= 'loop';
+  const n = s.items.filter((w) => w.on && w.featured && w.image).length;
+  const loop = t.mode === 'loop';
+  return [h('span', { class: 'lbl' }, 'المسرح'), h('p', { class: 'hint' }, n > 1 ? `عليه ${n} أعمال. بيعرض أول 8 بالترتيب.` : 'محتاج عملين على الأقل معلّم عليهم "اعرضه على المسرح".'),
+    select(t, 'mode', 'طريقة العرض', [['loop', 'شريط بيتحرك لوحده في لوب'], ['manual', 'بالأسهم']], () => setTimeout(paintForm)),
+    loop && range(t, 'speed', 'السرعة', 5, 250, 55, ''),
+    loop && field('الاتجاه', h('select', { onchange: (e) => { t.reverse = e.target.value === '1'; touched(); } }, h('option', { value: '0', selected: !t.reverse }, 'مع اتجاه القراية'), h('option', { value: '1', selected: !!t.reverse }, 'عكس اتجاه القراية'))),
+    range(t, 'size', 'حجم الأعمال', 60, 130, 100, '%'),
+    h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
+}
+
 const EDIT = {
   hero: (s) => [both(s, 'title', 'العنوان الكبير'), both(s, 'text', 'الوصف', { long: true }), image(s, 'image', 'صورة المشهد الأول', { hint: 'صورة طولية والوش في النص، ومن غير كتابة. لو فاضية بتظهر عين التنين المتحركة.' }), !s.image && check(s, 'noArt', 'من غير التنين، نار ودخان بس'), both(s, 'workLabel', 'نص رابط الأعمال'),
     h('p', { class: 'hint' }, 'الأعمال المميزة بتتعرض على المسرح في أول سكشن الأعمال.'),
@@ -433,6 +446,7 @@ const EDIT = {
         both(w, 'client', 'العميل (اختياري)'), both(w, 'text', 'عن المشروع (اختياري)', { long: true }), text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
         h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('div', { class: 'pic' }, (w.gallery ||= []).map((g, i) => h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', title: 'اضغط علشان تشيلها', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, h('img', { src: urls[g] || 'data:,', alt: '' }))),
           pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
+    ...stageForm(s),
     h('span', { class: 'lbl' }, 'الأقسام'),
     list(s.categories, { name: (c) => label(c.name), add: 'ضيف قسم', make: () => ({ name: bi() }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r })] })],
   services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),

@@ -1,4 +1,5 @@
 import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js';
+import { marquee } from './marquee.js';
 import { wordsFor } from './ui.js';
 import { zoomer } from './zoom.js';
 import { dragonEye } from './eye.js';
@@ -143,10 +144,12 @@ const R = {
     const items = liveWorks(s);
     const cats = s.categories.filter((c) => items.some((w) => w.cat === c.id));
     const stage = staged(s);
+    const st = s.stage || {}, loop = st.mode !== 'manual' && document.documentElement.classList.contains('live');
+    const size = Math.max(60, Math.min(130, +st.size || 100)) / 100;
     const b = (id, label) => `<button type="button" class="chip" data-filter="${esc(id)}" aria-pressed="${id === 'all'}">${esc(label)}</button>`;
     return { cls: 'work', html: `${head(s)}
-      ${stage.length ? `<div class="show rv"><div class="amb"></div><div class="amb"></div><div class="stage" tabindex="0">${stage.map((w, i) => tile(w, i, true)).join('')}</div>
-        <div class="deck"><button type="button" class="arrow" data-step="-1" aria-label="${ui().prev}">${arrow}</button><p class="now" aria-live="polite"></p><button type="button" class="arrow next" data-step="1" aria-label="${ui().next}">${arrow}</button></div></div>` : ''}
+      ${stage.length ? `<div class="show rv${loop ? ' loop' : ''}${st.noNames ? ' anon' : ''}" data-show="${esc(s.id)}" style="--size:${size}"><div class="amb"></div><div class="amb"></div><div class="stage"${loop ? '' : ' tabindex="0"'}>${stage.map((w, i) => tile(w, i, true)).join('')}</div>
+        ${loop ? (st.noNames ? '' : '<div class="deck"><p class="now"></p></div>') : `<div class="deck"><button type="button" class="arrow" data-step="-1" aria-label="${ui().prev}">${arrow}</button><p class="now" aria-live="polite"></p><button type="button" class="arrow next" data-step="1" aria-label="${ui().next}">${arrow}</button></div>`}</div>` : ''}
       ${cats.length > 1 ? `<div class="filters rv">${b('all', ui().all)}${cats.map((c) => b(c.id, t(c.name))).join('')}</div>` : ''}
       <div class="wall" data-wall="${esc(s.id)}">${wallTiles(s, 'all')}</div>` };
   },
@@ -201,7 +204,8 @@ function render() {
   document.title = t(C.seo.title) || C.brand.name;
   const list = C.sections.filter((s) => shown(s) && R[s.type]);
   const links = list.filter((s) => t(s.nav)).map((s) => [s.id, t(s.nav)]);
-  const tones = ['primary', 'accent', 'light', 'dark'];
+  // كل سكشن بيبدأ بلون اللي قبله ويدوب للونه، فمفيش فاصل بينهم
+  const toneOf = (s) => (s.type !== 'hero' && ['primary', 'accent', 'light'].includes(s.tone) ? s.tone : 'dark');
   app.innerHTML = `
     <header class="top">
       <a class="brand" href="#top">${brandMark(C.brand)}</a>
@@ -209,7 +213,7 @@ function render() {
       ${links.length ? `<details class="menu"><summary>${ui().menu}</summary><ul>${links.map(([id, l]) => `<li><a href="#${esc(id)}">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${langButton(C.brand)}${C.contact.hideNav ? '' : cta()}
     </header>
-    <main>${list.map((s) => { const r = R[s.type](s); return `<section id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + (tones.includes(s.tone) ? s.tone : 'dark')} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>`;
+    <main>${list.map((s, i) => { const r = R[s.type](s), from = i ? toneOf(list[i - 1]) : toneOf(s), melt = s.type !== 'hero' && from !== toneOf(s); return `<section style="--prev:var(--${from})" id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + toneOf(s)}${melt ? ' melt' : ''} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>`;
   fitMark();
   animate();
   if (encKey) hydrate(app).then(animate);
@@ -221,7 +225,11 @@ function animate() {
   stops = [];
   if (fx.embers) app.querySelectorAll('canvas.embers').forEach((c) => stops.push(ember(c, fx.amount)));
   app.querySelectorAll('.beast').forEach((el) => stops.push(dragonEye(el, { move: document.documentElement.classList.contains('live'), color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() })));
-  app.querySelectorAll('.show').forEach((el) => stops.push(coverflow(el)));
+  app.querySelectorAll('.show').forEach((el) => {
+    if (!el.classList.contains('loop')) return stops.push(coverflow(el));
+    const st = C.sections.find((x) => x.id === el.dataset.show)?.stage || {};
+    stops.push(marquee(el, { id: el.dataset.show, speed: Math.max(5, Math.min(250, +st.speed || 55)), reverse: !!st.reverse, hover: !st.noPause, flat: !!st.flat }));
+  });
   app.querySelectorAll('.wall').forEach((el) => stops.push(justify(el)));
   if (fx.motion) stops.push(reveal(app), tilt(app), parallax(app));
   const top = app.querySelector('.top');
