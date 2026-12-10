@@ -1,17 +1,8 @@
 {
  "v": 1,
- "visibility": "private",
- "rev": "b5ba5d972571",
- "gate": {
-  "title": {
-   "ar": "بجهّز أعمال جديدة",
-   "en": "New work is on its way"
-  },
-  "text": {
-   "ar": "الموقع مقفول مؤقتاً وأنا بحدّثه. لو عندك شغل مستعجل ابعتلي.",
-   "en": "The site is closed for a short update. If your project can't wait, message me."
-  },
-  "showWhatsapp": true,
+ "visibility": "public",
+ "rev": "b53ccd5b786c",
+ "content": {
   "brand": {
    "name": "DragonX",
    "logo": "fdbfe437ba32e93893bf.webp",
@@ -26,19 +17,503 @@
    "langs": "both",
    "defaultLang": "ar"
   },
-  "cta": {
-   "ar": "ابعت على واتساب",
-   "en": "Message on WhatsApp"
+  "seo": {
+   "title": {
+    "ar": "DragonX | صور مصغرة وديزاينات سوشيال ميديا",
+    "en": "DragonX | Thumbnails and social media design"
+   },
+   "desc": {
+    "ar": "صور مصغرة يوتيوب وتصميمات سوشيال ميديا وإعلانات، شوف الأعمال وابعت فكرتك",
+    "en": "YouTube thumbnails, social media design and ad creatives. See the work and send your idea."
+   },
+   "image": "372339fcb511eeb21deb.jpg"
   },
-  "whatsapp": "+201061567755",
-  "waText": {
-   "ar": "مساء الخير، شوفت أعمالك ومعايا شغل محتاج أتكلم معاك فيه",
-   "en": "Good evening, I've seen your work and I have some business I need to discuss with you."
+  "contact": {
+   "whatsapp": "+201061567755",
+   "waText": {
+    "ar": "مساء الخير، شوفت أعمالك ومعايا شغل محتاج أتكلم معاك فيه",
+    "en": "Good evening, I've seen your work and I have some business I need to discuss with you."
+   },
+   "cta": {
+    "ar": "ابعت على واتساب",
+    "en": "Message on WhatsApp"
+   },
+   "email": "",
+   "socials": [
+    {
+     "id": "db5cd4b8",
+     "label": "Facebook",
+     "url": "https://www.facebook.com/ahmedwaheed4e"
+    },
+    {
+     "id": "07e0af72",
+     "label": "instagram",
+     "url": "https://www.instagram.com/dragonx4e/"
+    }
+   ]
+  },
+  "gate": {
+   "title": {
+    "ar": "بجهّز أعمال جديدة",
+    "en": "New work is on its way"
+   },
+   "text": {
+    "ar": "الموقع مقفول مؤقتاً وأنا بحدّثه. لو عندك شغل مستعجل ابعتلي.",
+    "en": "The site is closed for a short update. If your project can't wait, message me."
+   },
+   "showWhatsapp": true
+  },
+  "sections": [
+   {
+    "id": "home",
+    "type": "hero",
+    "on": true,
+    "tone": "primary",
+    "nav": {
+     "ar": "",
+     "en": ""
+    },
+    "title": {
+     "ar": "تصميم يوقّف السكرول",
+     "en": "Design that stops the scroll"
+    },
+    "text": {
+     "ar": "ثمنيلات يوتيوب وتصميمات سوشيال وإعلانات، بتوصّل الفكرة قبل ما حد يقرا العنوان.",
+     "en": "YouTube thumbnails, social posts and ads that land the idea before anyone reads the title."
+    },
+    "workLabel": {
+     "ar": "شوف الأعمال",
+     "en": "See the work"
+    },
+    "stats": []
+   },
+   {
+    "id": "work",
+    "type": "work",
+    "on": true,
+    "tone": "dark",
+    "nav": {
+     "ar": "الأعمال",
+     "en": "Work"
+    },
+    "title": {
+     "ar": "الأعمال",
+     "en": "Work"
+    },
+    "text": {
+     "ar": "افتح أي ثمنيل وصغّره لحجم الفيد، وشوف هل الفكرة لسه واصلة.",
+     "en": "Open any thumbnail, shrink it to feed size, and see if the idea still reads."
+    },
+    "categories": [
+     {
+      "id": "thumb",
+      "name": {
+       "ar": "ثمنيلات",
+       "en": "Thumbnails"
+      }
+     },
+     {
+      "id": "social",
+      "name": {
+       "ar": "سوشيال ميديا",
+       "en": "Social media"
+      }
+     },
+     {
+      "id": "ads",
+      "name": {
+       "ar": "إعلانات",
+       "en": "Ads"
+      }
+     }
+    ],
+    "items": [
+     {
+      "id": "w1",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "ثمنيل يوتيوب",
+       "en": "YouTube thumbnail"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "5c24adc39f4157e9a4fd.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w2",
+      "on": true,
+      "featured": true,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "بوست إنستجرام",
+       "en": "Instagram post"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "6ceb57cb8cbee76c4eeb.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w3",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "ثمنيل بودكاست",
+       "en": "Podcast thumbnail"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w4",
+      "on": true,
+      "featured": false,
+      "cat": "ads",
+      "ratio": 1,
+      "title": {
+       "ar": "إعلان ممول",
+       "en": "Paid ad"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w5",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.5625,
+      "title": {
+       "ar": "ستوري",
+       "en": "Story"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w6",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "ثمنيل جيمنج",
+       "en": "Gaming thumbnail"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w7",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "كاروسيل",
+       "en": "Carousel"
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "",
+      "gallery": [],
+      "link": ""
+     }
+    ]
+   },
+   {
+    "id": "services",
+    "type": "services",
+    "on": true,
+    "tone": "dark",
+    "nav": {
+     "ar": "الخدمات",
+     "en": "Services"
+    },
+    "title": {
+     "ar": "أقدر أعملك إيه",
+     "en": "What I can make for you"
+    },
+    "text": {
+     "ar": "",
+     "en": ""
+    },
+    "items": [
+     {
+      "id": "s1",
+      "on": true,
+      "title": {
+       "ar": "ثمنيلات يوتيوب",
+       "en": "YouTube thumbnails"
+      },
+      "text": {
+       "ar": "فكرة واحدة واضحة لكل فيديو، مقروءة على أصغر شاشة.",
+       "en": "One clear idea per video, readable on the smallest screen."
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "id": "s2",
+      "on": true,
+      "title": {
+       "ar": "تصميمات سوشيال ميديا",
+       "en": "Social media design"
+      },
+      "text": {
+       "ar": "بوستات وستوريز وكاروسيل بشكل واحد يميّز صفحتك.",
+       "en": "Posts, stories and carousels with one look that people recognise as yours."
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "id": "s3",
+      "on": true,
+      "title": {
+       "ar": "تصميمات إعلانات",
+       "en": "Ad creatives"
+      },
+      "text": {
+       "ar": "تصميم الإعلان بكل المقاسات اللي حملتك محتاجاها.",
+       "en": "Your ad designed in every size the campaign needs."
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     }
+    ]
+   },
+   {
+    "id": "reviews",
+    "type": "reviews",
+    "on": true,
+    "tone": "accent",
+    "nav": {
+     "ar": "آراء العملاء",
+     "en": "Reviews"
+    },
+    "title": {
+     "ar": "كلام العملاء",
+     "en": "What clients say"
+    },
+    "text": {
+     "ar": "",
+     "en": ""
+    },
+    "items": [
+     {
+      "id": "r2",
+      "on": true,
+      "name": "محمد جمال",
+      "role": {
+       "ar": "محل عطور",
+       "en": ""
+      },
+      "text": {
+       "ar": "تعامل راقي",
+       "en": ""
+      },
+      "rating": 5,
+      "photo": "44f3ae6cd56945df1f91.webp",
+      "shot": "",
+      "link": ""
+     }
+    ]
+   },
+   {
+    "id": "about",
+    "type": "text",
+    "on": true,
+    "tone": "dark",
+    "nav": {
+     "ar": "عني",
+     "en": "About"
+    },
+    "title": {
+     "ar": "أنا DragonX",
+     "en": "I'm DragonX"
+    },
+    "text": {
+     "ar": "بصمم ثمنيلات وسوشيال ميديا وإعلانات. ببدأ من الفكرة: مين هيشوف التصميم، وإيه اللي لازم يفهمه في ثانية. بعدها ييجي الشكل.",
+     "en": "I design thumbnails, social media and ads. I start with the idea: who will see it, and what they need to get in one second. The look comes after."
+    },
+    "image": "",
+    "button": {
+     "ar": "",
+     "en": ""
+    },
+    "link": ""
+   },
+   {
+    "id": "faq",
+    "type": "faq",
+    "on": false,
+    "tone": "dark",
+    "nav": {
+     "ar": "",
+     "en": ""
+    },
+    "title": {
+     "ar": "أسئلة متكررة",
+     "en": "Common questions"
+    },
+    "text": {
+     "ar": "",
+     "en": ""
+    },
+    "items": []
+   },
+   {
+    "id": "sdaaeb2",
+    "type": "text",
+    "on": true,
+    "tone": "dark",
+    "nav": {
+     "ar": "",
+     "en": ""
+    },
+    "title": {
+     "ar": "عنوان جديد",
+     "en": "New title"
+    },
+    "text": {
+     "ar": "",
+     "en": ""
+    },
+    "image": "",
+    "button": {
+     "ar": "",
+     "en": ""
+    },
+    "link": ""
+   },
+   {
+    "id": "contact",
+    "type": "contact",
+    "on": true,
+    "tone": "primary",
+    "nav": {
+     "ar": "تواصل",
+     "en": "Contact"
+    },
+    "title": {
+     "ar": "عندك فيديو أو حملة جاية؟",
+     "en": "Got a video or campaign coming up?"
+    },
+    "text": {
+     "ar": "ابعت الفكرة والمقاس والميعاد، ونبدأ من هناك.",
+     "en": "Send the idea, the size and the deadline, and we'll start from there."
+    }
+   }
+  ],
+  "media": {
+   "fdbfe437ba32e93893bf.webp": {
+    "w": 150,
+    "h": 150,
+    "p": "622b3c4b5fc4174e2ceaa11d743ebe8135b6f48e"
+   },
+   "d1b3f0285672c9fe15dd.webp": {
+    "w": 150,
+    "h": 150,
+    "p": "622b3c4b5fc4174e2ceaa11d743ebe8135b6f48e"
+   },
+   "372339fcb511eeb21deb.jpg": {
+    "w": 1200,
+    "h": 1200,
+    "e": "b506e771de7a25b1edd1f6600cbe193dfcb1e554",
+    "k": "HqnX0uVweDqmO5HiNq8v9A==",
+    "p": "9987a2665e9e3246434d19ad869b805260502dee"
+   },
+   "5c24adc39f4157e9a4fd.webp": {
+    "w": 2000,
+    "h": 1125,
+    "e": "01a11ca212e9107b44e3bcaa8e609370dbf9d180",
+    "k": "HqnX0uVweDqmO5HiNq8v9A==",
+    "p": "8b3df0bf1e41746754501fc5d5a469005e9a7098"
+   },
+   "6ceb57cb8cbee76c4eeb.webp": {
+    "w": 1600,
+    "h": 2000,
+    "e": "f93d62b51c0fd8929de43a5a5424a3871466f54f",
+    "k": "HqnX0uVweDqmO5HiNq8v9A==",
+    "p": "119f746f6e1ecbe30d8feaf5df1fc567dc64edeb"
+   },
+   "44f3ae6cd56945df1f91.webp": {
+    "w": 400,
+    "h": 400,
+    "e": "39e99104474161d1eaff00fc76472195f4161759",
+    "k": "HqnX0uVweDqmO5HiNq8v9A==",
+    "p": "38e83a65f0835cc1a8f9cd84aae12efd61217e81"
+   }
   }
- },
- "enc": {
-  "salt": "HqnX0uVweDqmO5HiNq8v9A==",
-  "iter": 600000,
-  "data": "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"
  }
 }
