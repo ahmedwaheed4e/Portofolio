@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "1275a1578be4",
+ "rev": "756e8a533f26",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -18,10 +18,13 @@
    "defaultLang": "ar",
    "fx": {
     "embers": true,
-    "motion": true
+    "motion": true,
+    "amount": 200,
+    "hue": -1
    },
    "look": {
-    "straight": false
+    "straight": false,
+    "radius": 14
    },
    "textName": false
   },
@@ -58,7 +61,8 @@
      "label": "instagram",
      "url": "https://www.instagram.com/dragonx4e/"
     }
-   ]
+   ],
+   "hideNav": true
   },
   "gate": {
    "title": {
@@ -420,7 +424,7 @@
       "id": "7ed7cc35",
       "on": true,
       "featured": false,
-      "cat": "thumb",
+      "cat": "social",
       "ratio": 1.7778,
       "title": {
        "ar": "",
@@ -511,7 +515,7 @@
     ],
     "stage": {
      "mode": "loop",
-     "speed": 70,
+     "speed": 100,
      "reverse": true,
      "size": 75,
      "noPause": true,
@@ -649,8 +653,10 @@
     "link": "",
     "live": {
      "off": false,
-     "amount": 35
-    }
+     "amount": 35,
+     "noEmbers": false
+    },
+    "noImage": false
    },
    {
     "id": "faq",
@@ -696,6 +702,42 @@
     "link": ""
    },
    {
+    "id": "se383e4",
+    "type": "services",
+    "on": false,
+    "tone": "dark",
+    "nav": {
+     "ar": "",
+     "en": ""
+    },
+    "title": {
+     "ar": "عنوان جديد",
+     "en": "New title"
+    },
+    "text": {
+     "ar": "",
+     "en": ""
+    },
+    "items": [
+     {
+      "id": "00e9ae92",
+      "on": true,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     }
+    ]
+   },
+   {
     "id": "contact",
     "type": "contact",
     "on": true,
@@ -718,7 +760,10 @@
     },
     "noMark": false,
     "mark": {
-     "size": 75
+     "size": 75,
+     "color": "",
+     "gap": 74,
+     "opacity": 100
     }
    }
   ],
