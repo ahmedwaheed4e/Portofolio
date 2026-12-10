@@ -1,3 +1,5 @@
+import { WORDS } from './ui.js';
+import { socialIcon, KNOWN } from './icons.js';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
 
 const $ = (q, r = document) => r.querySelector(q);
@@ -115,7 +117,7 @@ function usedMedia(c) {
   return out;
 }
 
-async function addImage(file, { max = 2000, jpeg = false } = {}) {
+async function addImage(file, { max = 2600, jpeg = false } = {}) {
   if (!/^image\/(png|jpeg|webp|gif|svg\+xml|avif|bmp)$/.test(file.type)) throw new Error(`"${file.name}" مش صورة مدعومة. استخدم PNG أو JPG أو WebP.`);
   let blob = file, ext = { 'image/svg+xml': 'svg', 'image/gif': 'gif' }[file.type], w, height;
   if (ext && !jpeg) {
@@ -274,7 +276,7 @@ async function publish(vis) {
     const env = { v: 1, visibility: vis, rev: uid(6) };
     if (vis === 'public') env.content = c;
     else {
-      env.gate = { ...c.gate, brand: c.brand, cta: c.contact.cta, whatsapp: c.gate.showWhatsapp ? c.contact.whatsapp : '', waText: c.contact.waText };
+      env.gate = { ...c.gate, ui: c.ui, brand: c.brand, cta: c.contact.cta, whatsapp: c.gate.showWhatsapp ? c.contact.whatsapp : '', waText: c.contact.waText };
       env.enc = { salt: S.salt, iter: ITERATIONS, data: toB64(await encryptBytes(S.key, new TextEncoder().encode(JSON.stringify(c)))) };
     }
     const siteSha = await putBlob(new TextEncoder().encode(JSON.stringify(env, null, 1)));
@@ -343,6 +345,13 @@ function both(o, k, label, p = {}) {
   return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'bi' }, langs.map(one)), p.hint && h('span', { class: 'hint', style: 'font-weight:400' }, p.hint));
 }
 const select = (o, k, label, opts, after) => field(label, h('select', { onchange: set(o, k, after) }, opts.map(([v, l]) => h('option', { value: v, selected: o[k] === v }, l))));
+function range(o, k, label, min, max, def, unit) {
+  const val = () => (o[k] ?? def);
+  const out = h('output', { dir: 'ltr' }, val() + unit);
+  const el = h('input', { type: 'range', min: String(min), max: String(max), value: String(val()), dir: 'ltr', 'aria-label': label });
+  el.oninput = () => { o[k] = +el.value; out.textContent = el.value + unit; touched(); };
+  return h('div', { class: 'f range' }, h('span', {}, label), h('div', {}, el, out, h('button', { class: 'b bare', type: 'button', onclick: () => { delete o[k]; el.value = def; out.textContent = def + unit; touched(); } }, 'الأصلي')));
+}
 const check = (o, k, label, after) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; after?.(); touched(); } }), label);
 function color(o, k, label) {
   const c = h('input', { type: 'color', value: o[k], 'aria-label': label });
@@ -376,9 +385,10 @@ function list(arr, { name, thumb, note, body, add, make }) {
     h('div', { class: 'list' }, arr.map((it, i) => {
       const id = it.id || (it.id = uid(4));
       const title = h('b', {}, name(it) || 'من غير اسم');
-      const retitle = () => { title.textContent = name(it) || 'من غير اسم'; };
+      const tag = h('i', {}, it.on === false ? 'مخفي' : note?.(it) || '');
+      const retitle = () => { title.textContent = name(it) || 'من غير اسم'; if (it.on !== false) tag.textContent = note?.(it) || ''; };
       const inner = h('div');
-      const d = h('details', { class: 'item', 'data-item': id }, h('summary', {}, thumb?.(it) && h('img', { src: urls[thumb(it)] || 'data:,', alt: '' }), title, h('i', {}, it.on === false ? 'مخفي' : note?.(it) || '')), inner);
+      const d = h('details', { class: 'item', 'data-item': id }, h('summary', {}, thumb?.(it) && h('img', { src: urls[thumb(it)] || 'data:,', alt: '' }), title, tag), inner);
       const fill = () => { if (!inner.childNodes.length) inner.append(...body(it, retitle).filter(Boolean), h('div', { class: 'row end' },
         'on' in it && check(it, 'on', 'ظاهر', paintForm),
         h('button', { class: 'b', type: 'button', disabled: i === 0, onclick: () => move(arr, i, -1) }, 'لفوق'),
@@ -398,8 +408,8 @@ const TONES = [['dark', 'الأسود'], ['primary', 'الأحمر (الأساس
 const secName = (s) => (s.type === 'hero' ? TYPES.hero : '') || label(s.nav) || label(s.title) || TYPES[s.type];
 
 const EDIT = {
-  hero: (s) => [both(s, 'title', 'العنوان الكبير'), both(s, 'text', 'الوصف', { long: true }), both(s, 'workLabel', 'نص رابط الأعمال'),
-    h('p', { class: 'hint' }, 'الأعمال اللي في البداية هي اللي معلّم عليها "اعرضه في البداية"، وبيظهر أول 4. لو أقل من 3، الموقع بيكمّل من باقي الأعمال.'),
+  hero: (s) => [both(s, 'title', 'العنوان الكبير'), both(s, 'text', 'الوصف', { long: true }), image(s, 'image', 'صورة المشهد الأول', { hint: 'صورة طولية والوش في النص، ومن غير كتابة. لو فاضية بتظهر عين التنين المتحركة.' }), !s.image && check(s, 'noArt', 'من غير التنين، نار ودخان بس'), both(s, 'workLabel', 'نص رابط الأعمال'),
+    h('p', { class: 'hint' }, 'الأعمال المميزة بتتعرض على المسرح في أول سكشن الأعمال.'),
     h('span', { class: 'lbl' }, 'أرقام (اختياري)'),
     list(s.stats, { name: (x) => [x.value, label(x.label)].filter(Boolean).join(' '), add: 'ضيف رقم', make: () => ({ value: '', label: bi() }), body: (x, r) => [text(x, 'value', 'الرقم', { after: r }), both(x, 'label', 'بيعبّر عن إيه', { after: r })] })],
   work: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
@@ -416,10 +426,10 @@ const EDIT = {
       touched(); paintForm();
       toast(bad.length ? bad.join(' ') : `اتضاف ${files.length} عمل. افتح كل واحد واكتب اسمه.`);
     }, true)),
-    h('p', { class: 'hint' }, 'الأعمال اللي من غير صورة بتظهر لك هنا بس، ومش بتظهر للزوار.'),
-    list(s.items, { name: (w) => label(w.title), thumb: (w) => w.image, note: (w) => (w.image ? (w.featured ? 'في البداية' : '') : 'ناقص صورة'), add: 'ضيف عمل فاضي',
+    h('p', { class: 'hint' }, 'علّم على عملين على الأقل بـ "اعرضه على المسرح" علشان يظهروا كبار في الأول. الأعمال اللي من غير صورة مش بتظهر للزوار.'),
+    list(s.items, { name: (w) => label(w.title), thumb: (w) => w.image, note: (w) => (w.image ? (w.featured ? 'على المسرح' : '') : 'ناقص صورة'), add: 'ضيف عمل فاضي',
       make: () => ({ on: true, featured: false, cat: s.categories[0]?.id || '', ratio: 1.7778, title: bi(), client: bi(), text: bi(), image: '', gallery: [], link: '' }),
-      body: (w, r) => [image(w, 'image', 'الصورة'), both(w, 'title', 'الاسم', { after: r }), select(w, 'cat', 'القسم', s.categories.map((c) => [c.id, label(c.name)])), check(w, 'featured', 'اعرضه في البداية', paintForm),
+      body: (w, r) => [image(w, 'image', 'الصورة'), both(w, 'title', 'الاسم', { after: r }), select(w, 'cat', 'القسم', s.categories.map((c) => [c.id, label(c.name)])), check(w, 'featured', 'اعرضه على المسرح', paintForm),
         both(w, 'client', 'العميل (اختياري)'), both(w, 'text', 'عن المشروع (اختياري)', { long: true }), text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
         h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('div', { class: 'pic' }, (w.gallery ||= []).map((g, i) => h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', title: 'اضغط علشان تشيلها', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, h('img', { src: urls[g] || 'data:,', alt: '' }))),
           pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
@@ -433,10 +443,10 @@ const EDIT = {
       body: (r, t) => r.sample ? [h('div', {}, h('button', { class: 'b main', type: 'button', onclick: () => { delete r.sample; Object.assign(r, { name: '', role: bi(), text: bi(), rating: 5 }); touched(); paintForm(); } }, 'اكتب رأي حقيقي مكانه'))] : [both(r, 'text', 'الرأي', { long: true }), text(r, 'name', 'اسم العميل', { after: t }), both(r, 'role', 'القناة أو الشركة'),
         field('التقييم', h('select', { onchange: (e) => { r.rating = +e.target.value; touched(); } }, [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, 'نجمتين'], [1, 'نجمة'], [0, 'من غير نجوم']].map(([v, l]) => h('option', { value: String(v), selected: +r.rating === v }, l)))),
         image(r, 'photo', 'صورة العميل', { max: 400 }), image(r, 'shot', 'سكرين شوت من المحادثة', { max: 1400, hint: 'غطّي أي رقم أو بيانات خاصة قبل ما ترفعها.' }), text(r, 'link', 'لينك العميل (اختياري)', { ltr: true, ph: 'https://' })] })],
-  text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
+  text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), s.id === 'about' && !s.image && check(s, 'noImage', 'من غير صورة خالص'), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
   faq: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.q), add: 'ضيف سؤال', make: () => ({ on: true, q: bi(), a: bi() }), body: (x, r) => [both(x, 'q', 'السؤال', { after: r }), both(x, 'a', 'الإجابة', { long: true })] })],
-  contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
+  contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), both(s, 'note', 'سطر في آخر الصفحة (اختياري)', { hint: 'زي حقوق النشر.' }), check(s, 'noMark', 'اخفي الاسم الكبير في الآخر'), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
 };
 
 // ---------- الصفحات ----------
@@ -451,20 +461,30 @@ const PANELS = {
   },
   brand() {
     const b = S.content.brand;
-    return ['الهوية', text(b, 'name', 'الاسم'), image(b, 'logo', 'اللوجو', { max: 800, hint: 'بيظهر على خلفية حمرا. الأفضل PNG أو SVG شفاف بلون فاتح.' }), image(b, 'favicon', 'أيقونة المتصفح', { max: 256, hint: 'صورة مربعة. لو فاضية هيستخدم اللوجو.' }),
+    b.fx ||= { embers: true, motion: true };
+    b.look ||= {};
+    return ['الهوية', text(b, 'name', 'الاسم'), image(b, 'logo', 'اللوجو', { max: 800, hint: 'بيظهر على خلفية غامقة. الأفضل SVG، أو PNG شفاف أكبر من 500 بكسل.' }), image(b, 'wordmark', 'شعار الاسم', { max: 1600, after: () => { const m = S.content.media[b.wordmark]; b.wordmarkRatio = m ? m.w / m.h : undefined; }, hint: 'الاسم المرسوم جنب اللوجو وفي آخر الصفحة. ارفع SVG أو PNG شفاف مقصوص على الحروف، والموقع بيلوّنه.' }), !b.wordmark && check(b, 'textName', 'اكتب الاسم بخط الموقع بدل الشعار المرسوم'), image(b, 'favicon', 'أيقونة المتصفح', { max: 256, hint: 'صورة مربعة. لو فاضية هيستخدم اللوجو.' }),
       h('div', { class: 'colors' }, color(b.colors, 'primary', 'الأساسي'), color(b.colors, 'accent', 'المساعد'), color(b.colors, 'light', 'الفاتح'), color(b.colors, 'dark', 'الغامق')),
+      h('span', { class: 'lbl' }, 'الحركة'), h('div', {}, check(b.fx, 'embers', 'الجمر الطاير'), check(b.fx, 'motion', 'أنيميشن الصفحة')), range(b.fx, 'amount', 'كمية الجمر', 20, 250, 100, '%'), range(b.fx, 'hue', 'لون النار والعين', -180, 180, 0, '°'), h('p', { class: 'hint' }, 'حركة الدخول والسكرول بتظهر في الموقع نفسه، مش في المعاينة.'),
       select(b, 'font', 'الخط', Object.entries(FONTS).map(([k, v]) => [k, v[0]])),
       select(b, 'langs', 'لغات الموقع', [['both', 'عربي وإنجليزي'], ['ar', 'عربي بس'], ['en', 'إنجليزي بس']], () => setTimeout(paintForm)),
+      h('span', { class: 'lbl' }, 'الشكل'), range(b.look, 'heads', 'حجم العناوين', 60, 130, 100, '%'), range(b.look, 'radius', 'استدارة حواف الأعمال', 0, 40, 14, 'px'), check(b.look, 'straight', 'زراير مستقيمة بدل المايلة'),
       b.langs === 'both' && select(b, 'defaultLang', 'اللغة اللي بيفتح بيها', [['ar', 'عربي'], ['en', 'إنجليزي']])];
   },
   contact() {
     const k = S.content.contact;
-    return ['التواصل', text(k, 'whatsapp', 'رقم الواتساب', { ltr: true, type: 'tel', ph: '201000000000', hint: 'بكود الدولة ومن غير +، زي 20 لمصر.' }), both(k, 'cta', 'نص الزرار'), both(k, 'waText', 'الرسالة اللي بتتكتب للعميل تلقائياً', { long: true }), text(k, 'email', 'الإيميل (اختياري)', { ltr: true, type: 'email' }),
-      h('span', { class: 'lbl' }, 'لينكات السوشيال'), list(k.socials, { name: (x) => x.label, add: 'ضيف لينك', make: () => ({ label: '', url: '' }), body: (x, r) => [text(x, 'label', 'الاسم', { ph: 'Behance', after: r }), text(x, 'url', 'اللينك', { ltr: true, ph: 'https://' })] })];
+    return ['التواصل', text(k, 'whatsapp', 'رقم الواتساب', { ltr: true, type: 'tel', ph: '201000000000', hint: 'بكود الدولة ومن غير +، زي 20 لمصر.' }), both(k, 'cta', 'نص الزرار'), text(k, 'ctaUrl', 'لينك تاني للزرار (اختياري)', { ltr: true, ph: 'https://', hint: 'لو كتبت لينك هنا الزرار هيفتحه بدل الواتساب.' }), check(k, 'hideNav', 'اخفي الزرار من الهيدر'), both(k, 'waText', 'الرسالة اللي بتتكتب للعميل تلقائياً', { long: true }), text(k, 'email', 'الإيميل (اختياري)', { ltr: true, type: 'email' }),
+      h('span', { class: 'lbl' }, 'لينكات السوشيال'), h('p', { class: 'hint' }, `الأيقونة بتظهر لوحدها من اللينك: ${KNOWN.join('، ')}. لأي موقع تاني ارفع أيقونته.`),
+      list(k.socials, { name: (x) => x.label || socialIcon(x.url).name, note: (x) => (x.icon ? 'أيقونة مرفوعة' : socialIcon(x.url).known ? 'أيقونته جاهزة' : 'أيقونة عامة'), add: 'ضيف لينك', make: () => ({ label: '', url: '' }),
+        body: (x, r) => [text(x, 'url', 'اللينك', { ltr: true, ph: 'https://', after: r }), text(x, 'label', 'الاسم (اختياري)', { hint: 'بيظهر لما الماوس يقف على الأيقونة.', after: r }), image(x, 'icon', 'أيقونة خاصة (اختياري)', { max: 256, hint: 'SVG أو PNG شفاف بلون فاتح.' })] })];
   },
   seo() {
     const s = S.content.seo;
     return ['شكل اللينك', h('p', { class: 'hint' }, 'ده اللي بيظهر في واتساب وفيسبوك وجوجل لما تبعت اللينك.'), both(s, 'title', 'العنوان'), both(s, 'desc', 'الوصف', { long: true }), image(s, 'image', 'الصورة', { max: 1200, jpeg: true, hint: 'أفضل مقاس 1200×630.' })];
+  },
+  words() {
+    const u = (S.content.ui ||= {});
+    return ['كلمات الموقع', h('p', { class: 'hint' }, 'الزراير والرسايل الصغيرة. سيب الخانة فاضية علشان ترجع الكلمة الأصلية.'), ...Object.entries(WORDS).map(([k, [name, ar, en]]) => { const f = both(u, k, name); f.querySelectorAll('input').forEach((i) => { i.placeholder = i.lang === 'ar' ? ar : en; }); return f; })];
   },
   layout() {
     const a = S.content.sections;
@@ -481,7 +501,7 @@ const PANELS = {
       S.repo && h('div', { class: 'f' }, h('span', {}, 'لينك الموقع'), h('div', { class: 'link-box' }, siteUrl()), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => copy(siteUrl()) }, 'انسخ اللينك'))),
       link && h('div', { class: 'f' }, h('span', {}, 'لينك خاص بيفتح الموقع وهو مقفول'), h('div', { class: 'link-box' }, link), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => copy(link) }, 'انسخ اللينك الخاص')), h('span', { class: 'hint', style: 'font-weight:400' }, 'أي حد معاه اللينك ده هيدخل، لحد ما تغيّر كلمة السر.')),
       h('p', { class: 'hint' }, 'القفل بيشفّر النصوص والصور الحالية. اللي كان منشور قبل كده بيفضل في سجل الريبو على GitHub لو الريبو عام.'),
-      h('span', { class: 'lbl' }, 'صفحة القفل'), both(g, 'title', 'العنوان'), both(g, 'text', 'الرسالة', { long: true }), check(g, 'showWhatsapp', 'اعرض زرار الواتساب')];
+      h('span', { class: 'lbl' }, 'صفحة القفل'), both(g, 'title', 'العنوان'), both(g, 'text', 'الرسالة', { long: true }), check(g, 'showWhatsapp', 'اعرض زرار الواتساب'), check(g, 'noArt', 'من غير التنين، نار ودخان بس')];
   },
   repo() {
     return ['GitHub والنسخ الاحتياطي', ...(S.repo ? [h('p', {}, 'مربوط بـ ', h('code', {}, `${S.repo.owner}/${S.repo.repo}`)), h('div', {}, h('button', { class: 'b', type: 'button', onclick: async () => {
@@ -521,7 +541,7 @@ async function restore(e) {
 }
 
 // ---------- الرسم ----------
-const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['repo', 'GitHub والنسخ']];
+const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
 function go(p, scroll = true) {
   S.panel = p; S.tab = 'edit';
   paintSide(); paintForm(true);
@@ -550,7 +570,7 @@ function paintForm(top) {
   if (S.panel.startsWith('sec:')) {
     const s = S.content.sections.find((x) => 'sec:' + x.id === S.panel);
     if (!s) { S.panel = 'layout'; paintSide(); parts = PANELS.layout(); }
-    else parts = [secName(s), ...EDIT[s.type](s), both(s, 'nav', 'الاسم في القائمة', { hint: 'سيبه فاضي لو مش عايزه يظهر في القائمة.' }), select(s, 'tone', 'لون الخلفية', TONES), check(s, 'on', 'السكشن ظاهر', paintSide)];
+    else parts = [secName(s), ...EDIT[s.type](s), both(s, 'nav', 'الاسم في القائمة', { hint: 'سيبه فاضي لو مش عايزه يظهر في القائمة.' }), s.type !== 'hero' && select(s, 'tone', 'لون الخلفية', TONES), check(s, 'on', 'السكشن ظاهر', paintSide)];
   } else parts = PANELS[S.panel]();
   el.replaceChildren(h('h1', {}, parts[0]), ...parts.slice(1).filter(Boolean));
   el.scrollTop = top === true ? 0 : y;

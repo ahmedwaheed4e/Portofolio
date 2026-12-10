@@ -23,7 +23,7 @@ export function waLink(number, text) {
 }
 
 // اللوجو والأيقونة بيفضلوا ظاهرين حتى في الوضع البرايفت
-export const alwaysPlain = (content) => new Set([content.brand.logo, content.brand.favicon].filter(Boolean));
+export const alwaysPlain = (content) => new Set([content.brand.logo, content.brand.favicon, content.brand.wordmark].filter(Boolean));
 
 // ---------- التشفير (AES-GCM + PBKDF2) ----------
 export const ITERATIONS = 600000;

@@ -1,3 +1,8 @@
+import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js';
+import { wordsFor } from './ui.js';
+import { zoomer } from './zoom.js';
+import { dragonEye } from './eye.js';
+import { socialIcon } from './icons.js';
 import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, mimeOf } from './shared.js';
 
 const app = document.getElementById('app');
@@ -6,22 +11,18 @@ const params = new URLSearchParams(location.search);
 // المعاينة بتشتغل بس جوه لوحة التحكم على نفس الدومين
 const preview = params.has('preview') && window.parent !== window;
 
-const UI = {
-  ar: { all: 'الكل', close: 'إغلاق', full: 'كامل', feed: 'حجم الفيد', mini: 'أصغر حجم', open: 'افتح الرابط', menu: 'القائمة', other: 'EN', otherLabel: 'English', sample: 'مثال', have: 'معاك كلمة سر؟', pass: 'كلمة السر', enter: 'ادخل', bad: 'كلمة السر غلط. راجعها وجرّب تاني.', wait: 'بفتح الموقع…', fail: 'الموقع ماحمّلش. اعمل تحديث للصفحة.', stars: (n) => `التقييم ${n} من 5` },
-  en: { all: 'All', close: 'Close', full: 'Full', feed: 'Feed size', mini: 'Smallest', open: 'Open link', menu: 'Menu', other: 'ع', otherLabel: 'العربية', sample: 'Example', have: 'Have a passcode?', pass: 'Passcode', enter: 'Enter', bad: "That passcode didn't work. Check it and try again.", wait: 'Opening…', fail: "The site didn't load. Refresh the page.", stars: (n) => `Rated ${n} out of 5` },
-};
 
 let C = null;            // المحتوى
 let lang = 'ar';
-let filter = 'all';
 let mediaUrl = (name) => 'uploads/' + name;
 let encKey = null;
 let mode = 'loading';
 let gateEnv = null;
+let fx = { embers: false, motion: false };
 const decrypted = new Map();
 
 const t = (v) => (typeof v === 'string' ? v : v?.[lang] || v?.ar || v?.en || '');
-const ui = () => UI[lang];
+const ui = () => new Proxy(wordsFor(lang, C?.ui || gateEnv?.gate.ui), { get: (o, k) => (typeof o[k] === 'string' ? esc(o[k]) : o[k]) });
 
 // ---------- الهوية ----------
 function luminance(hex) {
@@ -42,6 +43,17 @@ function applyBrand(b) {
   s.setProperty('--on-accent', readable(k.accent, k.light, k.dark));
   const [family, query] = FONTS[b.font] || FONTS.alexandria;
   s.setProperty('--font', `'${family}'`);
+  const look = b.look || {}, num = (v, d, lo, hi) => (Number.isFinite(+v) && v !== '' && v != null ? Math.max(lo, Math.min(hi, +v)) : d);
+  s.setProperty('--hs', num(look.heads, 100, 60, 130) / 100);
+  s.setProperty('--r', num(look.radius, 14, 0, 40) + 'px');
+  s.setProperty('--skew', look.straight ? '0deg' : '-13deg');
+  const hue = num(b.fx?.hue, 0, -180, 180);
+  s.setProperty('--fire', hue ? `hue-rotate(${hue}deg)` : 'none');
+  if (b.wordmark) { s.setProperty('--wm', `url("${new URL(mediaUrl(b.wordmark), document.baseURI).href}")`); s.setProperty('--wa', num(b.wordmarkRatio, 5.6, 0.2, 30)); } else { s.removeProperty('--wm'); s.removeProperty('--wa'); }
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fx = { amount: num(b.fx?.amount, 100, 20, 250) / 100, embers: b.fx?.embers !== false && !calm, motion: b.fx?.motion !== false && !calm && !preview };
+  document.documentElement.classList.toggle('fx', fx.motion);
+  document.documentElement.classList.toggle('live', b.fx?.motion !== false && !calm);
   const href = `https://fonts.googleapis.com/css2?family=${query}&display=swap`;
   let link = document.getElementById('font');
   if (!link) { link = document.createElement('link'); link.id = 'font'; link.rel = 'stylesheet'; document.head.append(link); }
@@ -72,11 +84,18 @@ function img(name, alt = '', eager = false) {
   return `<img ${src}${size} alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
 }
 const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
-const brandMark = (b) => (b.logo ? img(b.logo, b.name, true) : esc(b.name));
+// الشعار المرسوم والبورتريه بيظهروا تلقائي مع اسم DragonX، ولو الاسم اتغير بيرجع نص عادي
+const own = (b) => !!b.wordmark || (b.name.trim().toLowerCase() === 'dragonx' && !b.textName);
+const wordmark = (b) => (own(b) ? '<span class="wm"></span>' : `<span>${esc(b.name)}</span>`);
+const brandMark = (b) => `${b.logo ? img(b.logo, '', true) : ''}${own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : b.logo ? `<span class="sr">${esc(b.name)}</span>` : esc(b.name)}`;
+const words = (s) => String(s).split(/(\s+)/).map((w, i) => (w.trim() ? `<span class="w" style="--i:${i / 2}">${esc(w)}</span>` : w)).join('');
+const scene = (image, none) => `<div class="scene" aria-hidden="true">
+  <div class="smoke a"></div>${image ? `<div class="art">${img(image, '', true)}</div>` : !none ? '<div class="art beast"><canvas></canvas><img src="assets/brand/dragon.webp" width="2400" height="1500" alt="" fetchpriority="high"><img class="glow" src="assets/brand/dragon-glow.webp" width="1200" height="750" alt=""></div>' : ''}
+  <div class="smoke b"></div><canvas class="embers"></canvas></div>`;
 
 function cta(cls = 'btn') {
   const k = C.contact;
-  const href = waLink(k.whatsapp, t(k.waText)) || (k.email ? 'mailto:' + k.email : '');
+  const href = safeUrl(k.ctaUrl) || waLink(k.whatsapp, t(k.waText)) || (k.email ? 'mailto:' + k.email : '');
   if (href) return `<a class="${cls}" href="${esc(href)}"${ext(href)}>${esc(t(k.cta))}</a>`;
   return preview ? `<span class="${cls} off">${esc(t(k.cta))}</span>` : '';
 }
@@ -89,9 +108,9 @@ function tile(w, i, eager) {
   const body = w.image
     ? img(w.image, t(w.title), eager) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
     : `<span class="ph"><span>${esc(t(w.title))}</span><small dir="ltr">${ratioName(ratioOf(w))}</small></span>`;
-  return `<button class="tile" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(t(w.title))}">${body}</button>`;
+  return `<button class="tile" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(t(w.title))}">${body}<i class="sheen"></i></button>`;
 }
-const head = (s) => `<div class="head"><h2>${esc(t(s.title))}</h2>${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`;
+const head = (s) => `<div class="head rv"><h2>${esc(t(s.title))}</h2>${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`;
 const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.500 7.700l5.900-.8z"/></svg>';
 
 // الزائر بيشوف الجاهز بس: الأعمال اللي ليها صورة والآراء الحقيقية
@@ -99,40 +118,49 @@ const works = () => C.sections.filter((s) => s.type === 'work' && s.on).flatMap(
 const liveWorks = (s) => s.items.filter((w) => w.on && (w.image || preview));
 const liveReviews = (s) => s.items.filter((r) => r.on && (preview || !r.sample) && (t(r.text) || r.shot));
 
+const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+// المختار بيتعرض على المسرح، والباقي تحته. مع أي قسم بيظهر القسم كامل
+const staged = (s) => { const f = liveWorks(s).filter((w) => w.featured); return f.length > 1 ? f.slice(0, 8) : []; };
+function wallTiles(s, cat) {
+  const items = liveWorks(s), top = staged(s);
+  const rest = items.filter((w) => !top.includes(w));
+  const list = cat !== 'all' ? items.filter((w) => w.cat === cat) : rest.length > 2 ? rest : items;
+  return list.map((w, i) => tile(w, i)).join('').replaceAll('class="tile"', 'class="tile rv"');
+}
+
 // ---------- السكاشن ----------
 const R = {
   hero(s) {
-    // لو المختار أقل من 3 بنكمل من باقي الأعمال علشان الصف يبقى مليان
-    const all = works(), chosen = all.filter((w) => w.featured).slice(0, 4);
-    const featured = [...chosen, ...all.filter((w) => !chosen.includes(w)).slice(0, Math.max(0, 3 - chosen.length))];
     const work = C.sections.find((x) => x.type === 'work' && shown(x));
     const stats = s.stats.filter((x) => x.value);
-    return { cls: 'hero' + (featured.length ? '' : ' bare'), html: `
-      <h1>${esc(t(s.title))}</h1>
-      <div class="lead"><p>${esc(t(s.text))}</p><div class="acts">${cta()}${work && t(s.workLabel) ? `<a class="link" href="#${esc(work.id)}">${esc(t(s.workLabel))}</a>` : ''}</div></div>
-      ${stats.length ? `<dl class="stats">${stats.map((x) => `<div><dt>${esc(t(x.label))}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>` : ''}
-      ${featured.length ? `<div class="strip">${featured.map((w, i) => tile(w, i, true)).join('')}</div>` : ''}` };
+    return { cls: 'hero', back: scene(s.image, s.noArt), html: `
+      <h1 dir="auto">${words(t(s.title))}</h1>
+      <p class="lead">${esc(t(s.text))}</p>
+      <div class="acts">${cta()}${work && t(s.workLabel) ? `<a class="btn ghost" href="#${esc(work.id)}">${esc(t(s.workLabel))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}</div>
+      ${stats.length ? `<dl class="stats">${stats.map((x) => `<div><dt>${esc(t(x.label))}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>` : ''}` };
   },
   work(s) {
     const items = liveWorks(s);
     const cats = s.categories.filter((c) => items.some((w) => w.cat === c.id));
-    const active = cats.some((c) => c.id === filter) ? filter : 'all';
-    const list = active === 'all' ? items : items.filter((w) => w.cat === active);
-    const b = (id, label) => `<button type="button" data-filter="${esc(id)}" aria-pressed="${id === active}">${esc(label)}</button>`;
-    return { html: `${head(s)}${cats.length > 1 ? `<div class="filters">${b('all', ui().all)}${cats.map((c) => b(c.id, t(c.name))).join('')}</div>` : ''}
-      <div class="wall">${list.map((w, i) => tile(w, i)).join('')}</div>` };
+    const stage = staged(s);
+    const b = (id, label) => `<button type="button" class="chip" data-filter="${esc(id)}" aria-pressed="${id === 'all'}">${esc(label)}</button>`;
+    return { cls: 'work', html: `${head(s)}
+      ${stage.length ? `<div class="show rv"><div class="amb"></div><div class="amb"></div><div class="stage" tabindex="0">${stage.map((w, i) => tile(w, i, true)).join('')}</div>
+        <div class="deck"><button type="button" class="arrow" data-step="-1" aria-label="${ui().prev}">${arrow}</button><p class="now" aria-live="polite"></p><button type="button" class="arrow next" data-step="1" aria-label="${ui().next}">${arrow}</button></div></div>` : ''}
+      ${cats.length > 1 ? `<div class="filters rv">${b('all', ui().all)}${cats.map((c) => b(c.id, t(c.name))).join('')}</div>` : ''}
+      <div class="wall" data-wall="${esc(s.id)}">${wallTiles(s, 'all')}</div>` };
   },
   services(s) {
-    return { html: `${head(s)}<ul class="rows">${s.items.filter((x) => x.on).map((x) => `<li><h3>${esc(t(x.title))}</h3><p>${esc(t(x.text))}</p>${t(x.price) ? `<strong>${esc(t(x.price))}</strong>` : ''}</li>`).join('')}</ul>` };
+    return { html: `${head(s)}<ul class="rows">${s.items.filter((x) => x.on).map((x, i) => `<li class="rv" style="--i:${i}"><h3>${esc(t(x.title))}</h3><p>${esc(t(x.text))}</p>${t(x.price) ? `<strong>${esc(t(x.price))}</strong>` : ''}</li>`).join('')}</ul>` };
   },
   reviews(s) {
-    return { html: `${head(s)}<div class="quotes">${liveReviews(s).map((r) => {
+    return { html: `${head(s)}<div class="quotes">${liveReviews(s).map((r, i) => {
       const n = Math.min(5, Math.max(0, Math.round(+r.rating || 0)));
       const href = safeUrl(r.link);
-      return `<figure class="quote">
+      return `<figure class="quote rv" style="--i:${i}">
         ${preview && r.sample ? `<span class="eg">${ui().sample}</span>` : ''}
-        ${n ? `<div class="stars" role="img" aria-label="${esc(ui().stars(n))}">${star.repeat(n)}</div>` : ''}
-        ${t(r.text) ? `<blockquote>${esc(t(r.text))}</blockquote>` : ''}
+        ${n ? `<div class="stars" role="img" aria-label="${ui().stars(n)}">${star.repeat(n)}</div>` : ''}
+        ${t(r.text) ? `<blockquote dir="auto">${i ? esc(t(r.text)) : words(t(r.text))}</blockquote>` : ''}
         ${r.shot ? `<button class="shot" type="button" data-shot="${esc(r.shot)}" aria-label="${esc(r.name)}">${img(r.shot, '')}</button>` : ''}
         <figcaption class="who">${r.photo ? img(r.photo, '') : ''}<div><b>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(r.name)}</a>` : esc(r.name)}</b>${t(r.role) ? `<span>${esc(t(r.role))}</span>` : ''}</div></figcaption>
       </figure>`;
@@ -140,18 +168,19 @@ const R = {
   },
   text(s) {
     const href = safeUrl(s.link);
-    return { html: `<div class="about${s.image ? ' pic' : ''}">${s.image ? img(s.image, '') : ''}<div><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
+    const pic = s.image ? img(s.image, '') : s.id === 'about' && !s.noImage ? '<img src="assets/brand/about.webp" width="1335" height="1416" alt="" loading="lazy">' : '';
+    return { html: `<div class="about${pic ? ' pic' : ''}">${pic ? `<div class="frame rv">${pic}</div>` : ''}<div class="rv" style="--i:1"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
   },
   faq(s) {
     return { html: `${head(s)}<div class="faq">${s.items.filter((x) => x.on && t(x.q)).map((x) => `<details><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div>` };
   },
   contact(s) {
     const k = C.contact;
-    const links = k.socials.map((x) => [x.label, safeUrl(x.url)]).filter(([l, u]) => l && u);
-    if (k.email) links.push([k.email, 'mailto:' + k.email]);
-    return { cls: 'contact', html: `<h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${cta()}
-      ${links.length ? `<ul class="soc">${links.map(([l, u]) => `<li><a class="link" href="${esc(u)}"${ext(u)}>${esc(l)}</a></li>`).join('')}</ul>` : ''}
-      <div class="mark" aria-hidden="true"><span>${esc(C.brand.name)}</span></div>` };
+    const links = k.socials.map((x) => ({ url: safeUrl(x.url), ...socialIcon(x.url), name: x.label || socialIcon(x.url).name, icon: x.icon })).filter((x) => x.url);
+    if (k.email) links.push({ url: 'mailto:' + k.email, ...socialIcon('mailto:'), name: k.email });
+    return { cls: 'contact', back: '<div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>', html: `<div class="rv"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${cta()}</div>
+      ${links.length ? `<ul class="soc">${links.map((x) => `<li><a class="ico" href="${esc(x.url)}"${ext(x.url)} aria-label="${esc(x.name)}" title="${esc(x.name)}">${x.icon ? img(x.icon, '') : x.svg}</a></li>`).join('')}</ul>` : ''}
+      ${s.noMark ? '' : `<div class="mark rv" aria-hidden="true">${wordmark(C.brand)}</div>`}${t(s.note) ? `<p class="note">${esc(t(s.note))}</p>` : ''}` };
   },
 };
 
@@ -178,11 +207,32 @@ function render() {
       <a class="brand" href="#top">${brandMark(C.brand)}</a>
       <nav>${links.map(([id, l]) => `<a href="#${esc(id)}">${esc(l)}</a>`).join('')}</nav>
       ${links.length ? `<details class="menu"><summary>${ui().menu}</summary><ul>${links.map(([id, l]) => `<li><a href="#${esc(id)}">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
-      ${langButton(C.brand)}${cta()}
+      ${langButton(C.brand)}${C.contact.hideNav ? '' : cta()}
     </header>
-    <main>${list.map((s) => { const r = R[s.type](s); return `<section id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec t-${tones.includes(s.tone) ? s.tone : 'dark'} ${r.cls || ''}"><div class="in">${r.html}</div></section>`; }).join('')}</main>`;
+    <main>${list.map((s) => { const r = R[s.type](s); return `<section id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + (tones.includes(s.tone) ? s.tone : 'dark')} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>`;
   fitMark();
-  hydrate(app);
+  animate();
+  if (encKey) hydrate(app).then(animate);
+}
+
+let stops = [];
+function animate() {
+  stops.forEach((f) => f());
+  stops = [];
+  if (fx.embers) app.querySelectorAll('canvas.embers').forEach((c) => stops.push(ember(c, fx.amount)));
+  app.querySelectorAll('.beast').forEach((el) => stops.push(dragonEye(el, { move: document.documentElement.classList.contains('live'), color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() })));
+  app.querySelectorAll('.show').forEach((el) => stops.push(coverflow(el)));
+  app.querySelectorAll('.wall').forEach((el) => stops.push(justify(el)));
+  if (fx.motion) stops.push(reveal(app), tilt(app), parallax(app));
+  const top = app.querySelector('.top');
+  if (top) {
+    const on = () => top.classList.toggle('solid', scrollY > 40);
+    on();
+    addEventListener('scroll', on, { passive: true });
+    const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) top.querySelectorAll('nav a').forEach((a) => a.classList.toggle('here', a.hash === '#' + e.target.id)); }), { rootMargin: '-45% 0px -54%' });
+    app.querySelectorAll('.sec').forEach((x) => spy.observe(x));
+    stops.push(() => { removeEventListener('scroll', on); spy.disconnect(); });
+  }
 }
 const langButton = (b) => (b.langs === 'both' ? `<button class="lang" type="button" data-lang aria-label="${ui().otherLabel}">${ui().other}</button>` : '');
 
@@ -191,6 +241,7 @@ function fitMark() {
   const m = app.querySelector('.mark');
   if (!m) return;
   m.style.fontSize = '100px';
+  if (m.querySelector('.wm')) return;
   const w = m.firstElementChild.getBoundingClientRect().width;
   if (w) m.style.fontSize = Math.min(420, (100 * m.clientWidth) / w) + 'px';
 }
@@ -223,12 +274,19 @@ function openWork(id) {
   const vid = videoId(link);
   const pics = [w.image, ...(w.gallery || [])];
   const sizes = ratioOf(w) > 1.5 && pics.length === 1 && !vid;
-  viewer.innerHTML = `
-    <div class="vbar"><h2>${esc(t(w.title))}</h2>${sizes ? `<div class="sizes">${['full', 'feed', 'mini'].map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === 'full'}">${ui()[z]}</button>`).join('')}</div>` : ''}<button type="button" data-close>${ui().close}</button></div>
-    <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}">${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => img(p, t(w.title), true)).join('')}</div>
-    <div class="vfoot"><p>${esc([t(w.client), t(w.text)].filter(Boolean).join('\n'))}</p>${link ? `<a class="link" href="${esc(link)}"${ext(link)}>${ui().open}</a>` : ''}</div>`;
+  openViewer(`
+    <div class="vbar"><h2>${esc(t(w.title))}</h2>${sizes ? `<div class="sizes">${['full', 'feed', 'mini'].map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === 'full'}">${ui()[z]}</button>`).join('')}</div>` : ''}${zoomBar()}</div>
+    <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}"${sizes ? ` data-size="full" style="--a:${ratioOf(w).toFixed(4)}"` : ''}>${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => img(p, t(w.title), true)).join('')}</div>
+    <div class="vfoot"><p>${esc([t(w.client), t(w.text)].filter(Boolean).join('\n'))}</p>${link ? `<a class="link" href="${esc(link)}"${ext(link)}>${ui().open}</a>` : ''}</div>`);
+}
+const zoomBar = () => `<div class="zbar"><button type="button" data-zoom="-1" aria-label="${ui().zout}">−</button><button type="button" data-zoom="0" title="${ui().zreset}">100%</button><button type="button" data-zoom="1" aria-label="${ui().zin}">+</button><button type="button" data-close>${ui().close}</button></div>`;
+let unzoom = () => {};
+function openViewer(html) {
+  unzoom();
+  viewer.innerHTML = html;
   viewer.showModal();
   hydrate(viewer);
+  unzoom = zoomer(viewer);
 }
 viewer.addEventListener('click', (e) => {
   const size = e.target.closest('button[data-size]');
@@ -237,7 +295,7 @@ viewer.addEventListener('click', (e) => {
     viewer.querySelectorAll('button[data-size]').forEach((b) => b.setAttribute('aria-pressed', b === size));
   } else if (e.target.closest('[data-close]') || e.target.classList.contains('vbody')) viewer.close();
 });
-viewer.addEventListener('close', () => { viewer.innerHTML = ''; });
+viewer.addEventListener('close', () => { unzoom(); viewer.innerHTML = ''; });
 
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-filter],[data-work],[data-shot],[data-lang],.menu a');
@@ -247,17 +305,34 @@ app.addEventListener('click', (e) => {
     if (e.target.closest('a[target=_blank], a[href^="mailto:"]')) e.preventDefault();
   }
   if (!el) return;
-  if (el.dataset.filter) { filter = el.dataset.filter; render(); app.querySelector(`[data-filter="${CSS.escape(filter)}"]`)?.focus({ preventScroll: true }); }
+  if (el.dataset.filter) pickFilter(el);
   else if (el.dataset.work) { if (!preview) openWork(el.dataset.work); }
   else if (el.dataset.shot) {
-    viewer.innerHTML = `<div class="vbar"><span></span><button type="button" data-close>${ui().close}</button></div><div class="vbody">${img(el.dataset.shot, '', true)}</div>`;
-    viewer.showModal(); hydrate(viewer);
+    openViewer(`<div class="vbar"><span></span>${zoomBar()}</div><div class="vbody">${img(el.dataset.shot, '', true)}</div>`);
   } else if ('lang' in el.dataset) {
     lang_choice = lang === 'ar' ? 'en' : 'ar';
     try { localStorage.setItem('portfolio-lang', lang_choice); } catch {}
     mode === 'gate' ? renderGate() : render();
   } else el.closest('details').open = false;
 });
+
+function pickFilter(el) {
+  const sec = el.closest('[data-sec]');
+  const wall = sec.querySelector('.wall');
+  const s = C.sections.find((x) => x.id === wall.dataset.wall);
+  const swap = () => {
+    sec.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', b === el));
+    wall.innerHTML = wallTiles(s, el.dataset.filter);
+    wall.justify?.();
+    wall.querySelectorAll('.tile').forEach((x) => x.classList.add('on'));
+    hydrate(wall);
+  };
+  if (!fx.motion || !document.startViewTransition) return swap();
+  // كل عمل بيتحرك من مكانه القديم للجديد
+  const name = () => wall.querySelectorAll('.tile').forEach((x) => { x.style.viewTransitionName = 'w-' + x.dataset.work.replace(/\W/g, ''); });
+  name();
+  document.startViewTransition(() => { swap(); name(); }).finished.finally(() => wall.querySelectorAll('.tile').forEach((x) => { x.style.viewTransitionName = ''; }));
+}
 
 // ---------- صفحة القفل ----------
 function renderGate() {
@@ -267,15 +342,16 @@ function renderGate() {
   applyBrand(g.brand);
   document.title = g.brand.name;
   const wa = waLink(g.whatsapp, t(g.waText));
-  app.innerHTML = `<div class="sec t-primary gate" style="padding-block:1.5rem">
-    <div style="display:flex;justify-content:space-between"><span class="brand">${brandMark(g.brand)}</span>${langButton(g.brand)}</div>
-    <main><h1>${esc(t(g.title))}</h1><p>${esc(t(g.text))}</p>${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t(g.cta))}</a>` : ''}
-      <details><summary>${ui().have}</summary><form><input name="p" type="password" autocomplete="off" required aria-label="${ui().pass}" placeholder="${ui().pass}"><button class="btn">${ui().enter}</button></form><p role="status"></p></details></main></div>`;
+  app.innerHTML = `<div class="sec hero gate">${scene('', g.noArt)}<div class="in">
+    <div class="gtop"><span class="brand">${brandMark(g.brand)}</span>${langButton(g.brand)}</div>
+    <main><h1 dir="auto">${words(t(g.title))}</h1><p>${esc(t(g.text))}</p>${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t(g.cta))}</a>` : ''}
+      <details><summary>${ui().have}</summary><form><input name="p" type="password" autocomplete="off" required aria-label="${ui().pass}" placeholder="${ui().pass}"><button class="btn">${ui().enter}</button></form><p role="status"></p></details></main></div></div>`;
+  animate();
   app.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); unlock(e.target.p.value); });
 }
 async function unlock(pass) {
   const status = app.querySelector('[role=status]');
-  status.textContent = ui().wait;
+  status.textContent = wordsFor(lang, gateEnv.gate.ui).wait;
   try {
     const { key, content } = await openEnvelope(gateEnv, pass.trim());
     encKey = key; C = content;
@@ -284,7 +360,7 @@ async function unlock(pass) {
     scrollTo(0, 0);
   } catch {
     app.querySelector('.gate details').open = true;
-    status.textContent = ui().bad;
+    status.textContent = wordsFor(lang, gateEnv.gate.ui).bad;
   }
 }
 
@@ -295,7 +371,9 @@ if (preview) {
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
     if (e.data?.type === 'content') { C = e.data.content; urls = e.data.urls; render(); }
-    if (e.data?.type === 'goto') document.getElementById(e.data.id)?.scrollIntoView();
+    // scrollIntoView كان بيحرّك لوحة التحكم نفسها
+    const to = e.data?.type === 'goto' && document.getElementById(e.data.id);
+    if (to) scrollTo(0, to.getBoundingClientRect().top + scrollY);
   });
   parent.postMessage({ type: 'ready' }, location.origin);
 } else {
@@ -316,6 +394,6 @@ if (preview) {
     }
   } catch (err) {
     console.error(err);
-    app.innerHTML = `<p style="padding:3rem 1.5rem">${UI.ar.fail}<br>${UI.en.fail}</p>`;
+    app.innerHTML = `<p style="padding:3rem 1.5rem">الموقع ماحمّلش. اعمل تحديث للصفحة.<br>The site didn't load. Refresh the page.</p>`;
   }
 }

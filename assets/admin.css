@@ -53,8 +53,10 @@ code { direction: ltr; unicode-bidi: isolate; }
 /* الحقول */
 .f { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 .f > span, .lbl { font-weight: 500; font-size: .88rem; }
-.f input:not([type=color]), .f textarea, .f select, .setup input:not([type=checkbox]) { width: 100%; min-height: 2.6rem; padding: .45rem .7rem; border: 1px solid #a69e92; border-radius: var(--r); background: #fff; }
+.f input:not([type=color], [type=range]), .f textarea, .f select, .setup input:not([type=checkbox]) { width: 100%; min-height: 2.6rem; padding: .45rem .7rem; border: 1px solid #a69e92; border-radius: var(--r); background: #fff; }
 .f textarea { min-height: 5.5rem; resize: vertical; field-sizing: content; }
+.range > div { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem auto; align-items: center; gap: .6rem; }
+.range input { width: 100%; accent-color: var(--red); min-height: 2.5rem; }
 .bi { display: grid; gap: .35rem; }
 .bi label { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); align-items: start; gap: .25rem; }
 .bi label > span { font-size: .8rem; color: var(--mute); padding-top: .6rem; }
