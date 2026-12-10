@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "75b3a5d7407a",
+ "rev": "6f14fbc6461c",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -311,28 +311,6 @@
       "link": ""
      },
      {
-      "id": "e03cbf17",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "449bef3bcf85af894b42.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
       "id": "f5bcb455",
       "on": true,
       "featured": true,
@@ -461,6 +439,28 @@
        "en": ""
       },
       "image": "6cb5a6aaab1f92a82eec.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "7ed7cc35",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "c17f4c9fcad5554c19e8.webp",
       "gallery": [],
       "link": ""
      }
@@ -774,11 +774,6 @@
     "h": 2500,
     "p": "cabe90d1a7777b6eb7077b954899732147ffe608"
    },
-   "449bef3bcf85af894b42.webp": {
-    "w": 1838,
-    "h": 2600,
-    "p": "a96ffd0e618c1c2143ff6004bcce7d9cbeab94c4"
-   },
    "85418df6873378cefcd4.webp": {
     "w": 1920,
     "h": 1080,
@@ -808,6 +803,11 @@
     "w": 1920,
     "h": 1080,
     "p": "d74e4d3b970b3ace1e44fdf3b92c6b627ebb86de"
+   },
+   "c17f4c9fcad5554c19e8.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "01ea70849fd4862cd1339f04edd66ea45969151c"
    }
   },
   "ui": {
