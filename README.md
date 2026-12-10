@@ -1,32 +1,13 @@
-# DragonX Portfolio
+# DragonX
 
-موقع ثابت على GitHub Pages، ومعاه لوحة تحكم في `admin.html`. مفيش سيرفر ولا اشتراك.
+**Ahmed Waheed** · YouTube thumbnails, social media design and ad creatives.
 
-## أول مرة
+ثمنيلات يوتيوب وتصميمات سوشيال ميديا وإعلانات.
 
-1. اعمل ريبو جديد **Public** على GitHub وارفع فيه كل الملفات والفولدرات دي.
-2. من **Settings › Pages** اختار **Deploy from a branch**، وبعدها `main` و `/ (root)`، ودوس Save.
-3. بعد دقيقة أو اتنين الموقع هيفتح على `https://USERNAME.github.io/REPO/`.
-4. اعمل مفتاح من [صفحة المفاتيح](https://github.com/settings/personal-access-tokens/new):
-   - Repository access: **Only select repositories** وحدد ريبو الموقع بس.
-   - Permissions: **Contents: Read and write**.
-5. افتح `https://USERNAME.github.io/REPO/admin.html` وادخل بالمفتاح.
+### [شوف الأعمال · View the portfolio](https://ahmedwaheed4e.github.io/Portofolio/)
 
-المفتاح زي الباسورد: ماتبعتوش لحد وماتحطوش في أي ملف هنا.
+[Behance](https://www.behance.net/Dragonx4e) · [Instagram](https://www.instagram.com/dragonx4e/) · [Facebook](https://www.facebook.com/ahmedwaheed4e)
 
-## الاستخدام
+---
 
-- التعديلات بتتحفظ كمسودة على جهازك، والزوار بيشوفوها بعد **انشر التعديلات**.
-- **خليه برايفت** بيشفّر المحتوى والصور الحالية ويعرض صفحة قفل. اللي معاه كلمة السر أو اللينك الخاص بيدخل.
-- لو ضاعت كلمة السر والموقع مقفول، المحتوى المشفّر مابيتفتحش. نزّل نسخة احتياطية من اللوحة كل فترة.
-- لينك إنجليزي مباشر: ضيف `?lang=en` في آخر لينك الموقع.
-
-## حدود الخصوصية
-
-- الريبو العام سجله عام: أي حاجة اتنشرت قبل القفل ممكن حد يوصلها من تاريخ الريبو.
-- وإخفاء عمل أو سكشن والموقع مفتوح بيشيله من الصفحة بس، وبياناته بتفضل في `data/site.json`.
-- "افتكرني" بتحفظ المفتاح في المتصفح. أي موقع تاني على نفس دومين `USERNAME.github.io` يقدر يوصل للتخزين ده، فاستخدمها لو كل المواقع اللي عليه بتاعتك.
-
-## تجربة على الجهاز
-
-`node tools/serve.mjs` وبعدها افتح `http://localhost:4173/admin.html`.
+© Ahmed Waheed (DragonX). All artwork and brand assets are reserved.
