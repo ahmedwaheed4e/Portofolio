@@ -2,7 +2,7 @@
 
 **Ahmed Waheed** · YouTube thumbnails, social media design and ad creatives.
 
-ثمنيلات يوتيوب وتصميمات سوشيال ميديا وإعلانات.
+صور مصغرة يوتيوب وتصميمات سوشيال ميديا وإعلانات.
 
 ### [شوف الأعمال · View the portfolio](https://ahmedwaheed4e.github.io/Portofolio/)
 
