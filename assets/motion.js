@@ -87,7 +87,7 @@ export function coverflow(show) {
       arrows[1].disabled = best === cards.length - 1;
     }
     const src = cards[best].querySelector('img')?.src;
-    if (src && src !== lit) {
+    if (src && src !== lit && !src.startsWith('data:')) {
       lit = src; layer ^= 1;
       amb[layer].style.backgroundImage = `url("${src}")`;
       amb[layer].classList.add('on'); amb[layer ^ 1].classList.remove('on');

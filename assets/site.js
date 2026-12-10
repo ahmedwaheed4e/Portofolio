@@ -1,4 +1,7 @@
 import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js';
+import { living } from './living.js';
+import { loader, sharpen } from './loader.js';
+import { variantFile } from './variants.js';
 import { marquee } from './marquee.js';
 import { wordsFor } from './ui.js';
 import { zoomer } from './zoom.js';
@@ -76,14 +79,46 @@ function setLang(b) {
 let lang_choice = null;
 
 // ---------- قطع صغيرة ----------
-function img(name, alt = '', eager = false) {
+const empty = (m) => `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${+m.w || 16} ${+m.h || 9}'/%3E`;
+const blur = (m) => (/^data:image\/webp;base64,[\w+/=]+$/.test(m.q || '') ? `background:url(${m.q}) center/cover` : '');
+const sealed = (name) => !!(encKey && C && !alwaysPlain(C).has(name));
+const versions = (name, m) => (preview ? [] : ['s', 'm'].filter((k) => m.v?.[k]).map((k) => [variantFile(name, k), +m.v[k].w]));
+// sizes: العرض المتوقع على الشاشة. full: ينفع ياخد الصورة الأصلية لو المساحة كبيرة
+function img(name, alt = '', eager = false, { sizes = '', full = true } = {}) {
   if (!name) return '';
-  const m = C?.media?.[name] || {};
-  const size = m.w ? ` width="${+m.w}" height="${+m.h}"` : '';
-  const hidden = encKey && C && !alwaysPlain(C).has(name);
-  const src = hidden ? `data-enc="${esc(name)}"` : `src="${esc(mediaUrl(name))}"`;
-  return `<img ${src}${size} alt="${esc(alt)}"${eager ? '' : ' loading="lazy"'} decoding="async">`;
+  const m = C?.media?.[name] || {}, v = versions(name, m);
+  const attrs = `${m.w ? ` width="${+m.w}" height="${+m.h}"` : ''} alt="${esc(alt)}" decoding="async"`;
+  if (preview) return `<img src="${esc(mediaUrl(name))}"${attrs}>`;
+  const look = blur(m) ? ` style="${blur(m)}"` : '';
+  if (full && m.w) v.push([name, +m.w]);
+  if (sealed(name)) return `<img src="${empty(m)}" data-enc="${esc(name)}" data-v="${v.map((x) => x.join(' ')).join(',')}"${attrs}${look}>`;
+  const set = v.length > 1 && sizes ? v.map(([f, w]) => `${mediaUrl(f)} ${w}w`).join(', ') : '';
+  const src = mediaUrl(set ? v[0][0] : v.at(-1)?.[0] || name);
+  return eager
+    ? `<img src="${esc(src)}"${set ? ` srcset="${esc(set)}" sizes="${sizes}"` : ''}${attrs}${look}>`
+    : `<img src="${empty(m)}" data-src="${esc(src)}" data-orig="${esc(mediaUrl(name))}"${set ? ` data-srcset="${esc(set)}" sizes="${sizes}"` : ''}${attrs}${look}>`;
 }
+function bigImg(name, alt = '') {
+  const m = C.media?.[name] || {}, mid = versions(name, m).at(-1);
+  return `<img src="${empty(m)}" data-full="${esc(name)}"${mid ? ` data-mid="${esc(mid[0])}" data-midw="${mid[1]}"` : ''}${m.w ? ` width="${+m.w}" height="${+m.h}"` : ''} alt="${esc(alt)}" style="--a:${m.w ? (m.w / m.h).toFixed(4) : 1.7778};--nw:${+m.w || 2000}px;${blur(m)}">`;
+}
+// بيرجع لينك جاهز للعرض، وبيفك التشفير لو الموقع مقفول
+function openMedia(file) {
+  const root = file.replace(/-[sm]\.webp$/, '');
+  const lock = encKey && ![...alwaysPlain(C)].some((n) => n === file || n.startsWith(root + '.'));
+  if (!lock) return Promise.resolve(mediaUrl(file));
+  if (!decrypted.has(file)) {
+    const job = (async () => {
+      const res = await fetch(`uploads/${file}.enc`);
+      if (!res.ok) throw new Error(res.status);
+      return URL.createObjectURL(new Blob([await decryptBytes(encKey, await res.arrayBuffer())], { type: mimeOf(file) }));
+    })();
+    job.catch(() => decrypted.delete(file));
+    decrypted.set(file, job);
+  }
+  return decrypted.get(file);
+}
+loader([app, viewer], openMedia);
 const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : '');
 // الشعار المرسوم والبورتريه بيظهروا تلقائي مع اسم DragonX، ولو الاسم اتغير بيرجع نص عادي
 const own = (b) => !!b.wordmark || (b.name.trim().toLowerCase() === 'dragonx' && !b.textName);
@@ -99,7 +134,7 @@ function bigMark(s) {
 }
 const words = (s) => String(s).split(/(\s+)/).map((w, i) => (w.trim() ? `<span class="w" style="--i:${i / 2}">${esc(w)}</span>` : w)).join('');
 const scene = (image, none) => `<div class="scene" aria-hidden="true">
-  <div class="smoke a"></div>${image ? `<div class="art">${img(image, '', true)}</div>` : !none ? '<div class="art beast"><canvas></canvas><img src="assets/brand/dragon.webp" width="2400" height="1500" alt="" fetchpriority="high"><img class="glow" src="assets/brand/dragon-glow.webp" width="1200" height="750" alt=""></div>' : ''}
+  <div class="smoke a"></div>${image ? `<div class="art">${img(image, '', true, { sizes: '(max-width: 860px) 100vw, 62vw' })}</div>` : !none ? '<div class="art beast"><canvas></canvas><img src="assets/brand/dragon.webp" srcset="assets/brand/dragon-1200.webp 1200w, assets/brand/dragon.webp 2400w" sizes="(max-width: 860px) 100px, 100vw" width="2400" height="1500" alt="" fetchpriority="high"><img class="glow" src="assets/brand/dragon-glow.webp" width="1200" height="750" alt=""></div>' : ''}
   <div class="smoke b"></div><canvas class="embers"></canvas></div>`;
 
 function cta(cls = 'btn') {
@@ -113,9 +148,10 @@ function ratioName(r) {
   const known = [[1.7778, '16:9'], [1, '1:1'], [0.8, '4:5'], [0.5625, '9:16'], [0.6667, '2:3'], [1.3333, '4:3']];
   return known.find(([v]) => Math.abs(v - r) < 0.02)?.[1] || '';
 }
-function tile(w, i, eager) {
+function tile(w, i, stage) {
+  const a = ratioOf(w), sizes = stage ? `(max-width: 860px) min(62vw, ${Math.round(a * 260)}px), ${Math.round(a * 418)}px` : `(max-width: 860px) min(66vw, ${Math.round(a * 170)}px), min(92vw, ${Math.round(a * 330)}px)`;
   const body = w.image
-    ? img(w.image, t(w.title), eager) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
+    ? img(w.image, t(w.title), false, { sizes, full: false }) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
     : `<span class="ph"><span>${esc(t(w.title))}</span><small dir="ltr">${ratioName(ratioOf(w))}</small></span>`;
   return `<button class="tile" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(t(w.title))}">${body}<i class="sheen"></i></button>`;
 }
@@ -134,7 +170,7 @@ function wallTiles(s, cat) {
   const items = liveWorks(s), top = staged(s);
   const rest = items.filter((w) => !top.includes(w));
   const list = cat !== 'all' ? items.filter((w) => w.cat === cat) : rest.length > 2 ? rest : items;
-  return list.map((w, i) => tile(w, i)).join('').replaceAll('class="tile"', 'class="tile rv"');
+  return list.map((w, i) => tile(w, i % 4)).join('').replaceAll('class="tile"', 'class="tile rv"');
 }
 
 // ---------- السكاشن ----------
@@ -172,15 +208,15 @@ const R = {
         ${preview && r.sample ? `<span class="eg">${ui().sample}</span>` : ''}
         ${n ? `<div class="stars" role="img" aria-label="${ui().stars(n)}">${star.repeat(n)}</div>` : ''}
         ${t(r.text) ? `<blockquote dir="auto">${i ? esc(t(r.text)) : words(t(r.text))}</blockquote>` : ''}
-        ${r.shot ? `<button class="shot" type="button" data-shot="${esc(r.shot)}" aria-label="${esc(r.name)}">${img(r.shot, '')}</button>` : ''}
+        ${r.shot ? `<button class="shot" type="button" data-shot="${esc(r.shot)}" aria-label="${esc(r.name)}">${img(r.shot, '', false, { sizes: '384px', full: false })}</button>` : ''}
         <figcaption class="who">${r.photo ? img(r.photo, '') : ''}<div><b>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(r.name)}</a>` : esc(r.name)}</b>${t(r.role) ? `<span>${esc(t(r.role))}</span>` : ''}</div></figcaption>
       </figure>`;
     }).join('')}</div>` };
   },
   text(s) {
     const href = safeUrl(s.link);
-    const pic = s.image ? img(s.image, '') : s.id === 'about' && !s.noImage ? '<img src="assets/brand/about.webp" width="1335" height="1416" alt="" loading="lazy">' : '';
-    return { html: `<div class="about${pic ? ' pic' : ''}">${pic ? `<div class="frame rv">${pic}</div>` : ''}<div class="rv" style="--i:1"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
+    const pic = s.image ? img(s.image, '', false, { sizes: '(max-width: 860px) 70vw, 42vw' }) : s.id === 'about' && !s.noImage ? '<img src="assets/brand/about.webp" width="1000" height="1061" alt="" loading="lazy">' : '';
+    return { html: `<div class="about${pic ? ' pic' : ''}">${pic ? `<div class="portrait"><div class="frame rv"${s.live?.off ? '' : ` data-live="${esc(s.id)}"`}>${pic}${s.live?.off || s.live?.noEmbers ? '' : '<canvas class="embers" aria-hidden="true"></canvas>'}</div></div>` : ''}<div class="rv" style="--i:1"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
   },
   faq(s) {
     return { html: `${head(s)}<div class="faq">${s.items.filter((x) => x.on && t(x.q)).map((x) => `<details><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div>` };
@@ -224,7 +260,6 @@ function render() {
     <main>${list.map((s, i) => { const r = R[s.type](s), from = i ? toneOf(list[i - 1]) : toneOf(s), melt = s.type !== 'hero' && from !== toneOf(s); return `<section style="--prev:var(--${from})" id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + toneOf(s)}${melt ? ' melt' : ''} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>`;
   fitMark();
   animate();
-  if (encKey) hydrate(app).then(animate);
 }
 
 let stops = [];
@@ -239,6 +274,10 @@ function animate() {
     stops.push(marquee(el, { id: el.dataset.show, speed: Math.max(5, Math.min(250, +st.speed || 55)), reverse: !!st.reverse, hover: !st.noPause, flat: !!st.flat }));
   });
   app.querySelectorAll('.wall').forEach((el) => stops.push(justify(el)));
+  if (document.documentElement.classList.contains('live')) app.querySelectorAll('[data-live]').forEach((el) => {
+    const s = C.sections.find((x) => x.id === el.dataset.live);
+    stops.push(living(el, { depth: s.image ? '' : 'assets/brand/about-depth.webp', amount: Math.max(0.2, Math.min(1.8, (+s.live?.amount || 100) / 100)) }));
+  });
   if (fx.motion) stops.push(reveal(app), tilt(app), parallax(app));
   const top = app.querySelector('.top');
   if (top) {
@@ -263,21 +302,6 @@ function fitMark() {
 }
 addEventListener('resize', fitMark);
 
-// فك تشفير الصور في الوضع البرايفت
-async function hydrate(root) {
-  await Promise.all([...root.querySelectorAll('img[data-enc]')].map(async (el) => {
-    const name = el.dataset.enc;
-    try {
-      if (!decrypted.has(name)) decrypted.set(name, (async () => {
-        const res = await fetch(`uploads/${name}.enc`);
-        if (!res.ok) throw new Error(res.status);
-        return URL.createObjectURL(new Blob([await decryptBytes(encKey, await res.arrayBuffer())], { type: mimeOf(name) }));
-      })());
-      el.src = await decrypted.get(name);
-    } catch { decrypted.delete(name); }
-  }));
-}
-
 // ---------- عارض الأعمال ----------
 function videoId(u) {
   const m = safeUrl(u).match(/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|(shorts)\/|embed\/))([\w-]{11})/);
@@ -292,7 +316,7 @@ function openWork(id) {
   const sizes = ratioOf(w) > 1.5 && pics.length === 1 && !vid;
   openViewer(`
     <div class="vbar"><h2>${esc(t(w.title))}</h2>${sizes ? `<div class="sizes">${['full', 'feed', 'mini'].map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === 'full'}">${ui()[z]}</button>`).join('')}</div>` : ''}${zoomBar()}</div>
-    <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}"${sizes ? ` data-size="full" style="--a:${ratioOf(w).toFixed(4)}"` : ''}>${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => img(p, t(w.title), true)).join('')}</div>
+    <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}"${sizes ? ` data-size="full" style="--a:${ratioOf(w).toFixed(4)}"` : ''}>${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => bigImg(p, t(w.title))).join('')}</div>
     <div class="vfoot"><p>${esc([t(w.client), t(w.text)].filter(Boolean).join('\n'))}</p>${link ? `<a class="link" href="${esc(link)}"${ext(link)}>${ui().open}</a>` : ''}</div>`);
 }
 const zoomBar = () => `<div class="zbar"><button type="button" data-zoom="-1" aria-label="${ui().zout}">−</button><button type="button" data-zoom="0" title="${ui().zreset}">100%</button><button type="button" data-zoom="1" aria-label="${ui().zin}">+</button><button type="button" data-close>${ui().close}</button></div>`;
@@ -301,7 +325,7 @@ function openViewer(html) {
   unzoom();
   viewer.innerHTML = html;
   viewer.showModal();
-  hydrate(viewer);
+  sharpen(viewer, openMedia);
   unzoom = zoomer(viewer);
 }
 viewer.addEventListener('click', (e) => {
@@ -324,7 +348,7 @@ app.addEventListener('click', (e) => {
   if (el.dataset.filter) pickFilter(el);
   else if (el.dataset.work) { if (!preview) openWork(el.dataset.work); }
   else if (el.dataset.shot) {
-    openViewer(`<div class="vbar"><span></span>${zoomBar()}</div><div class="vbody">${img(el.dataset.shot, '', true)}</div>`);
+    openViewer(`<div class="vbar"><span></span>${zoomBar()}</div><div class="vbody">${bigImg(el.dataset.shot)}</div>`);
   } else if ('lang' in el.dataset) {
     lang_choice = lang === 'ar' ? 'en' : 'ar';
     try { localStorage.setItem('portfolio-lang', lang_choice); } catch {}
@@ -341,7 +365,6 @@ function pickFilter(el) {
     wall.innerHTML = wallTiles(s, el.dataset.filter);
     wall.justify?.();
     wall.querySelectorAll('.tile').forEach((x) => x.classList.add('on'));
-    hydrate(wall);
   };
   if (!fx.motion || !document.startViewTransition) return swap();
   // كل عمل بيتحرك من مكانه القديم للجديد
@@ -394,7 +417,8 @@ if (preview) {
   parent.postMessage({ type: 'ready' }, location.origin);
 } else {
   try {
-    const res = await fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' });
+    // index.html بيبدأ تحميل المحتوى من بدري بالتوازي مع الكود
+    const res = await (window.siteData || fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' }));
     if (!res.ok) throw new Error(res.status);
     const env = await res.json();
     if (env.visibility === 'private') {

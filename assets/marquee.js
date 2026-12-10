@@ -53,7 +53,7 @@ export function marquee(show, { id = '', speed = 55, reverse = false, hover = tr
       if (now) now.textContent = mid.el.getAttribute('aria-label');
     }
     const src = mid?.el.querySelector('img')?.src;
-    if (src && src !== lit) {
+    if (src && src !== lit && !src.startsWith('data:')) {
       lit = src; layer ^= 1;
       amb[layer].style.backgroundImage = `url("${src}")`;
       amb[layer].classList.add('on'); amb[layer ^ 1].classList.remove('on');

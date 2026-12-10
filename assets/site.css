@@ -34,6 +34,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .t-primary { --bg: color-mix(in oklab, var(--primary) 66%, var(--dark)); --fg: var(--on-primary); --soft: var(--on-primary); background: linear-gradient(in oklab, var(--bg), var(--primary)); }
 /* الدمج: اللون اللي فوق بيدوب في اللي تحته على منحنى ناعم، ومعاه دخان بنفس اللون */
 .sec { --mix: clamp(13rem, 25vw, 23rem); }
+.sec { overflow-x: clip; }
 .sec + .sec { margin-top: -1px; }
 .melt { --a1: color-mix(in oklab, var(--prev) 93%, var(--bg)); --a2: color-mix(in oklab, var(--prev) 74%, var(--bg)); --a3: color-mix(in oklab, var(--prev) 38%, var(--bg)); --a4: color-mix(in oklab, var(--prev) 10%, var(--bg)); --end: var(--bg);
   padding-top: calc(var(--mix) * .92);
@@ -214,7 +215,13 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .about { display: grid; gap: 2.5rem clamp(2rem, 7vw, 7rem); align-items: center; }
 .about.pic { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 /* نفس شكل كروت الهوية: الحافة السفلية دايرية */
-.frame { overflow: hidden; border-radius: 4px 4px 3.5rem 3.5rem; box-shadow: 0 0 6rem color-mix(in srgb, var(--primary) 35%, transparent); }
+/* الصورة الحيّة: بتميل مع الماوس والهالة وراها بتنبض معاها */
+.portrait { --tx: 0deg; --ty: 0deg; --heat: .3; position: relative; isolation: isolate; transform: perspective(1200px) rotateY(var(--tx)) rotateX(var(--ty)); }
+.portrait::before { content: ''; position: absolute; inset: -14%; z-index: -1; background: radial-gradient(closest-side, var(--primary), transparent); opacity: var(--heat); filter: blur(18px); pointer-events: none; }
+.frame .alive { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.frame .embers { pointer-events: none; }
+.frame[data-live] { cursor: pointer; }
+.frame { position: relative; overflow: hidden; border-radius: 4px 4px 3.5rem 3.5rem; }
 .frame img { width: 100%; max-height: 44rem; object-fit: cover; object-position: 50% 20%; }
 .about p { margin-top: 1.25rem; font-size: clamp(1.15rem, 1.7vw, 1.45rem); max-width: 36rem; color: var(--soft); }
 .about .btn { margin-top: 2.25rem; }
@@ -251,7 +258,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .vbar h2 { font-size: 1.25rem; }
 .vbar button { min-height: 2.75rem; font-weight: 700; padding-inline: .4rem; }
 .vbody { overflow: auto; padding-inline: var(--pad); display: grid; gap: 1rem; justify-items: center; align-content: safe center; }
-.vbody img { max-height: calc(100dvh - 11rem); width: auto; border-radius: var(--r); }
+.vbody img { max-height: calc(100dvh - 11rem); width: min(100%, calc((100dvh - 11rem) * var(--a, 1.7778)), var(--nw, 100%)); border-radius: var(--r); }
 .vbody.many img { max-height: none; width: min(100%, 60rem); }
 .vbody[data-size=full] img { width: min(100%, calc((100dvh - 11rem) * var(--a, 1.7778))); }
 .vbody[data-size=feed] img { width: min(100%, 360px); }
@@ -265,7 +272,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .vbody.zoomed img { cursor: grab; border-radius: 0; }
 .vbody.drag img { cursor: grabbing; }
 .vbody.solo > :not(.pick) { display: none; }
-.vbody.solo .pick { width: auto; max-height: calc(100dvh - 11rem); }
+.vbody.solo .pick { width: min(100%, calc((100dvh - 11rem) * var(--a, 1.7778)), var(--nw, 100%)); max-height: calc(100dvh - 11rem); }
 .zbar { display: flex; align-items: center; gap: .35rem; }
 .zbar button[data-zoom] { min-width: 2.75rem; font-size: 1.5rem; line-height: 1; }
 .zbar button[data-zoom="0"] { min-width: 4rem; font-size: 1rem; font-variant-numeric: tabular-nums; }
@@ -287,6 +294,11 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .gate form { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .5rem; }
 .gate input { font: inherit; min-height: 3.5rem; padding: .4rem 1rem; width: min(100%, 20rem); border: 0; border-radius: 7px; background: var(--light); color: var(--dark); }
 .gate [role=status] { margin: .75rem 0 0; font-size: 1rem; min-height: 1.75em; }
+
+/* لحد ما المحتوى يوصل: الشعار بينبض، وبيظهر بس لو النت بطيء */
+.boot-mark { position: fixed; inset: 0; display: grid; place-items: center; color: var(--primary); }
+.boot-mark .wm { width: min(46vw, 15rem); animation: up .5s var(--out) .35s backwards, pulse 1.3s ease-in-out .85s infinite alternate; }
+@keyframes pulse { to { opacity: .35; } }
 
 /* ---------- الحركة ---------- */
 .live .smoke.a { animation: drift 38s ease-in-out infinite alternate; }

@@ -1,3 +1,4 @@
+import { canShrink, makeVariants, variantFile } from './variants.js';
 import { WORDS } from './ui.js';
 import { socialIcon, KNOWN } from './icons.js';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
@@ -225,11 +226,14 @@ const siteUrl = () => {
 };
 function metaBlock(c, vis) {
   const pick = (v) => v[c.brand.langs === 'en' || c.brand.defaultLang === 'en' ? 'en' : 'ar'] || v.ar || v.en;
-  if (vis === 'private') return `<title>${esc(c.brand.name)}</title>\n<meta name="robots" content="noindex">`;
+  const hero = c.sections.find((s) => s.type === 'hero' && s.on);
+  const font = `<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=${esc((FONTS[c.brand.font] || FONTS.alexandria)[1])}&amp;display=swap">`;
+  const dragon = '<link rel="preload" as="image" href="assets/brand/dragon.webp" imagesrcset="assets/brand/dragon-1200.webp 1200w, assets/brand/dragon.webp 2400w" imagesizes="(max-width: 860px) 100px, 100vw" fetchpriority="high">';
+  if (vis === 'private') return [`<title>${esc(c.brand.name)}</title>`, '<meta name="robots" content="noindex">', font, ...(c.gate.noArt ? [] : [dragon])].join('\n');
   const title = esc(pick(c.seo.title) || c.brand.name), desc = esc(pick(c.seo.desc)), url = esc(siteUrl());
   return [`<title>${title}</title>`, `<meta name="description" content="${desc}">`, `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${title}">`, `<meta property="og:description" content="${desc}">`, `<meta property="og:url" content="${url}">`,
-    ...(c.seo.image ? [`<meta property="og:image" content="${url}uploads/${esc(c.seo.image)}">`, `<meta name="twitter:card" content="summary_large_image">`] : [])].join('\n');
+    ...(c.seo.image ? [`<meta property="og:image" content="${url}uploads/${esc(c.seo.image)}">`, `<meta name="twitter:card" content="summary_large_image">`] : []), font, ...(hero && !hero.image && !hero.noArt ? [dragon] : [])].join('\n');
 }
 
 async function publish(vis) {
@@ -258,19 +262,23 @@ async function publish(vis) {
     let i = 0;
     for (const n of used) {
       paintBar(`برفع الصور ${++i} من ${used.size}`);
-      const m = c.media[n];
-      const plain = vis === 'public' || open.has(n);
-      const path = `uploads/${n}${plain ? '' : '.enc'}`;
-      let sha;
-      if (plain) sha = m.p ||= await putBlob(await (await getBlob(n)).arrayBuffer());
-      else {
-        if (!m.e || m.k !== S.salt) { m.e = await putBlob(await encryptBytes(S.key, await (await getBlob(n)).arrayBuffer())); m.k = S.salt; }
-        sha = m.e;
-      }
-      want.add(path);
-      if (now.tree.find((x) => x.path === path)?.sha !== sha) entries.push({ path, mode: '100644', type: 'blob', sha });
+      const m = c.media[n], plain = vis === 'public' || open.has(n);
+      const place = async (rec, file, bytes) => {
+        if (plain) rec.p ||= await putBlob(await bytes());
+        else if (!rec.e || rec.k !== S.salt) { rec.e = await putBlob(await encryptBytes(S.key, await bytes())); rec.k = S.salt; }
+        const path = `uploads/${file}${plain ? '' : '.enc'}`, sha = plain ? rec.p : rec.e;
+        want.add(path);
+        if (now.tree.find((x) => x.path === path)?.sha !== sha) entries.push({ path, mode: '100644', type: 'blob', sha });
+      };
+      await place(m, n, async () => (await getBlob(n)).arrayBuffer());
+      // النسخ الخفيفة اللي الزوار بيشوفوها، بتتعمل مرة واحدة لكل صورة
+      if (!canShrink(n) || open.has(n) || n === c.seo.image) continue;
+      let made = null;
+      const make = async () => (made ||= await makeVariants(await getBlob(n)));
+      if (!m.v) { const { files, q } = await make(); m.q = q; m.v = Object.fromEntries(Object.entries(files).map(([k, f]) => [k, { w: f.w }])); }
+      for (const k in m.v) await place(m.v[k], variantFile(n, k), async () => { const f = (await make()).files[k]; if (!f) throw new Error('فيه صورة ماعرفتش أجهّز نسختها الخفيفة. احذفها وارفعها تاني.'); return f.blob.arrayBuffer(); });
     }
-    for (const x of now.tree) if (/^uploads\/[0-9a-f]{20}\.\w+(\.enc)?$/.test(x.path) && !want.has(x.path)) entries.push({ path: x.path, mode: '100644', type: 'blob', sha: null });
+    for (const x of now.tree) if (/^uploads\/[0-9a-f]{20}(-[sm])?\.\w+(\.enc)?$/.test(x.path) && !want.has(x.path)) entries.push({ path: x.path, mode: '100644', type: 'blob', sha: null });
 
     paintBar('بنشر…');
     const env = { v: 1, visibility: vis, rev: uid(6) };
@@ -407,6 +415,13 @@ const TYPES = { hero: 'البداية', work: 'الأعمال', services: 'ال�
 const TONES = [['dark', 'الأسود'], ['primary', 'الأحمر (الأساسي)'], ['accent', 'البيج'], ['light', 'الأبيض']];
 const secName = (s) => (s.type === 'hero' ? TYPES.hero : '') || label(s.nav) || label(s.title) || TYPES[s.type];
 
+function liveForm(s) {
+  if (!s.image && (s.id !== 'about' || s.noImage)) return [];
+  const l = (s.live ||= {});
+  return [h('span', { class: 'lbl' }, 'حركة الصورة'), check(l, 'off', 'صورة ثابتة من غير حركة', paintForm),
+    !l.off && range(l, 'amount', 'قوة الحركة', 20, 180, 100, '%'), !l.off && check(l, 'noEmbers', 'من غير جمر قدام الصورة'),
+    h('p', { class: 'hint' }, s.image ? 'الصورة اللي رفعتها بتتحرك بعمق بسيط. الدخان ونبض الزرار معمولين مخصوص لصورتك الأساسية.' : 'الضغط على الصورة بيطلق موجة نار من الزرار.')];
+}
 function markForm(s) {
   const m = (s.mark ||= {});
   return [h('span', { class: 'lbl' }, 'الاسم الكبير في آخر الصفحة'), check(s, 'noMark', 'اخفيه خالص', paintForm),
@@ -467,7 +482,7 @@ const EDIT = {
       body: (r, t) => r.sample ? [h('div', {}, h('button', { class: 'b main', type: 'button', onclick: () => { delete r.sample; Object.assign(r, { name: '', role: bi(), text: bi(), rating: 5 }); touched(); paintForm(); } }, 'اكتب رأي حقيقي مكانه'))] : [both(r, 'text', 'الرأي', { long: true }), text(r, 'name', 'اسم العميل', { after: t }), both(r, 'role', 'القناة أو الشركة'),
         field('التقييم', h('select', { onchange: (e) => { r.rating = +e.target.value; touched(); } }, [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, 'نجمتين'], [1, 'نجمة'], [0, 'من غير نجوم']].map(([v, l]) => h('option', { value: String(v), selected: +r.rating === v }, l)))),
         image(r, 'photo', 'صورة العميل', { max: 400 }), image(r, 'shot', 'سكرين شوت من المحادثة', { max: 1400, hint: 'غطّي أي رقم أو بيانات خاصة قبل ما ترفعها.' }), text(r, 'link', 'لينك العميل (اختياري)', { ltr: true, ph: 'https://' })] })],
-  text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), s.id === 'about' && !s.image && check(s, 'noImage', 'من غير صورة خالص'), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
+  text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), s.id === 'about' && !s.image && check(s, 'noImage', 'من غير صورة خالص', paintForm), ...liveForm(s), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
   faq: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.q), add: 'ضيف سؤال', make: () => ({ on: true, q: bi(), a: bi() }), body: (x, r) => [both(x, 'q', 'السؤال', { after: r }), both(x, 'a', 'الإجابة', { long: true })] })],
   contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), both(s, 'note', 'سطر في آخر الصفحة (اختياري)', { hint: 'زي حقوق النشر.' }), ...markForm(s), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
