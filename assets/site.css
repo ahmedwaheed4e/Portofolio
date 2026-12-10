@@ -311,3 +311,15 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 }
 @media (max-width: 560px) { .top .btn { display: none; } .brand .wm { width: 6.6rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* تابلت طولي أو شاشة قريبة من المربع: العين فوق والكلام تحتها */
+@media (min-width: 861px) and (max-aspect-ratio: 11/10) {
+  .hero:not(.gate) { align-items: flex-end; padding-bottom: 4rem; }
+  .gate main { margin-block: auto 0; }
+  .beast, [dir=ltr] .beast { inset: 33% auto auto; inset-inline-end: -17vw; width: 160vw; margin-top: -50vw; -webkit-mask: linear-gradient(transparent, #000 18%, #000 66%, transparent 94%); mask: linear-gradient(transparent, #000 18%, #000 66%, transparent 94%); }
+  .scene::after { height: 62%; background: linear-gradient(transparent, color-mix(in srgb, var(--dark) 82%, transparent) 50%, var(--dark)); }
+}
+@media (min-width: 861px) and (max-width: 1200px) and (min-aspect-ratio: 11/10) {
+  .beast, [dir=ltr] .beast { inset-inline-end: -30vw; }
+  .hero .lead { max-width: 24rem; }
+}
