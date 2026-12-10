@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "f4ae5ceea800",
+ "rev": "1c929dfcaf8f",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -137,8 +137,8 @@
       "cat": "thumb",
       "ratio": 1.7778,
       "title": {
-       "ar": "مصغرة يوتيوب",
-       "en": "YouTube thumbnail"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -181,8 +181,8 @@
       "cat": "thumb",
       "ratio": 1.7778,
       "title": {
-       "ar": "ثمنيل بودكاست",
-       "en": "Podcast thumbnail"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -251,8 +251,8 @@
       "cat": "thumb",
       "ratio": 1.7778,
       "title": {
-       "ar": "ثمنيل جيمنج",
-       "en": "Gaming thumbnail"
+       "ar": "",
+       "en": ""
       },
       "client": {
        "ar": "",
@@ -470,7 +470,7 @@
      "speed": 70,
      "reverse": true,
      "size": 75,
-     "noPause": false,
+     "noPause": true,
      "flat": false,
      "noNames": true
     }
@@ -668,7 +668,10 @@
      "ar": "",
      "en": ""
     },
-    "noMark": false
+    "noMark": false,
+    "mark": {
+     "size": 75
+    }
    }
   ],
   "media": {
