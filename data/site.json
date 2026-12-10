@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "1c929dfcaf8f",
+ "rev": "75b3a5d7407a",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -27,12 +27,12 @@
   },
   "seo": {
    "title": {
-    "ar": "DragonX | صور مصغرة وديزاينات سوشيال ميديا",
-    "en": "DragonX | Thumbnails and social media design"
+    "ar": "Ahmed Waheed Portofolio",
+    "en": "Ahmed Waheed Portofolio"
    },
    "desc": {
-    "ar": "صور مصغرة يوتيوب وتصميمات سوشيال ميديا وإعلانات، شوف الأعمال وابعت فكرتك",
-    "en": "YouTube thumbnails, social media design and ad creatives. See the work and send your idea."
+    "ar": "YouTube thumbnails, social media design",
+    "en": "YouTube thumbnails, social media design"
    },
    "image": "372339fcb511eeb21deb.jpg"
   },
