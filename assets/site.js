@@ -89,6 +89,14 @@ const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"'
 const own = (b) => !!b.wordmark || (b.name.trim().toLowerCase() === 'dragonx' && !b.textName);
 const wordmark = (b) => (own(b) ? '<span class="wm"></span>' : `<span>${esc(b.name)}</span>`);
 const brandMark = (b) => `${b.logo ? img(b.logo, '', true) : ''}${own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : b.logo ? `<span class="sr">${esc(b.name)}</span>` : esc(b.name)}`;
+// الاسم الكبير في آخر الصفحة: الشعار أو صورة مرفوعة، بالحجم والمكان واللون اللي في اللوحة
+function bigMark(s) {
+  if (s.noMark) return '';
+  const m = s.mark || {}, num = (v, d, lo, hi) => (Number.isFinite(+v) && v != null ? Math.max(lo, Math.min(hi, +v)) : d);
+  const side = ['left', 'center', 'right'].includes(m.align) ? m.align : 'center';
+  const color = ['accent', 'light', 'primary', 'dark'].includes(m.color) ? `;color:var(--${m.color})` : '';
+  return `<div class="mark rv at-${side}" aria-hidden="true" style="--w:${num(m.size, 100, 10, 100)}%;--o:${num(m.opacity, 100, 5, 100) / 100};--gap:${num(m.gap, 100, 0, 250) / 100}${color}">${m.image ? img(m.image) : wordmark(C.brand)}</div>`;
+}
 const words = (s) => String(s).split(/(\s+)/).map((w, i) => (w.trim() ? `<span class="w" style="--i:${i / 2}">${esc(w)}</span>` : w)).join('');
 const scene = (image, none) => `<div class="scene" aria-hidden="true">
   <div class="smoke a"></div>${image ? `<div class="art">${img(image, '', true)}</div>` : !none ? '<div class="art beast"><canvas></canvas><img src="assets/brand/dragon.webp" width="2400" height="1500" alt="" fetchpriority="high"><img class="glow" src="assets/brand/dragon-glow.webp" width="1200" height="750" alt=""></div>' : ''}
@@ -183,7 +191,7 @@ const R = {
     if (k.email) links.push({ url: 'mailto:' + k.email, ...socialIcon('mailto:'), name: k.email });
     return { cls: 'contact', back: '<div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>', html: `<div class="rv"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${cta()}</div>
       ${links.length ? `<ul class="soc">${links.map((x) => `<li><a class="ico" href="${esc(x.url)}"${ext(x.url)} aria-label="${esc(x.name)}" title="${esc(x.name)}">${x.icon ? img(x.icon, '') : x.svg}</a></li>`).join('')}</ul>` : ''}
-      ${s.noMark ? '' : `<div class="mark rv" aria-hidden="true">${wordmark(C.brand)}</div>`}${t(s.note) ? `<p class="note">${esc(t(s.note))}</p>` : ''}` };
+      ${bigMark(s)}${t(s.note) ? `<p class="note">${esc(t(s.note))}</p>` : ''}` };
   },
 };
 
@@ -249,7 +257,7 @@ function fitMark() {
   const m = app.querySelector('.mark');
   if (!m) return;
   m.style.fontSize = '100px';
-  if (m.querySelector('.wm')) return;
+  if (m.querySelector('.wm, img')) return;
   const w = m.firstElementChild.getBoundingClientRect().width;
   if (w) m.style.fontSize = Math.min(420, (100 * m.clientWidth) / w) + 'px';
 }

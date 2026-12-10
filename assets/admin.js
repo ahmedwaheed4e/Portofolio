@@ -344,7 +344,7 @@ function both(o, k, label, p = {}) {
   };
   return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'bi' }, langs.map(one)), p.hint && h('span', { class: 'hint', style: 'font-weight:400' }, p.hint));
 }
-const select = (o, k, label, opts, after) => field(label, h('select', { onchange: set(o, k, after) }, opts.map(([v, l]) => h('option', { value: v, selected: o[k] === v }, l))));
+const select = (o, k, label, opts, after) => field(label, h('select', { onchange: set(o, k, after) }, opts.map(([v, l]) => h('option', { value: v, selected: (o[k] ?? '') === v }, l))));
 function range(o, k, label, min, max, def, unit) {
   const val = () => (o[k] ?? def);
   const out = h('output', { dir: 'ltr' }, val() + unit);
@@ -407,6 +407,16 @@ const TYPES = { hero: 'البداية', work: 'الأعمال', services: 'ال�
 const TONES = [['dark', 'الأسود'], ['primary', 'الأحمر (الأساسي)'], ['accent', 'البيج'], ['light', 'الأبيض']];
 const secName = (s) => (s.type === 'hero' ? TYPES.hero : '') || label(s.nav) || label(s.title) || TYPES[s.type];
 
+function markForm(s) {
+  const m = (s.mark ||= {});
+  return [h('span', { class: 'lbl' }, 'الاسم الكبير في آخر الصفحة'), check(s, 'noMark', 'اخفيه خالص', paintForm),
+    ...(s.noMark ? [] : [
+      image(m, 'image', 'صورة مكانه', { hint: 'الأفضل PNG أو SVG شفاف مقصوص على الرسمة. بتظهر بألوانها الأصلية. لو شلتها بيرجع شعار الاسم.' }),
+      range(m, 'size', 'الحجم', 10, 100, 100, '%'),
+      select(m, 'align', 'المكان', [['', 'في النص'], ['right', 'يمين'], ['left', 'شمال']]),
+      !m.image && select(m, 'color', 'اللون', [['', 'تلقائي حسب الخلفية'], ['accent', 'البيج'], ['light', 'الأبيض'], ['primary', 'الأحمر'], ['dark', 'الأسود']]),
+      range(m, 'opacity', 'الوضوح', 5, 100, 100, '%'), range(m, 'gap', 'المسافة اللي فوقه', 0, 250, 100, '%')])];
+}
 function stageForm(s) {
   const t = (s.stage ||= {});
   t.mode ||= 'loop';
@@ -460,7 +470,7 @@ const EDIT = {
   text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), s.id === 'about' && !s.image && check(s, 'noImage', 'من غير صورة خالص'), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
   faq: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.q), add: 'ضيف سؤال', make: () => ({ on: true, q: bi(), a: bi() }), body: (x, r) => [both(x, 'q', 'السؤال', { after: r }), both(x, 'a', 'الإجابة', { long: true })] })],
-  contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), both(s, 'note', 'سطر في آخر الصفحة (اختياري)', { hint: 'زي حقوق النشر.' }), check(s, 'noMark', 'اخفي الاسم الكبير في الآخر'), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
+  contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), both(s, 'note', 'سطر في آخر الصفحة (اختياري)', { hint: 'زي حقوق النشر.' }), ...markForm(s), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
 };
 
 // ---------- الصفحات ----------

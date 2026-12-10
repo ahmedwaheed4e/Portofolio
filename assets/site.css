@@ -235,7 +235,11 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .ico:hover::before { background: var(--accent); box-shadow: 0 .8rem 2rem color-mix(in srgb, var(--accent) 35%, transparent); }
 .t-accent .ico, .t-light .ico { color: var(--light); }
 .t-accent .ico::before, .t-light .ico::before { background: var(--dark); }
-.mark { margin-top: clamp(4rem, 9vw, 8rem); font-weight: 700; line-height: 1; white-space: nowrap; direction: ltr; text-align: left; color: var(--accent); }
+.mark { width: var(--w, 100%); margin-top: calc(clamp(4rem, 9vw, 8rem) * var(--gap, 1)); margin-inline: auto; font-weight: 700; line-height: 1; white-space: nowrap; direction: ltr; text-align: left; color: var(--accent); }
+.mark.at-left { margin-left: 0; margin-right: auto; }
+.mark.at-right { margin-left: auto; margin-right: 0; }
+.mark > * { opacity: var(--o, 1); }
+.mark img { width: 100%; }
 .mark > span:not(.wm) { display: inline-block; padding: 0 .05em .12em 0; }
 .note { margin-top: 1.75rem; font-size: .95rem; }
 .t-accent .mark, .t-light .mark { color: var(--primary); }
