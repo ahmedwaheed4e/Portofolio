@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "499b3d56c73e",
+ "rev": "fff61b4a696d",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -15,7 +15,14 @@
    },
    "font": "plex",
    "langs": "both",
-   "defaultLang": "ar"
+   "defaultLang": "ar",
+   "fx": {
+    "embers": true,
+    "motion": true
+   },
+   "look": {
+    "straight": false
+   }
   },
   "seo": {
    "title": {
@@ -85,7 +92,8 @@
      "ar": "شوف الأعمال",
      "en": "See the work"
     },
-    "stats": []
+    "stats": [],
+    "noArt": false
    },
    {
     "id": "work",
@@ -108,7 +116,7 @@
      {
       "id": "thumb",
       "name": {
-       "ar": "ثمنيلات",
+       "ar": "صور مصغرة",
        "en": "Thumbnails"
       }
      },
@@ -310,7 +318,7 @@
       "id": "s1",
       "on": true,
       "title": {
-       "ar": "ثمنيلات يوتيوب",
+       "ar": "مصغرة يوتيوب",
        "en": "YouTube thumbnails"
       },
       "text": {
@@ -476,7 +484,12 @@
     "text": {
      "ar": "ابعت الفكرة والمقاس والميعاد، ونبدأ من هناك.",
      "en": "Send the idea, the size and the deadline, and we'll start from there."
-    }
+    },
+    "note": {
+     "ar": "",
+     "en": ""
+    },
+    "noMark": false
    }
   ],
   "media": {
@@ -573,6 +586,56 @@
     "e": "822126b152353c6dee429d1cf2474e58502142e9",
     "k": "OxUec2jBWcZ8BlRI9jjHew==",
     "p": "a38bb18ac02a27cc280f84df0dbff538e8f91ea3"
+   }
+  },
+  "ui": {
+   "all": {
+    "ar": "",
+    "en": ""
+   },
+   "menu": {
+    "ar": "",
+    "en": ""
+   },
+   "close": {
+    "ar": "",
+    "en": ""
+   },
+   "full": {
+    "ar": "",
+    "en": ""
+   },
+   "feed": {
+    "ar": "",
+    "en": ""
+   },
+   "mini": {
+    "ar": "",
+    "en": ""
+   },
+   "open": {
+    "ar": "",
+    "en": ""
+   },
+   "have": {
+    "ar": "",
+    "en": ""
+   },
+   "pass": {
+    "ar": "",
+    "en": ""
+   },
+   "enter": {
+    "ar": "",
+    "en": ""
+   },
+   "wait": {
+    "ar": "",
+    "en": ""
+   },
+   "bad": {
+    "ar": "",
+    "en": ""
    }
   }
  }
