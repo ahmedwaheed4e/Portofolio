@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "7de6bc749b15",
+ "rev": "8065a8ec7fb4",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -53,12 +53,12 @@
   "contact": {
    "whatsapp": "+201061567755",
    "waText": {
-    "ar": "مساء الخير، شوفت أعمالك ومعايا شغل محتاج أتكلم معاك فيه",
-    "en": "Good evening, I've seen your work and I have some business I need to discuss with you."
+    "ar": "مساء الخير شوفت البروتوفوليو بتاعك وحابب أبدأ معاك مشروع جديد ومحتاج استفسر عن التفاصيل \nنوع المشروع:",
+    "en": "Good evening, I've seen your portfolio and I'd like to start a new project with you. I need to inquire about the details\nProject type:"
    },
    "cta": {
-    "ar": "ابعت على واتساب",
-    "en": "Message on WhatsApp"
+    "ar": "كلمني وابدأ مشروعك ↗",
+    "en": "Contact me and start your project ↗"
    },
    "email": "",
    "socials": [
@@ -71,9 +71,14 @@
      "id": "07e0af72",
      "label": "instagram",
      "url": "https://www.instagram.com/dragonx4e/"
+    },
+    {
+     "id": "be872d85",
+     "label": "",
+     "url": "https://www.behance.net/Dragonx4e"
     }
    ],
-   "hideNav": true
+   "hideNav": false
   },
   "gate": {
    "title": {
@@ -97,12 +102,12 @@
      "en": ""
     },
     "title": {
-     "ar": "تصميم يوقّف السكرول",
-     "en": "Design that stops the scroll"
+     "ar": "مش مجرد تصميم... دي بصمة بتتساب",
+     "en": "It's not just a design... it's a lasting impression"
     },
     "text": {
-     "ar": "صور مصغرة يوتيوب وتصميمات سوشيال وإعلانات، بتوصّل الفكرة قبل ما حد يقرا العنوان.",
-     "en": "YouTube thumbnails, social posts and ads that land the idea before anyone reads the title."
+     "ar": "من أول فكرة لحد أدق تفاصيل التنفيذ، دايمًا بدوّر على زاوية مختلفة ورؤية بصرية خارج المألوف ولمسة إبداعية تخلي كل شغل ليه شخصيته وهويته الخاصة",
+     "en": "From the initial idea to the smallest details of execution, I always look for a different angle, an unconventional visual perspective, and a creative touch that gives each project its own personality and identity."
     },
     "workLabel": {
      "ar": "شوف الأعمال",
@@ -117,16 +122,16 @@
     "on": true,
     "tone": "dark",
     "nav": {
-     "ar": "الأعمال",
-     "en": "Work"
+     "ar": "أعمالي",
+     "en": "My Work"
     },
     "title": {
-     "ar": "الأعمال",
-     "en": "Work"
+     "ar": "رحلتي الإبداعية - 2026",
+     "en": "MY CREATIVE JOURNEY — 2026"
     },
     "text": {
-     "ar": "افتح أي ثمنيل وصغّره لحجم الفيد، وشوف هل الفكرة لسه واصلة.",
-     "en": "Open any thumbnail, shrink it to feed size, and see if the idea still reads."
+     "ar": "مجموعة من أبرز أعمالي وتجربتي الإبداعية خلال عام 2026 بين أفكار مختلفة ومعالجات بصرية وتجارب صنعت أسلوبي الخاص",
+     "en": "A collection of my most prominent works and creative experiences during 2026, encompassing diverse ideas, visual treatments, and experiments that shaped my unique style"
     },
     "categories": [
      {
@@ -156,15 +161,23 @@
        "ar": "تصميمات رياضية",
        "en": "Sports Design"
       }
+     },
+     {
+      "id": "d2830080",
+      "name": {
+       "ar": "كاس العالم",
+       "en": "Fifa World Cup"
+      },
+      "parent": "cafd9e5f"
      }
     ],
     "items": [
      {
-      "id": "w3",
+      "id": "8f330838",
       "on": true,
-      "featured": true,
-      "cat": "thumb",
-      "ratio": 1.7778,
+      "featured": false,
+      "cat": "63a630a8",
+      "ratio": 0.8,
       "title": {
        "ar": "",
        "en": ""
@@ -177,97 +190,15 @@
        "ar": "",
        "en": ""
       },
-      "image": "22b0f56374f0016f7fe8.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "w1",
-      "on": true,
-      "featured": true,
-      "cat": "thumb",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "e7aebc1f9e16c2bc6fc9.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "w6",
-      "on": true,
-      "featured": true,
-      "cat": "thumb",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "ec6de3a63d321c3eb81c.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "f5bcb455",
-      "on": true,
-      "featured": true,
-      "cat": "thumb",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "1a17683358e7e31e80ea.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "7db1b932",
-      "on": true,
-      "featured": true,
-      "cat": "thumb",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "b7720f4dd3fd554c46a3.webp",
-      "gallery": [],
-      "link": ""
+      "image": "2fa7b9886c94ef6cefc4.webp",
+      "gallery": [
+       "a217fc4f2d82d09d691a.webp",
+       "d263497449e9f3d3312a.webp",
+       "026450f55ac7c82b4838.webp",
+       "baede49bccde800d1c37.webp",
+       "9f4ce3000f6a33763e79.webp"
+      ],
+      "link": "https://www.behance.net/gallery/259766569/FreelanceHub-Brand-Identity-Guidelines"
      },
      {
       "id": "w2",
@@ -289,7 +220,81 @@
       },
       "image": "a50572a338833a49d08b.webp",
       "gallery": [],
-      "link": ""
+      "link": "https://www.instagram.com/share/Is4eLrxPx",
+      "wall": true
+     },
+     {
+      "id": "w1",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "e7aebc1f9e16c2bc6fc9.webp",
+      "gallery": [],
+      "link": "",
+      "wall": true
+     },
+     {
+      "id": "0c2f7173",
+      "on": true,
+      "featured": false,
+      "cat": "63a630a8",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "9b2072fafb566f6e56aa.webp",
+      "gallery": [
+       "e31d55da89f74bc7376f.webp",
+       "751fd878b01bd6df6937.webp"
+      ],
+      "link": "https://www.behance.net/gallery/258961601/WAND-Mexican-Food-Brand-Identity"
+     },
+     {
+      "id": "0d4ee6eb",
+      "on": true,
+      "featured": false,
+      "cat": "63a630a8",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "040754885a03398510d9.webp",
+      "gallery": [
+       "35fcb51362479be6e12b.webp",
+       "fa8e12e1a4b7b004c4d0.webp"
+      ],
+      "link": "https://www.behance.net/gallery/258731591/DragonX-Personal-Brand-Identity"
      },
      {
       "id": "f4f34d5a",
@@ -333,7 +338,7 @@
       },
       "image": "e3411c39d14a74d6fb82.webp",
       "gallery": [],
-      "link": ""
+      "link": "https://www.facebook.com/share/p/1ABMCTaaYm/"
      },
      {
       "id": "w4",
@@ -371,6 +376,28 @@
       "link": ""
      },
      {
+      "id": "6fc81a08",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "7fece9806264ff7b05fd.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
       "id": "d57d49e2",
       "on": true,
       "featured": false,
@@ -393,10 +420,171 @@
       "link": ""
      },
      {
-      "id": "w7",
+      "id": "67850043",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7771701982228298,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "5f51986c383f0d818514.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "04271b82",
       "on": true,
       "featured": false,
       "cat": "cafd9e5f",
+      "ratio": 0.7998046875,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "17e95fba3089cc7ad77d.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "90fac6d0",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 1,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "45ad660dd0491a579ede.webp",
+      "gallery": [
+       "e63dc3bf9d5ec748e759.webp",
+       "0c4846b7ec9384a39de0.webp",
+       "3ee87cd60115d3865328.webp",
+       "11c83849d4976d562f2b.webp",
+       "2cf4b5af4c5dd9bc1921.webp"
+      ],
+      "link": ""
+     },
+     {
+      "id": "d4c1e4d7",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "8a651222da96576fcd6f.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "7db1b932",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "b7720f4dd3fd554c46a3.webp",
+      "gallery": [],
+      "link": "",
+      "wall": true
+     },
+     {
+      "id": "18fde587",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7771701982228298,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "77231dc0af2934ce6ce1.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "76802d47",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "99025cb1697db4252147.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/CRxy1ehVib"
+     },
+     {
+      "id": "w7",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
       "ratio": 0.8,
       "title": {
        "ar": "",
@@ -412,13 +600,80 @@
       },
       "image": "25664d846cc566aa9558.webp",
       "gallery": [],
-      "link": ""
+      "link": "https://www.instagram.com/share/GU-mCJllB",
+      "wall": true
+     },
+     {
+      "id": "2477196b",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "0c200965ec51302c3034.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/Ogm3_mVlq"
+     },
+     {
+      "id": "9bb1ccb6",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "092116693959034f7e21.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/ELEcuVKF3"
+     },
+     {
+      "id": "3e9ca3db",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "04c55df70149d889683a.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/GiSq-D5v_"
      },
      {
       "id": "885003a0",
       "on": true,
       "featured": false,
-      "cat": "cafd9e5f",
+      "cat": "d2830080",
       "ratio": 1.7778,
       "title": {
        "ar": "",
@@ -433,6 +688,207 @@
        "en": ""
       },
       "image": "9d4f4c5adc74cd9da355.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/FpfRI25Ku"
+     },
+     {
+      "id": "7ed7cc35",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "cb02c788b6c1acc74bc7.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/NGOR_tlRm"
+     },
+     {
+      "id": "c50f712c",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "2b7c721799fccb32d878.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "330823f4",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 1.7771701982228298,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "85c4c48441adc6b41636.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/ISfxU1FSP"
+     },
+     {
+      "id": "65920fc8",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "71abbf703d4cff4c914b.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w3",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "22b0f56374f0016f7fe8.webp",
+      "gallery": [],
+      "link": "",
+      "wall": true
+     },
+     {
+      "id": "w6",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "ec6de3a63d321c3eb81c.webp",
+      "gallery": [],
+      "link": "",
+      "wall": true
+     },
+     {
+      "id": "b51e29e5",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "87bc5c15beccb847bba2.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "f5bcb455",
+      "on": true,
+      "featured": true,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "1a17683358e7e31e80ea.webp",
+      "gallery": [],
+      "link": "",
+      "wall": true
+     },
+     {
+      "id": "6cf7757a",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7778,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "d035eaed1a7be086c10d.webp",
       "gallery": [],
       "link": ""
      },
@@ -459,50 +915,6 @@
       "link": ""
      },
      {
-      "id": "76802d47",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "99025cb1697db4252147.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "w5",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 0.5625,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "9423c4bdc07922a1f942.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
       "id": "98f36101",
       "on": true,
       "featured": false,
@@ -521,28 +933,6 @@
        "en": ""
       },
       "image": "b01ea726787e2e47a22b.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "6cf7757a",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "d035eaed1a7be086c10d.webp",
       "gallery": [],
       "link": ""
      },
@@ -569,11 +959,11 @@
       "link": ""
      },
      {
-      "id": "7ed7cc35",
+      "id": "w5",
       "on": true,
       "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 1.7778,
+      "cat": "thumb",
+      "ratio": 0.5625,
       "title": {
        "ar": "",
        "en": ""
@@ -586,7 +976,95 @@
        "ar": "",
        "en": ""
       },
-      "image": "cb02c788b6c1acc74bc7.webp",
+      "image": "9423c4bdc07922a1f942.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "41012ec0",
+      "on": true,
+      "featured": false,
+      "cat": "cafd9e5f",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "1d27aa13dd8cb1966933.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "994276a3",
+      "on": true,
+      "featured": false,
+      "cat": "d2830080",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "2f6c7f49d0905545f01f.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "c0c3282a",
+      "on": true,
+      "featured": false,
+      "cat": "cafd9e5f",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "19a2901cb01c32e4ae08.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "b87cd7b3",
+      "on": true,
+      "featured": false,
+      "cat": "cafd9e5f",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "c5892bc7b81d8f1ce8df.webp",
       "gallery": [],
       "link": ""
      },
@@ -635,7 +1113,7 @@
       "link": ""
      },
      {
-      "id": "41012ec0",
+      "id": "3ad32773",
       "on": true,
       "featured": false,
       "cat": "cafd9e5f",
@@ -652,34 +1130,12 @@
        "ar": "",
        "en": ""
       },
-      "image": "1d27aa13dd8cb1966933.webp",
+      "image": "6d35525e2d85fca1439e.webp",
       "gallery": [],
-      "link": ""
+      "link": "https://www.instagram.com/share/ELsJscOda"
      },
      {
-      "id": "330823f4",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 1.7771701982228298,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "85c4c48441adc6b41636.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "65920fc8",
+      "id": "5065704f",
       "on": true,
       "featured": false,
       "cat": "cafd9e5f",
@@ -696,12 +1152,12 @@
        "ar": "",
        "en": ""
       },
-      "image": "71abbf703d4cff4c914b.webp",
+      "image": "b01367ec01b55d0bb4a9.webp",
       "gallery": [],
-      "link": ""
+      "link": "https://www.instagram.com/share/EEionjBaf"
      },
      {
-      "id": "3e9ca3db",
+      "id": "c4bf00b3",
       "on": true,
       "featured": false,
       "cat": "cafd9e5f",
@@ -718,183 +1174,7 @@
        "ar": "",
        "en": ""
       },
-      "image": "04c55df70149d889683a.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "2477196b",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "0c200965ec51302c3034.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "9bb1ccb6",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "092116693959034f7e21.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "b87cd7b3",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "c5892bc7b81d8f1ce8df.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "18fde587",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 1.7771701982228298,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "77231dc0af2934ce6ce1.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "bfa8de0f",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 1.7777777777777777,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "e7885be3ac32bd98634e.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "6fc81a08",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "7fece9806264ff7b05fd.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "67850043",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 1.7771701982228298,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "5f51986c383f0d818514.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "e5005d0e",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "2906a85e833a684be073.webp",
+      "image": "67220c8ed94c6a9d7fff.webp",
       "gallery": [],
       "link": ""
      },
@@ -943,11 +1223,11 @@
       "link": ""
      },
      {
-      "id": "c4bf00b3",
+      "id": "d527b95a",
       "on": true,
       "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
+      "cat": "social",
+      "ratio": 1.7778,
       "title": {
        "ar": "",
        "en": ""
@@ -960,95 +1240,7 @@
        "ar": "",
        "en": ""
       },
-      "image": "67220c8ed94c6a9d7fff.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "5065704f",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "b01367ec01b55d0bb4a9.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "3ad32773",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "6d35525e2d85fca1439e.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "994276a3",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "2f6c7f49d0905545f01f.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "c0c3282a",
-      "on": true,
-      "featured": false,
-      "cat": "cafd9e5f",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "19a2901cb01c32e4ae08.webp",
+      "image": "378d849ebec1782ac934.webp",
       "gallery": [],
       "link": ""
      },
@@ -1075,50 +1267,6 @@
       "link": ""
      },
      {
-      "id": "c50f712c",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "2b7c721799fccb32d878.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "b51e29e5",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "87bc5c15beccb847bba2.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
       "id": "e654e989",
       "on": true,
       "featured": false,
@@ -1141,10 +1289,54 @@
       "link": ""
      },
      {
-      "id": "2d63700b",
+      "id": "bfa8de0f",
       "on": true,
       "featured": false,
       "cat": "thumb",
+      "ratio": 1.7777777777777777,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "e7885be3ac32bd98634e.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "e5005d0e",
+      "on": true,
+      "featured": false,
+      "cat": "cafd9e5f",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "2906a85e833a684be073.webp",
+      "gallery": [],
+      "link": "https://www.instagram.com/share/ELQUOVUoE"
+     },
+     {
+      "id": "2d63700b",
+      "on": true,
+      "featured": false,
+      "cat": "social",
       "ratio": 1.7778,
       "title": {
        "ar": "",
@@ -1179,12 +1371,12 @@
     "on": true,
     "tone": "dark",
     "nav": {
-     "ar": "الخدمات",
-     "en": "Services"
+     "ar": "خدماتي",
+     "en": "My Services"
     },
     "title": {
-     "ar": "أقدر أعملك إيه",
-     "en": "What I can make for you"
+     "ar": "إيه اللي بقدر أقدمه؟",
+     "en": "What can I offer?"
     },
     "text": {
      "ar": "",
@@ -1195,12 +1387,12 @@
       "id": "s1",
       "on": true,
       "title": {
-       "ar": "مصغرة يوتيوب",
+       "ar": "صور مصغرة",
        "en": "YouTube thumbnails"
       },
       "text": {
-       "ar": "فكرة واحدة واضحة لكل فيديو، مقروءة على أصغر شاشة.",
-       "en": "One clear idea per video, readable on the smallest screen."
+       "ar": "تصميم صور مصغرة بتخطف الانتباه وتوصل فكرة الفيديو بصريًا وتخلي المحتوى مميز وسط المنافسة",
+       "en": "Designing eye-catching thumbnails that visually convey the video's message and make the content stand out from the competition"
       },
       "price": {
        "ar": "",
@@ -1215,8 +1407,8 @@
        "en": "Social media design"
       },
       "text": {
-       "ar": "بوستات وستوريز وكاروسيل بشكل واحد يميّز صفحتك.",
-       "en": "Posts, stories and carousels with one look that people recognise as yours."
+       "ar": "تصميم بوستات وستوريز وحملات بصرية متناسقة تعكس شخصية البراند وتخلق حضور قوي على المنصات",
+       "en": "Designing cohesive posts, stories, and visual campaigns that reflect the brand's personality and create a strong presence on social media platforms."
       },
       "price": {
        "ar": "",
@@ -1227,12 +1419,44 @@
       "id": "s3",
       "on": true,
       "title": {
-       "ar": "تصميمات إعلانات",
-       "en": "Ad creatives"
+       "ar": "التصميمات الرياضية",
+       "en": "SPORTS GRAPHICS"
       },
       "text": {
-       "ar": "تصميم الإعلان بكل المقاسات اللي حملتك محتاجاها.",
-       "en": "Your ad designed in every size the campaign needs."
+       "ar": "تصميمات رياضية بطابع بصري مميز تجمع بين الحماس والتكوين الإبداعي والتفاصيل اللي تصنع مشهد استثنائي",
+       "en": "Sports designs with a distinctive visual style that combine enthusiasm, creative composition, and details that create an exceptional scene"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "id": "5b120fe9",
+      "on": true,
+      "title": {
+       "ar": "الهوية البصرية",
+       "en": "VISUAL IDENTITY"
+      },
+      "text": {
+       "ar": "بناء هوية بصرية متكاملة تبدأ من الشعار وتمتد لكل التفاصيل لتخلق لغة بصرية موحدة ومميزة للعلامة التجارية",
+       "en": "Building a comprehensive visual identity that starts with the logo and extends to every detail to create a unified and distinctive visual language for the brand"
+      },
+      "price": {
+       "ar": "",
+       "en": ""
+      }
+     },
+     {
+      "id": "3b9a2c0b",
+      "on": true,
+      "title": {
+       "ar": "تصميم الشعارات",
+       "en": "LOGO DESIGN"
+      },
+      "text": {
+       "ar": "تصميم شعارات بفكرة واضحة وشخصية مميزة تعبر عن جوهر المشروع وتمنحه حضور بصري قابل للتذكر",
+       "en": "Designing logos with a clear concept and distinctive personality that expresses the essence of the project and gives it a memorable visual presence"
       },
       "price": {
        "ar": "",
@@ -1288,19 +1512,19 @@
      "en": "About"
     },
     "title": {
-     "ar": "أنا DragonX",
-     "en": "I'm DragonX"
+     "ar": "أحمد وحيد | دراجون",
+     "en": "Ahmed Waheed | Dragon"
     },
     "text": {
-     "ar": "بصمم صور مصغرة وسوشيال ميديا وإعلانات. ببدأ من الفكرة: مين هيشوف التصميم، وإيه اللي لازم يفهمه في ثانية. بعدها ييجي الشكل.",
-     "en": "I design thumbnails, social media and ads. I start with the idea: who will see it, and what they need to get in one second. The look comes after."
+     "ar": "عندي 21 سنة وشغفي الأساسي هو إني أحوّل الأفكار لتجارب بصرية مختلفة، بشتغل في مجالات متنوعة زي ثامبنيلز اليوتيوب، والتصميمات الرياضية، والسوشيال ميديا، وتصميم الشعارات والهويات البصرية \nدايمًا بسعي لتجارب وتحديات جديدة وبدوّر على أفكار وزوايا جديدة وبهتم بكل تفصيلة علشان أقدم شغل ليه شخصية وبصمة خاصة",
+     "en": "I'm 21 years old and my main passion is transforming ideas into diverse visual experiences. I work in various fields such as YouTube thumbnails, sports design, social media, and logo and visual identity design. I'm always seeking new experiences and challenges, looking for new ideas and perspectives, and paying attention to every detail to deliver work with a unique personality and signature."
     },
     "image": "",
     "button": {
      "ar": "",
      "en": ""
     },
-    "link": "",
+    "link": "https://www.instagram.com/dragonx4e/",
     "live": {
      "off": false,
      "amount": 35,
@@ -1318,12 +1542,12 @@
      "en": "Contact"
     },
     "title": {
-     "ar": "عندك فيديو أو حملة جاية؟",
-     "en": "Got a video or campaign coming up?"
+     "ar": "وصلت لحد هنا؟ خلينا نصنع حاجة مختلفة",
+     "en": "Have you reached this point? Let's create something different."
     },
     "text": {
-     "ar": "ابعت الفكرة والمقاس والميعاد، ونبدأ من هناك.",
-     "en": "Send the idea, the size and the deadline, and we'll start from there."
+     "ar": "كل مشروع مميز بيبدأ بفكرة، احكيلي عن مشروعك وخلينا نكتشف مع بعض إزاي نحوله لتجربة بصرية تستحق إنها تتشاف",
+     "en": "Every great project starts with an idea. Tell me about your project and let's explore together how to transform it into a visually stunning experience."
     },
     "note": {
      "ar": "",
@@ -2281,6 +2505,342 @@
      "m": {
       "w": 1528,
       "p": "b3703b1c60581d95183784cb00f5203360f0d075"
+     }
+    }
+   },
+   "040754885a03398510d9.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "d288628da9c084e456ef666fc1dee0c607f9e0d5",
+    "q": "data:image/webp;base64,UklGRj4CAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggUAAAALADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGgljAMKAIeAMTcNUr3IgAP7yrNMj9L4ooN41iVa3Npr45G3j6vqCxMnzB/2W2DcAbKKZdur7oAAA",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "9ae4f112508f86e75ab23031617266741e678d63"
+     },
+     "m": {
+      "w": 688,
+      "p": "2daac5c6003fa43e355030db049b116013cd1c61"
+     }
+    }
+   },
+   "35fcb51362479be6e12b.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "f2bfd9883658fdbc0a6b76b327079eda0abf38ff",
+    "q": "data:image/webp;base64,UklGRkgCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggWgAAALADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGgljAABcFtg64VrLFmHAAP7yoNFP/sQnNB/kDFikwElCjW0zAYUUNur3zIuFE8BOL/60HpAoCkxdTJEKoFoyQAAAAA==",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "f4af830fddea1ae0a0643416d4a1d7bbe1f2282d"
+     },
+     "m": {
+      "w": 688,
+      "p": "a516de18c3bce08651535d7acad4419e1e415482"
+     }
+    }
+   },
+   "fa8e12e1a4b7b004c4d0.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "72336dac1e4f5dcb4ad44db40d3271c6c3c7ea77",
+    "q": "data:image/webp;base64,UklGRkgCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggWgAAALADAJ0BKhAAFAA+0VimTCglI6IwCAEAGgliAABUwSqjIyCJPaYgAP71e95py2ujWSkbs/LM8ZdUBv31veg6yAzLYQbV61J1CJiJDZfPZNEHxj9jZRgKCAAAAA==",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "ba4bacb17c2f7abfbddf1bf80e338e29b1de7811"
+     },
+     "m": {
+      "w": 688,
+      "p": "bb1b03b54ed46d68a50a07e6e0945bc499f381fa"
+     }
+    }
+   },
+   "9b2072fafb566f6e56aa.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "8ff61df2a089d318bffe6fb69cdfec0320d9993b",
+    "q": "data:image/webp;base64,UklGRlICAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggZAAAAHAEAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglAE6ZQjgAFOT+Qble22oYgCAwAAP70KAN/EHl5t7cCIhGOPdKsA00APxl8C3PCPTmm6FN2PZYtYrPzOSKXDD1IWTST1gISFX8u0AA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "f51b9e48c47e16d8f97ad0be2bb7015fefec69e7"
+     },
+     "m": {
+      "w": 688,
+      "p": "257dd50a808a08e23c0f9aafa346d55377eedb73"
+     }
+    }
+   },
+   "e31d55da89f74bc7376f.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "5207cfd5c53293a92710bc856ec70b24d0acf3b6",
+    "q": "data:image/webp;base64,UklGRlwCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggbgAAALADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGgllALsAIpExywE+upEAAP7o79/8pzM7GFsf0bBBALtxeX88gRKYnlUp6tYusD6Yngvb1D1D+X1WDUvKJwlxyPOq/foqqVbdJeY3EmVTkHgRTtlBumgA",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "8dd0f9088930edceedeff379918b57a5e874c008"
+     },
+     "m": {
+      "w": 688,
+      "p": "5d3edf2999d727c2b3fcf51925b39b8b5d5aba3e"
+     }
+    }
+   },
+   "751fd878b01bd6df6937.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "2dcd6c8dedfaefd5580a88afbd6be12ae9479f34",
+    "q": "data:image/webp;base64,UklGRmYCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggeAAAAFAEAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsAJ0yhHAAId5tOu70n1OMrmAA/sPxSIu1o8bSppe+F9KndGIymtQFVaBi5cXjoQH8XDiatiNpHfqPGroLSC2aEZuz1XLZX/tOeNq7o3cdTtRi92HJRZq33FoKggAAAA==",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "dde0f66a1ec4f00ef6b6afc78657184e44e452ad"
+     },
+     "m": {
+      "w": 688,
+      "p": "5f2eea3e4e3023aedef8ce183a373bcb847190b2"
+     }
+    }
+   },
+   "2fa7b9886c94ef6cefc4.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "373a6c655eec2711cf90fe6a2bd8c06e637836ff",
+    "q": "data:image/webp;base64,UklGRlQCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggZgAAALADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglkAABKc1h5JTwXvoYAAP70MtZaQfl8VrEB3l9BSujyHq088w/8h/W2AkjPZra/vj//bw9H/cF8YA0SdNfMDYvoIoMv7tHQ1+4LAwAAAA==",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "3cd4809069bd213a9f295e340304a96e5084ddef"
+     },
+     "m": {
+      "w": 688,
+      "p": "25e39019d2951d2ce7eea7ef121f8951183bda67"
+     }
+    }
+   },
+   "a217fc4f2d82d09d691a.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "a6bb6f07ef6d004bd52655c51acd335065dae5dd",
+    "q": "data:image/webp;base64,UklGRm4CAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgggAAAANADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglmAABbqFHhzDH/kesggAD+7etqp8ZIP7izjI+u1q7PM9/7t68qEDSr4p86l4WzXTytXEJpPTQZNlNI3o/GLCpR0+UBV6XvOnwm+emmQdVYnTcUfk2PgqD/2KnIBxnLOCMzW96fQ/wA",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "51cb24700f0c76f20319b18ae97f44ac24b6e6d7"
+     },
+     "m": {
+      "w": 688,
+      "p": "883071fe46fbfa0808eb5aa2ec9920fc984a4888"
+     }
+    }
+   },
+   "d263497449e9f3d3312a.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "4fb49beafd777e0d9af5e0f83c342a29916fc4c8",
+    "q": "data:image/webp;base64,UklGRlgCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggagAAALADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsAHcAA+ico5lqnStAAP0faYkfKS8ptlsoVnC6PFcT+sKmdxX//O3DyPvtRBLc5KbGulid/5S7e/g5MVH62fPv7HJio//Rm/sAffAaJg4AAAA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "3e1b4df5c97be2bcbf5d1e3337279d9dd3e37a9e"
+     },
+     "m": {
+      "w": 688,
+      "p": "3952b7986e165e8468fe4d1ed17a1e8a1d927643"
+     }
+    }
+   },
+   "026450f55ac7c82b4838.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "b3daac29bfff3a037ddee77e9e4cc778830e7ccd",
+    "q": "data:image/webp;base64,UklGRogCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggmgAAADAEAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGgliAC6AMkAAtxVg45tWNY4w4AD+8YT0eOOYB8BRx71YfnlzktG30OzT2mCX3BcPbS6+5LiJkr11NuYBpqWolUVleSVCy1diXkX6hqwW/SJHtlAbCIzFXE2TNkS2sQQW0qVL6hnMoCWKfG5Xb5j938ADzKC8wzlWRrPoQntSKxwIAAA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "7973d10ac713601d20ec9faef2c6f48e5b8abc3c"
+     },
+     "m": {
+      "w": 688,
+      "p": "e97c759ed7f5cae68e752f714c72f4445a914436"
+     }
+    }
+   },
+   "baede49bccde800d1c37.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "c67c94f6cc18e357331d2efc2c34e101ba7426bd",
+    "q": "data:image/webp;base64,UklGRo4CAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggoAAAADAEAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsADFAAGxHv91t5/E04hnArAD+uieKFld97PhijRr3KKyiKxD0605vxVfbLaiPvXrrr+72QxIl1GBEf/4c+124v8cleGeHm+V/m89heRK5t9/M0UCjm/rNN5zw9aKmb52YbroNbweUWyLTGs+0j/Nxba2Z9jQ9/7d9znZu7SFdONjkXrulmAA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "7ebb03f01cca1c3aa4077c6628507cb6d7d96a77"
+     },
+     "m": {
+      "w": 688,
+      "p": "837a5707f683c1215d10d1bce259175576685482"
+     }
+    }
+   },
+   "9f4ce3000f6a33763e79.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "c34e65ad431db1ced64af13d40c1ee8b3ed6f4e6",
+    "q": "data:image/webp;base64,UklGRlgCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggagAAAPADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglAF+cEU+bI1J47T1eGNgAA/qa1ssjZIb8nFUJMF9nW4Zw/sax8bKjkhWn6Ot0Y8aCKHX1AbKYO4WvFLwoubCVkFedY74q8M7nT3AURJViT4AA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "cb4162d9bfc20d60f9cae23d797f65fd657316e6"
+     },
+     "m": {
+      "w": 688,
+      "p": "3e9c53a94895432983b80e40a7ca2cd38ad505f1"
+     }
+    }
+   },
+   "17e95fba3089cc7ad77d.webp": {
+    "w": 1638,
+    "h": 2048,
+    "p": "67bc82d78718dacaec0032215a5c854a3a846dc7",
+    "q": "data:image/webp;base64,UklGRoYCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggmAAAAFAEAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsAJ0ygCWvFLhJ60F3IZXKpwAA/vDscYe4aOlyvPRR6r6BCRz7Sx9T3e6QTqN8jKA3+MUSp5XYVvDF1FSMZsKNxnFxuesr+rlvCaT3k1Gpu8NK30olBFwG+VFAAVC1fWEcrpxPH74zdmFS9qVKYnHzJJoQ5+jdR6zwdIQgcyAA",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "f0efb17b98f6ae59405d64af22f3a5e4949a0bfc"
+     },
+     "m": {
+      "w": 688,
+      "p": "ce85270863eefab615e94ea5443fffb7cd7736da"
+     }
+    }
+   },
+   "8a651222da96576fcd6f.webp": {
+    "w": 2600,
+    "h": 1463,
+    "p": "ad6d9ac65d50fe72c000d90b592af498571b87e4",
+    "q": "data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAgAAAAEwAACgAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggegAAADAEAJ0BKhQACwA+0VSjS6gkoyGwCAEAGgljAKwDLAGLuq5DOYOXzemLtAD+74wheRQyxA9aZc786D4yz+M2Eqink/b0rAaulaX9h0fh7IjpFLI6hUrY9luSw39i7fMum6amV28y/HJD6BVMtqnsa2NDpbX1CFJKoAAA",
+    "v": {
+     "s": {
+      "w": 746,
+      "p": "7f7a4f5461bde6df2cbcba25cd0d99191c2d6f50"
+     },
+     "m": {
+      "w": 1528,
+      "p": "ecb23c6f063712ce9635f99df2ddc96d2621fd80"
+     }
+    }
+   },
+   "378d849ebec1782ac934.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "a58a96befd00c4a1deb050337e213032173ad2f5",
+    "q": "data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggegAAANADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsAJ0ygAKI6mRNasuZmAD+wp6wT0k4Y/rEq8cy/4KN8+zXH2z/3zkbjs8MRAJ3+2vnfi+Pn7VyoGbd4VTlZ4WPCETDiOadTDRh8OfAcMzl9qafn10S3dE0pJky6LaN2AAA",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "90b7aa10add68c7ccc6df07a0594189a83c085c0"
+     },
+     "m": {
+      "w": 688,
+      "p": "0832d5d08e2d1db97f114b21b99861f992cfe2ff"
+     }
+    }
+   },
+   "45ad660dd0491a579ede.webp": {
+    "w": 2600,
+    "h": 2600,
+    "p": "8a35b925f4602b3d97f8cff39881b86ac790b8cc",
+    "q": "data:image/webp;base64,UklGRpACAABXRUJQVlA4WAoAAAAgAAAAEwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggogAAADAFAJ0BKhQAFAA+0VqjTSglIyIoDVEAGglqAL53kPpIAxic9LfKNF7t8uAvpjbpHwUoAP7s226aOV6PLimiAiyptNoEThN+bCejdhuprc5X/sd7wwbuzxhsn1NPzH8u+I006tFKAzVyTPRl8Nckkd1x/DAjbPV7aIag5jvFzartEAy3q3s6ubAEuJFehMNw1DNak9oCAsKTYqj/JUbOA4AAAA==",
+    "v": {
+     "s": {
+      "w": 420,
+      "p": "a24c8f9f2ec2c1d8b742e440bf7368cc4ad611f0"
+     },
+     "m": {
+      "w": 860,
+      "p": "7340ae95f2fe1b6447e0bccb7af6c6931296ed23"
+     }
+    }
+   },
+   "e63dc3bf9d5ec748e759.webp": {
+    "w": 2600,
+    "h": 2600,
+    "p": "b9cb01f355eb00fbdcafb881be440087e02f176a",
+    "q": "data:image/webp;base64,UklGRmgCAABXRUJQVlA4WAoAAAAgAAAAEwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggegAAAJAEAJ0BKhQAFAA+0VKjS6gkoyGwGAwBABoJaADMHBH/Z+bQaktz/Bh9TCRsAAD+72UYmjOzNBxk95SUSwXbqW2f191dauOErOVRd85DYHrzjFP4iydLl4r+/NyNDkuc6SZ4a1IjVN8gqJeInO8bv0YBAbjyarU2gAAA",
+    "v": {
+     "s": {
+      "w": 420,
+      "p": "0dda926c85a3778721a8830862595b1eb78a93ba"
+     },
+     "m": {
+      "w": 860,
+      "p": "90c28ccf47a93a8dc6c66f96fc9303242660de67"
+     }
+    }
+   },
+   "0c4846b7ec9384a39de0.webp": {
+    "w": 2080,
+    "h": 2600,
+    "p": "75eff569f8be0869935d16f4ba7092f4d85f09d1",
+    "q": "data:image/webp;base64,UklGRmoCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggfAAAAPADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglqAABX4GBqyHLjvJ79TgAA/vMHO//8JpHR4ao0lHHLpsRY5UmCPeWGamgyDi/OAzhA6dNdw36dCYLRP2z2v+hjoi2xOhGHzus+Ae8PaFyKPObhwtQObLnMntW9hDnOOGiwWAA=",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "a68fb44d2a02829c5a905cf8d464718b29a238e1"
+     },
+     "m": {
+      "w": 688,
+      "p": "57d8b16696ef0ccbb9d79f9e25173e55c5ad1fcb"
+     }
+    }
+   },
+   "3ee87cd60115d3865328.webp": {
+    "w": 2600,
+    "h": 2600,
+    "p": "24702d8cdf2e4a5a3190d269fd46d8979b0d43f4",
+    "q": "data:image/webp;base64,UklGRoQCAABXRUJQVlA4WAoAAAAgAAAAEwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgglgAAALAEAJ0BKhQAFAA+0VynTiglI6IoCqkAGglkAMiYEj5qewviTx63yp2GoFj8IFgA/sBPo41bKq2MOmSvcBlbQzTJQv0Ki/ANDb5EueodSpiNaWFaG/0f81vvY057dNOxoHxWGh34Z5+rVn9WJV9hJP/FcSFN+Lanu/6Ps6NAQbxxrCD6P6xw/85usWtrsG5gJ2oCBiIAAA==",
+    "v": {
+     "s": {
+      "w": 420,
+      "p": "cfd7f19ab9116000d2dd1dad7855459f22e52c4a"
+     },
+     "m": {
+      "w": 860,
+      "p": "f12fdcc407873f8ae82cc65ff21f0fe2e3231a81"
+     }
+    }
+   },
+   "11c83849d4976d562f2b.webp": {
+    "w": 2600,
+    "h": 2600,
+    "p": "54785f185dd588f0d7ed0722a4d436243866f62f",
+    "q": "data:image/webp;base64,UklGRp4CAABXRUJQVlA4WAoAAAAgAAAAEwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggsAAAAFAFAJ0BKhQAFAA+0VynTiglI6IoCqkAGglmAL9mgAArsI/B2ILpKfGv32zF8c+twSajhAD+0HCmsilQbUMQ4FrInbi4EUGydY8YIi+YrkiiQsc3C680fRnmwaSPY49VCYfRu/4oBToxS70Vamb9OQUYrsm62DZx8iST1f+Vbs9IAZ2kWfL1LYyWgmRPBR5/5Xev9qjXpZfYNoQOsmsMRT/eo2BJNUvYAzECmN4UgAAA",
+    "v": {
+     "s": {
+      "w": 420,
+      "p": "6e92a7a74d243d89f3ef091b7447649c265c2c91"
+     },
+     "m": {
+      "w": 860,
+      "p": "c6381c75a3161dfa4465cad424b2566d872887f2"
+     }
+    }
+   },
+   "2cf4b5af4c5dd9bc1921.webp": {
+    "w": 2600,
+    "h": 1733,
+    "p": "7050101a72b173dec7d4a76dc433e265166fb33c",
+    "q": "data:image/webp;base64,UklGRowCAABXRUJQVlA4WAoAAAAgAAAAEwAADAAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggngAAAPADAJ0BKhQADQA+0VSjS6gkoyGwCAEAGglsAJ0ygAMp+or1yvVpzRAA/uaelGOIsZlar6qR9p032YSMfl1Wo71sx3v3dFh/PXETOt9hSRBMbpSJzS7Mdx0W06zAJOuousKZWK/kaymhaQmvxonOZS71A0F6YfZXsCg5y/NptifWF+ELPO36XgXn8Z2Q3E5bYHKQCLfNFDztjBpS7+AA",
+    "v": {
+     "s": {
+      "w": 630,
+      "p": "e4ad12541f3d4f8f868b15b7017f8e93f6ed8171"
+     },
+     "m": {
+      "w": 1290,
+      "p": "2fac09cb928c23570f5d703554ec81326081541b"
      }
     }
    }
