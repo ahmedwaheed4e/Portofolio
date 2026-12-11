@@ -1,11 +1,11 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "93bf1de191b0",
+ "rev": "1e7393f39a4d",
  "content": {
   "brand": {
    "name": "DragonX",
-   "logo": "01a9e3226da823dfceea.webp",
+   "logo": "",
    "favicon": "749057c0684fedbaebbb.webp",
    "colors": {
     "primary": "#B71D29",
@@ -28,9 +28,13 @@
    },
    "textName": false,
    "head": {
-    "size": 100,
+    "size": 107,
     "color": "primary",
-    "noLogo": false
+    "noLogo": false,
+    "logoSize": 100,
+    "logoX": -1,
+    "logoColor": "",
+    "logoSrc": ""
    }
   },
   "seo": {
@@ -2356,11 +2360,6 @@
       "p": "b3703b1c60581d95183784cb00f5203360f0d075"
      }
     }
-   },
-   "01a9e3226da823dfceea.webp": {
-    "w": 800,
-    "h": 800,
-    "p": "4ea6c6e3e7e05cfa6d04ef4d417708408c2ae5fa"
    }
   },
   "ui": {
