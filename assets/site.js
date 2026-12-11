@@ -11,6 +11,13 @@ import { socialIcon } from './icons.js';
 import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, mimeOf } from './shared.js';
 
 const app = document.getElementById('app');
+// لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
+export const BUILD = 18;
+if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
+  b = parseInt(b, 10);
+  const u = new URL(location.href);
+  if (b > BUILD && u.searchParams.get('b') !== String(b)) { u.searchParams.set('b', b); location.replace(u); }
+}).catch(() => {});
 const viewer = document.getElementById('viewer');
 const params = new URLSearchParams(location.search);
 // المعاينة بتشتغل بس جوه لوحة التحكم على نفس الدومين
@@ -182,19 +189,6 @@ function tile(w, i, stage, quiet) {
   if (quiet) return `<div class="tile quiet${more ? ' stack' : ''}" role="img" ${style}>${body}${badge}</div>`;
   return `<button class="tile${more ? ' stack' : ''}" type="button" data-work="${esc(w.id)}" ${style}>${body}${badge}<i class="sheen"></i></button>`;
 }
-// شكل تحت عنوان السكشن، بيترسم لما العنوان يظهر
-const MARKS = {
-  line: '', glow: '<i></i>', double: '<i></i>',
-  diamond: '<i></i><b></b><i></i>',
-  brush: '<svg viewBox="0 0 300 26" preserveAspectRatio="none"><path d="M3 15C54 7 130 3 297 8c-62 3-132 8-214 15-28 2-58 1-80-8z" fill="currentColor"/></svg>',
-  flame: '<svg viewBox="0 0 120 30"><path d="M60 2c4 8 13 11 13 20a13 8 0 0 1-26 0c0-5 4-7 6-11 2 4 2 6 5 7-1-6 0-11 2-16z" fill="currentColor"/><path d="M0 22h44M76 22h44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
-};
-const headMark = (s) => {
-  const m = s.mark || {}, style = m.style ?? (s.type === 'reviews' ? 'glow' : 'none');
-  if (!(style in MARKS)) return '';
-  const css = [`--mw:${Math.max(40, Math.min(250, +m.size || 100)) / 100}`, m.colorOn && hex(m.color) && `--mk:${m.color}`].filter(Boolean).join(';');
-  return `<span class="hmark m-${style}" style="${css}" aria-hidden="true">${MARKS[style]}</span>`;
-};
 // شكل ورا كلمة العنوان نفسها
 const BACKS = ['slab', 'brush', 'frame', 'glow'];
 const titleHtml = (s) => {
@@ -202,7 +196,7 @@ const titleHtml = (s) => {
   if (!BACKS.includes(back)) return esc(t(s.title));
   return `<span class="hb b-${back}"${m.colorOn && hex(m.color) ? ` style="--mk:${m.color}"` : ''}>${esc(t(s.title))}</span>`;
 };
-const head = (s) => { const mk = headMark(s); return `<div class="head rv">${mk ? `<div class="htitle"><h2>${titleHtml(s)}</h2>${mk}</div>` : `<h2>${titleHtml(s)}</h2>`}${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`; };
+const head = (s) => `<div class="head rv"><h2>${titleHtml(s)}</h2>${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`;
 const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.500 7.700l5.900-.8z"/></svg>';
 
 // الزائر بيشوف الجاهز بس: الأعمال اللي ليها صورة والآراء الحقيقية

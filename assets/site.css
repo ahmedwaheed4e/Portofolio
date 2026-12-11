@@ -63,30 +63,6 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .live .b-glow::before { animation: hbpulse 3.2s ease-in-out infinite alternate; }
 @keyframes hbpulse { to { opacity: .6; scale: 1.06 .94; } }
 @media (prefers-reduced-motion: reduce) { .hb::before { transition: none; } .live .b-glow::before { animation: none; } }
-.htitle { display: grid; justify-self: start; justify-items: start; gap: .35rem; }
-.hmark { --mk: var(--primary); display: flex; align-items: center; gap: .5rem; color: var(--mk); transform-origin: var(--from, right); transition: transform 1s var(--out) .25s, opacity .6s .25s; }
-[dir=ltr] .hmark { --from: left; }
-.t-primary .hmark { --mk: var(--accent); }
-.fx .head.rv:not(.on) .hmark { transform: scaleX(0); opacity: 0; }
-.m-line { width: calc(4.5rem * var(--mw, 1)); height: 5px; border-radius: 9px; background: var(--mk); }
-.m-glow { width: calc(7rem * var(--mw, 1)); height: 4px; border-radius: 9px; background: linear-gradient(to var(--to, left), var(--mk), transparent); box-shadow: 0 0 1.1rem color-mix(in srgb, var(--mk) 70%, transparent); }
-[dir=ltr] .m-glow { --to: right; }
-.m-glow i { width: 10px; height: 10px; border-radius: 50%; background: var(--mk); box-shadow: 0 0 .8rem var(--mk); margin-inline-start: -3px; }
-.m-double { flex-direction: column; align-items: start; gap: 5px; width: calc(5rem * var(--mw, 1)); height: 5px; border-radius: 9px; background: var(--mk); position: relative; }
-.m-double i { position: absolute; top: 10px; inset-inline-start: 0; width: 55%; height: 3px; border-radius: 9px; background: color-mix(in srgb, var(--mk) 55%, transparent); }
-.m-double { margin-bottom: 8px; }
-.m-diamond i { width: calc(2.6rem * var(--mw, 1)); height: 2px; background: linear-gradient(to var(--to, left), var(--mk), transparent); }
-.m-diamond i:first-child { --to: right; }
-[dir=ltr] .m-diamond i { --to: right; } [dir=ltr] .m-diamond i:first-child { --to: left; }
-.m-diamond b { width: 11px; height: 11px; rotate: 45deg; background: var(--mk); box-shadow: 0 0 .8rem var(--mk); }
-.m-brush { justify-self: stretch; width: calc(100% * var(--mw, 1)); max-width: 100%; height: clamp(10px, 1.1vw, 16px); margin-top: -.4rem; }
-.m-brush svg { width: 100%; height: 100%; }
-[dir=rtl] .m-brush svg { scale: -1 1; }
-.m-flame { width: calc(8.5rem * var(--mw, 1)); }
-.m-flame svg { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 .5rem color-mix(in srgb, var(--mk) 70%, transparent)); }
-.live .m-flame path:first-child { transform-origin: 50% 90%; transform-box: fill-box; animation: flick 1.6s ease-in-out infinite alternate; }
-@keyframes flick { 50% { transform: scale(.94, 1.06) skewX(-3deg); } to { transform: scale(1.03, .95) skewX(2deg); } }
-@media (prefers-reduced-motion: reduce) { .hmark { transition: none; } .live .m-flame path:first-child { animation: none; } }
 
 /* الزرار: لوحة مايلة منوّرة زي لوحات الثمنيلات */
 .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 2.1rem; color: var(--on-primary); font-weight: 700; text-decoration: none; }

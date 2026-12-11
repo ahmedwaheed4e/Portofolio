@@ -6,6 +6,13 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
+// لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
+const BUILD = 18;
+fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
+  b = parseInt(b, 10);
+  const u = new URL(location.href);
+  if (b > BUILD && u.searchParams.get('b') !== String(b)) { u.searchParams.set('b', b); location.replace(u); }
+}).catch(() => {});
 const $ = (q, r = document) => r.querySelector(q);
 const root = $('#root');
 const uid = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -306,7 +313,7 @@ async function publish(vis) {
     S.baseSha = siteSha; S.visibility = vis; S.dirty = changed;
     await saveDraft();
     watchLive(env.rev);
-    toast('اتنشر على GitHub. بيظهر على اللينك خلال دقيقة أو اتنين.');
+    toast('اتنشر على GitHub. بيظهر على اللينك خلال دقيقة أو اتنين، ولو لسه مش ظاهر دوس Ctrl + F5.');
     if (S.panel === 'access' || S.panel === 'start') paintForm();
   } catch (e) {
     console.error(e);
@@ -479,18 +486,15 @@ function stageForm(s) {
     h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'open', 'افتح العمل لما حد يدوس عليه في الشريط'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
 }
 
-// الشكل اللي تحت عنوان السكشن
+// الشكل اللي ورا كلمة العنوان
 function markUnder(s) {
   const m = (s.mark ||= {});
-  m.style ??= s.type === 'reviews' ? 'glow' : 'none';
-  const on = m.style !== 'none';
   m.back ??= s.type === 'reviews' ? 'slab' : 'none';
+  const on = m.back !== 'none';
   return [h('span', { class: 'lbl' }, 'شكل العنوان'),
     select(m, 'back', 'ورا الكلمة', [['none', 'من غير'], ['slab', 'لوح مايل بلون البراند'], ['brush', 'ضربة فرشاة'], ['frame', 'إطار مايل منوّر'], ['glow', 'توهج نار ورا الكلمة']], () => { touched(); setTimeout(paintForm); }),
-    select(m, 'style', 'تحت الكلمة', [['none', 'من غير'], ['line', 'خط بسيط'], ['glow', 'خط منوّر'], ['double', 'خطين'], ['diamond', 'زخرفة بمعين في النص'], ['brush', 'ضربة فرشاة بطول العنوان'], ['flame', 'شعلة نار بتتحرك']], () => { touched(); setTimeout(paintForm); }),
-    on && range(m, 'size', 'حجم الشكل اللي تحت', 40, 250, 100, '%'),
-    (on || m.back !== 'none') && check(m, 'colorOn', 'لون مخصوص (غير لون البراند)', () => { m.color ||= '#B71D29'; setTimeout(paintForm); }),
-    (on || m.back !== 'none') && m.colorOn && color(m, 'color', 'لون الشكل')];
+    on && check(m, 'colorOn', 'لون مخصوص (غير لون البراند)', () => { m.color ||= '#B71D29'; setTimeout(paintForm); }),
+    on && m.colorOn && color(m, 'color', 'لون الشكل')];
 }
 // شكل الآراء: شريط بيلف زي المسرح أو كروت ثابتة جنب بعض
 function stripForm(s) {
