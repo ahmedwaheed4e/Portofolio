@@ -479,6 +479,23 @@ function stageForm(s) {
     h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'open', 'افتح العمل لما حد يدوس عليه في الشريط'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
 }
 
+// شكل الآراء: شريط بيلف زي المسرح أو كروت ثابتة جنب بعض
+function stripForm(s) {
+  const t = (s.strip ||= {});
+  t.mode ||= 'loop';
+  const loop = t.mode === 'loop';
+  return [h('span', { class: 'lbl' }, 'شكل الآراء'),
+    select(t, 'mode', 'طريقة العرض', [['loop', 'شريط بيتحرك لوحده في لوب'], ['grid', 'كروت ثابتة جنب بعض']], () => setTimeout(paintForm)),
+    loop && range(t, 'speed', 'السرعة', 5, 250, 40, ''),
+    loop && field('الاتجاه', h('select', { onchange: (e) => { t.reverse = e.target.value === '1'; touched(); } }, h('option', { value: '0', selected: !t.reverse }, 'مع اتجاه القراية'), h('option', { value: '1', selected: !!t.reverse }, 'عكس اتجاه القراية'))),
+    range(t, 'size', 'عرض الكارت', 60, 160, 100, '%'),
+    h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'),
+      check(t, 'starOn', 'لون مخصوص للنجوم', () => { t.star ||= '#E6D0AF'; setTimeout(paintForm); }),
+      check(t, 'cardOn', 'لون مخصوص لخلفية الكارت', () => { t.card ||= '#141414'; setTimeout(paintForm); })),
+    t.starOn && color(t, 'star', 'لون النجوم والحروف'),
+    t.cardOn && color(t, 'card', 'خلفية الكارت')];
+}
+
 const EDIT = {
   hero: (s) => [both(s, 'title', 'العنوان الكبير'), both(s, 'text', 'الوصف', { long: true }), image(s, 'image', 'صورة المشهد الأول', { hint: 'صورة طولية والوش في النص، ومن غير كتابة. لو فاضية بتظهر عين التنين المتحركة.' }), !s.image && check(s, 'noArt', 'من غير التنين، نار ودخان بس'), both(s, 'workLabel', 'نص رابط الأعمال'),
     h('p', { class: 'hint' }, 'الأعمال المميزة بتتعرض على المسرح في أول سكشن الأعمال.'),
@@ -513,11 +530,12 @@ const EDIT = {
   services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.title), add: 'ضيف خدمة', make: () => ({ on: true, title: bi(), text: bi(), price: bi() }), body: (x, r) => [both(x, 'title', 'الخدمة', { after: r }), both(x, 'text', 'الوصف', { long: true }), both(x, 'price', 'السعر (اختياري)')] })],
   reviews: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
-    h('p', { class: 'hint' }, 'أول رأي بيتعرض بخط كبير. الأمثلة مش بتظهر للزوار.'),
+    h('p', { class: 'hint' }, 'الآراء بتظهر كروت جنب بعض. لو العميل من غير صورة بتظهر أول حروف اسمه. الأمثلة مش بتظهر للزوار.'),
     list(s.items, { name: (r) => r.name, thumb: (r) => r.photo, note: (r) => (r.sample ? 'مثال' : ''), add: 'ضيف رأي عميل', make: () => ({ on: true, name: '', role: bi(), text: bi(), rating: 5, photo: '', shot: '', link: '' }),
       body: (r, t) => r.sample ? [h('div', {}, h('button', { class: 'b main', type: 'button', onclick: () => { delete r.sample; Object.assign(r, { name: '', role: bi(), text: bi(), rating: 5 }); touched(); paintForm(); } }, 'اكتب رأي حقيقي مكانه'))] : [both(r, 'text', 'الرأي', { long: true }), text(r, 'name', 'اسم العميل', { after: t }), both(r, 'role', 'القناة أو الشركة'),
         field('التقييم', h('select', { onchange: (e) => { r.rating = +e.target.value; touched(); } }, [[5, '5 نجوم'], [4, '4 نجوم'], [3, '3 نجوم'], [2, 'نجمتين'], [1, 'نجمة'], [0, 'من غير نجوم']].map(([v, l]) => h('option', { value: String(v), selected: +r.rating === v }, l)))),
-        image(r, 'photo', 'صورة العميل', { max: 400 }), image(r, 'shot', 'سكرين شوت من المحادثة', { max: 1400, hint: 'غطّي أي رقم أو بيانات خاصة قبل ما ترفعها.' }), text(r, 'link', 'لينك العميل (اختياري)', { ltr: true, ph: 'https://' })] })],
+        image(r, 'photo', 'صورة العميل', { max: 400 }), image(r, 'shot', 'سكرين شوت من المحادثة', { max: 1400, hint: 'غطّي أي رقم أو بيانات خاصة قبل ما ترفعها.' }), text(r, 'link', 'لينك العميل (اختياري)', { ltr: true, ph: 'https://' })] }),
+    ...stripForm(s)],
   text: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'النص', { long: true }), image(s, 'image', 'الصورة'), s.id === 'about' && !s.image && check(s, 'noImage', 'من غير صورة خالص', paintForm), ...liveForm(s), both(s, 'button', 'نص الزرار (اختياري)'), text(s, 'link', 'لينك الزرار', { ltr: true, ph: 'https://' })],
   faq: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.q), add: 'ضيف سؤال', make: () => ({ on: true, q: bi(), a: bi() }), body: (x, r) => [both(x, 'q', 'السؤال', { after: r }), both(x, 'a', 'الإجابة', { long: true })] })],

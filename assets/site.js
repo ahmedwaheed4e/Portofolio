@@ -3,7 +3,7 @@ import { mascot } from './mascot.js';
 import { living } from './living.js';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';
-import { marquee } from './marquee.js';
+import { marquee } from './marquee.js?v=2';
 import { wordsFor } from './ui.js?v=10';
 import { zoomer } from './zoom.js?v=2';
 import { dragonEye } from './eye.js';
@@ -188,6 +188,7 @@ const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5
 // الزائر بيشوف الجاهز بس: الأعمال اللي ليها صورة والآراء الحقيقية
 const works = () => C.sections.filter((s) => s.type === 'work' && s.on).flatMap((s) => liveWorks(s));
 const liveWorks = (s) => s.items.filter((w) => w.on && (w.image || preview));
+const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || '');
 const liveReviews = (s) => s.items.filter((r) => r.on && (preview || !r.sample) && (t(r.text) || r.shot));
 
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
@@ -233,17 +234,20 @@ const R = {
     return { html: `${head(s)}<ul class="rows">${s.items.filter((x) => x.on).map((x, i) => `<li class="rv" style="--i:${i}"><h3>${esc(t(x.title))}</h3><p>${esc(t(x.text))}</p>${t(x.price) ? `<strong>${esc(t(x.price))}</strong>` : ''}</li>`).join('')}</ul>` };
   },
   reviews(s) {
-    return { html: `${head(s)}<div class="quotes">${liveReviews(s).map((r, i) => {
+    const st = s.strip || {}, loop = st.mode !== 'grid';
+    const css = [`--cw:${Math.max(60, Math.min(160, +st.size || 100)) / 100}`, st.starOn && hex(st.star) && `--star:${st.star}`, st.cardOn && hex(st.card) && `--card:${st.card}`].filter(Boolean).join(';');
+    const initials = (n) => esc(String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => [...w][0] || '').join('').toUpperCase());
+    return { html: `${head(s)}<div class="rshow rv${loop ? ' loop' : ''}" data-rev="${esc(s.id)}" style="${esc(css)}"><div class="stage">${liveReviews(s).map((r, i) => {
       const n = Math.min(5, Math.max(0, Math.round(+r.rating || 0)));
       const href = safeUrl(r.link);
-      return `<figure class="quote rv" style="--i:${i}">
+      return `<figure class="rcard" style="--i:${i}">
         ${preview && r.sample ? `<span class="eg">${ui().sample}</span>` : ''}
         ${n ? `<div class="stars" role="img" aria-label="${ui().stars(n)}">${star.repeat(n)}</div>` : ''}
-        ${t(r.text) ? `<blockquote dir="auto">${i ? esc(t(r.text)) : words(t(r.text))}</blockquote>` : ''}
+        ${t(r.text) ? `<blockquote dir="auto">"${esc(t(r.text))}"</blockquote>` : ''}
         ${r.shot ? `<button class="shot" type="button" data-shot="${esc(r.shot)}" aria-label="${esc(r.name)}">${img(r.shot, '', false, { sizes: '384px', full: false })}</button>` : ''}
-        <figcaption class="who">${r.photo ? img(r.photo, '') : ''}<div><b>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(r.name)}</a>` : esc(r.name)}</b>${t(r.role) ? `<span>${esc(t(r.role))}</span>` : ''}</div></figcaption>
+        <figcaption class="who">${r.photo ? img(r.photo, '') : `<span class="ini" aria-hidden="true">${initials(r.name)}</span>`}<div><b>${href ? `<a href="${esc(href)}"${ext(href)}>${esc(r.name)}</a>` : esc(r.name)}</b>${t(r.role) ? `<span>${esc(t(r.role))}</span>` : ''}</div></figcaption>
       </figure>`;
-    }).join('')}</div>` };
+    }).join('')}</div></div>` };
   },
   text(s) {
     const href = safeUrl(s.link);
@@ -304,6 +308,10 @@ function animate() {
     if (!el.classList.contains('loop')) return stops.push(coverflow(el));
     const st = C.sections.find((x) => x.id === el.dataset.show)?.stage || {};
     stops.push(marquee(el, { id: el.dataset.show, speed: Math.max(5, Math.min(250, +st.speed || 55)), reverse: !!st.reverse, hover: !st.noPause, flat: !!st.flat }));
+  });
+  app.querySelectorAll('.rshow.loop').forEach((el) => {
+    const st = C.sections.find((x) => x.id === el.dataset.rev)?.strip || {};
+    stops.push(marquee(el, { id: 'rev-' + el.dataset.rev, speed: Math.max(5, Math.min(250, +st.speed || 40)), reverse: !!st.reverse, hover: !st.noPause, flat: true, even: true }));
   });
   app.querySelectorAll('.wall').forEach((el) => stops.push(justify(el)));
   if (document.documentElement.classList.contains('live')) app.querySelectorAll('.mascot.alive').forEach((el) => stops.push(mascot(el)));

@@ -1,7 +1,7 @@
 // شريط الأعمال: لوب مستمر بعمق 3D. بيتسحب بالماوس أو الصباع، وبيكمّل لوحده بعدها
 const memory = new Map(); // مكان الشريط بيفضل محفوظ لما اللوحة تعيد رسم المعاينة
 
-export function marquee(show, { id = '', speed = 55, reverse = false, hover = true, flat = false } = {}) {
+export function marquee(show, { id = '', speed = 55, reverse = false, hover = true, flat = false, even = false } = {}) {
   const stage = show.querySelector('.stage');
   const originals = [...stage.children];
   const amb = [...show.querySelectorAll('.amb')];
@@ -19,6 +19,8 @@ export function marquee(show, { id = '', speed = 55, reverse = false, hover = tr
     clones = [];
     W = stage.clientWidth;
     if (!W) return;
+    // كروت الآراء: كلهم بنفس طول أطول كارت، والشريط على قده
+    if (even) { stage.style.removeProperty('--rh'); stage.style.setProperty('--rh', Math.max(...originals.map((c) => c.offsetHeight)) + 'px'); }
     const gap = Math.max(14, Math.min(34, W * 0.018));
     const sizes = originals.map((c) => c.offsetWidth);
     const set = sizes.reduce((a, b) => a + b + gap, 0);
@@ -53,7 +55,7 @@ export function marquee(show, { id = '', speed = 55, reverse = false, hover = tr
       if (now) now.textContent = mid.el.getAttribute('aria-label');
     }
     const src = mid?.el.querySelector('img')?.src;
-    if (src && src !== lit && !src.startsWith('data:')) {
+    if (amb.length && src && src !== lit && !src.startsWith('data:')) {
       lit = src; layer ^= 1;
       amb[layer].style.backgroundImage = `url("${src}")`;
       amb[layer].classList.add('on'); amb[layer ^ 1].classList.remove('on');
