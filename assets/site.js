@@ -442,7 +442,11 @@ if (preview) {
   parent.postMessage({ type: 'ready' }, location.origin);
 } else {
   try {
-    // index.html بيبدأ تحميل المحتوى من بدري بالتوازي مع الكود
+    // حماية بسيطة للأعمال: منع الضغط يمين والسحب على الصور. مش قفل حقيقي، بس بيصعّب النسخ العادي
+  const guard = (e) => { if (C?.brand?.protect !== false && e.target.closest?.('img, .tile, .frame, .vbody')) e.preventDefault(); };
+  document.addEventListener('contextmenu', guard);
+  document.addEventListener('dragstart', guard);
+  // index.html بيبدأ تحميل المحتوى من بدري بالتوازي مع الكود
     const res = await (window.siteData || fetch('data/site.json?t=' + Date.now(), { cache: 'no-store' }));
     if (!res.ok) throw new Error(res.status);
     const env = await res.json();

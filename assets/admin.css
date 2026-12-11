@@ -55,8 +55,12 @@ code { direction: ltr; unicode-bidi: isolate; }
 .f > span, .lbl { font-weight: 500; font-size: .88rem; }
 .f input:not([type=color], [type=range]), .f textarea, .f select, .setup input:not([type=checkbox]) { width: 100%; min-height: 2.6rem; padding: .45rem .7rem; border: 1px solid #a69e92; border-radius: var(--r); background: #fff; }
 .f textarea { min-height: 5.5rem; resize: vertical; field-sizing: content; }
-.range > div { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem auto; align-items: center; gap: .6rem; }
-.range input { width: 100%; accent-color: var(--red); min-height: 2.5rem; }
+.range > div { display: grid; grid-template-columns: minmax(0, 1fr) 6.2rem auto; align-items: center; gap: .6rem; }
+.range input[type=range] { width: 100%; accent-color: var(--red); min-height: 2.5rem; }
+.range .num { display: flex; align-items: center; border: 1px solid #a69e92; border-radius: var(--r); background: #fff; direction: ltr; }
+.range .num:focus-within { outline: 2px solid var(--red); outline-offset: 1px; }
+.range .num input { width: 100%; min-width: 0; min-height: 2.5rem; border: 0; background: none; padding: .2rem .5rem; font: inherit; text-align: center; outline: none; }
+.range .num span { padding-inline-end: .5rem; color: var(--mute); font-size: .85rem; }
 .bi { display: grid; gap: .35rem; }
 .bi label { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); align-items: start; gap: .25rem; }
 .bi label > span { font-size: .8rem; color: var(--mute); padding-top: .6rem; }

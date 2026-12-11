@@ -4,6 +4,8 @@ import { WORDS } from './ui.js';
 import { socialIcon, KNOWN } from './icons.js';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
 
+// اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
+if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 const $ = (q, r = document) => r.querySelector(q);
 const root = $('#root');
 const uid = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -354,12 +356,17 @@ function both(o, k, label, p = {}) {
   return h('div', { class: 'f' }, h('span', {}, label), h('div', { class: 'bi' }, langs.map(one)), p.hint && h('span', { class: 'hint', style: 'font-weight:400' }, p.hint));
 }
 const select = (o, k, label, opts, after) => field(label, h('select', { onchange: set(o, k, after) }, opts.map(([v, l]) => h('option', { value: v, selected: (o[k] ?? '') === v }, l))));
+// سلايدر وجنبه خانة رقم تتكتب بالإيد، والاتنين ماشيين مع بعض
 function range(o, k, label, min, max, def, unit) {
   const val = () => (o[k] ?? def);
-  const out = h('output', { dir: 'ltr' }, val() + unit);
-  const el = h('input', { type: 'range', min: String(min), max: String(max), value: String(val()), dir: 'ltr', 'aria-label': label });
-  el.oninput = () => { o[k] = +el.value; out.textContent = el.value + unit; touched(); };
-  return h('div', { class: 'f range' }, h('span', {}, label), h('div', {}, el, out, h('button', { class: 'b bare', type: 'button', onclick: () => { delete o[k]; el.value = def; out.textContent = def + unit; touched(); } }, 'الأصلي')));
+  const el = h('input', { type: 'range', min: String(min), max: String(max), step: 'any', value: String(val()), dir: 'ltr', 'aria-label': label });
+  const num = h('input', { type: 'number', min: String(min), max: String(max), step: '1', value: String(val()), dir: 'ltr', inputmode: 'decimal', 'aria-label': `${label} بالأرقام` });
+  const fit = (v) => Math.round(Math.max(min, Math.min(max, v)) * 100) / 100;
+  el.oninput = () => { o[k] = fit(+el.value); num.value = o[k]; touched(); };
+  num.oninput = () => { if (num.value === '' || !Number.isFinite(+num.value)) return; o[k] = fit(+num.value); el.value = o[k]; touched(); };
+  num.onchange = () => { num.value = val(); };
+  num.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); num.blur(); } };
+  return h('div', { class: 'f range' }, h('span', {}, label), h('div', {}, el, h('label', { class: 'num' }, num, unit && h('span', {}, unit)), h('button', { class: 'b bare', type: 'button', onclick: () => { delete o[k]; el.value = def; num.value = def; touched(); } }, 'الأصلي')));
 }
 const check = (o, k, label, after) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!o[k], onchange: (e) => { o[k] = e.target.checked; after?.(); touched(); } }), label);
 function color(o, k, label) {
@@ -516,6 +523,7 @@ const PANELS = {
     b.fx ||= { embers: true, motion: true };
     b.look ||= {};
     b.head ||= {};
+    if (b.protect === undefined) b.protect = true;
     return ['الهوية', text(b, 'name', 'الاسم'), image(b, 'logo', 'اللوجو', { max: 800, hint: 'بيظهر على خلفية غامقة. الأفضل SVG، أو PNG شفاف أكبر من 500 بكسل.' }), image(b, 'wordmark', 'شعار الاسم', { max: 1600, after: () => { const m = S.content.media[b.wordmark]; b.wordmarkRatio = m ? m.w / m.h : undefined; }, hint: 'الاسم المرسوم جنب اللوجو وفي آخر الصفحة. ارفع SVG أو PNG شفاف مقصوص على الحروف، والموقع بيلوّنه.' }), image(b, 'favicon', 'أيقونة المتصفح', { max: 256, hint: 'صورة مربعة. لو فاضية هيستخدم اللوجو.' }),
       h('div', { class: 'colors' }, color(b.colors, 'primary', 'الأساسي'), color(b.colors, 'accent', 'المساعد'), color(b.colors, 'light', 'الفاتح'), color(b.colors, 'dark', 'الغامق')),
       h('span', { class: 'lbl' }, 'الشعار اللي فوق في الهيدر'), select(b.head, 'color', 'لون الاسم', [['', 'البيج (الأصلي)'], ['light', 'الأبيض'], ['primary', 'الأحمر'], ['dark', 'الأسود']]), range(b.head, 'size', 'حجم الشعار كله', 50, 220, 100, '%'), range(b.head, 'nameX', 'حرّك الاسم يمين وشمال', -120, 120, 0, 'px'),
@@ -523,6 +531,7 @@ const PANELS = {
       ...(b.head.noLogo ? [] : [select(b.head, 'logoSrc', 'اللوجو', [['', 'تلقائي'], ['builtin', 'لوجو التنين (جودة عالية)'], ['upload', 'اللوجو اللي رفعته']], paintForm),
         select(b.head, 'logoColor', 'لون اللوجو', [['', 'تلقائي (أبيض للتنين، والأصلي للمرفوع)'], ['light', 'الأبيض'], ['accent', 'البيج'], ['primary', 'الأحمر'], ['dark', 'الأسود']]),
         range(b.head, 'logoSize', 'حجم اللوجو', 40, 260, 100, '%'), range(b.head, 'logoX', 'حرّك اللوجو يمين وشمال', -120, 120, 0, 'px'), check(b.head, 'noName', 'اخفي الاسم واكتفي باللوجو')]),
+      h('span', { class: 'lbl' }, 'الحماية'), check(b, 'protect', 'امنع حفظ الصور بالضغط يمين والسحب'), h('p', { class: 'hint' }, 'بيصعّب النسخ على الزائر العادي، لكن مفيش موقع يقدر يمنعه 100%.'),
       h('span', { class: 'lbl' }, 'الحركة'), h('div', {}, check(b.fx, 'embers', 'الجمر الطاير'), check(b.fx, 'motion', 'أنيميشن الصفحة')), range(b.fx, 'amount', 'كمية الجمر', 20, 250, 100, '%'), range(b.fx, 'hue', 'لون النار والعين', -180, 180, 0, '°'), h('p', { class: 'hint' }, 'حركة الدخول والسكرول بتظهر في الموقع نفسه، مش في المعاينة.'),
       select(b, 'font', 'الخط', Object.entries(FONTS).map(([k, v]) => [k, v[0]])),
       select(b, 'langs', 'لغات الموقع', [['both', 'عربي وإنجليزي'], ['ar', 'عربي بس'], ['en', 'إنجليزي بس']], () => setTimeout(paintForm)),

@@ -12,7 +12,7 @@ body { margin: 0; background: var(--dark); color: var(--light); font: 400 1.0625
 ::selection { background: var(--primary); color: var(--on-primary); }
 h1, h2, h3, p, figure, blockquote, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
-img { display: block; max-width: 100%; height: auto; }
+img { display: block; max-width: 100%; height: auto; -webkit-user-drag: none; -webkit-touch-callout: none; }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
