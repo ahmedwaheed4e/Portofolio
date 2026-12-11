@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "8065a8ec7fb4",
+ "rev": "b8a5954df862",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -1375,7 +1375,7 @@
      "en": "My Services"
     },
     "title": {
-     "ar": "إيه اللي بقدر أقدمه؟",
+     "ar": "إيه الخدمات اللي بقدمها؟",
      "en": "What can I offer?"
     },
     "text": {
