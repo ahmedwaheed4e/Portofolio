@@ -168,7 +168,8 @@ function ratioName(r) {
   const known = [[1.7778, '16:9'], [1, '1:1'], [0.8, '4:5'], [0.5625, '9:16'], [0.6667, '2:3'], [1.3333, '4:3']];
   return known.find(([v]) => Math.abs(v - r) < 0.02)?.[1] || '';
 }
-function tile(w, i, stage) {
+// quiet: كارت للعرض بس في الشريط المتحرك، مابيفتحش ومابيوقفش الشريط
+function tile(w, i, stage, quiet) {
   const a = ratioOf(w), sizes = stage ? `(max-width: 860px) min(62vw, ${Math.round(a * 260)}px), ${Math.round(a * 418)}px` : `(max-width: 860px) min(66vw, ${Math.round(a * 170)}px), min(92vw, ${Math.round(a * 330)}px)`;
   const body = w.image
     ? img(w.image, t(w.title), false, { sizes, full: false }) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
@@ -177,7 +178,9 @@ function tile(w, i, stage) {
   const more = w.image ? (w.gallery || []).filter(Boolean).length : 0;
   const badge = more ? `<span class="more" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M4 7v11.5A2.5 2.5 0 0 0 6.5 21H17"/></svg>+${more}</span>` : '';
   const label = more ? `${t(w.title)} (${ui().pics(more + 1)})` : t(w.title);
-  return `<button class="tile${more ? ' stack' : ''}" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(label)}">${body}${badge}<i class="sheen"></i></button>`;
+  const style = `style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(label)}"`;
+  if (quiet) return `<div class="tile quiet${more ? ' stack' : ''}" role="img" ${style}>${body}${badge}</div>`;
+  return `<button class="tile${more ? ' stack' : ''}" type="button" data-work="${esc(w.id)}" ${style}>${body}${badge}<i class="sheen"></i></button>`;
 }
 const head = (s) => `<div class="head rv"><h2>${esc(t(s.title))}</h2>${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`;
 const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.500 7.700l5.900-.8z"/></svg>';
@@ -216,7 +219,7 @@ const R = {
     const size = Math.max(60, Math.min(130, +st.size || 100)) / 100;
     const b = (id, label) => `<button type="button" class="chip" data-filter="${esc(id)}" aria-pressed="${id === 'all'}">${esc(label)}</button>`;
     return { cls: 'work', html: `${head(s)}
-      ${stage.length ? `<div class="show rv${loop ? ' loop' : ''}${st.noNames ? ' anon' : ''}" data-show="${esc(s.id)}" style="--size:${size}"><div class="amb"></div><div class="amb"></div><div class="stage"${loop ? '' : ' tabindex="0"'}>${stage.map((w, i) => tile(w, i, true)).join('')}</div>
+      ${stage.length ? `<div class="show rv${loop ? ' loop' : ''}${st.noNames ? ' anon' : ''}" data-show="${esc(s.id)}" style="--size:${size}"><div class="amb"></div><div class="amb"></div><div class="stage"${loop ? '' : ' tabindex="0"'}>${stage.map((w, i) => tile(w, i, true, loop && !st.open)).join('')}</div>
         ${loop ? (st.noNames ? '' : '<div class="deck"><p class="now"></p></div>') : `<div class="deck"><button type="button" class="arrow" data-step="-1" aria-label="${ui().prev}">${arrow}</button><p class="now" aria-live="polite"></p><button type="button" class="arrow next" data-step="1" aria-label="${ui().next}">${arrow}</button></div>`}</div>` : ''}
       ${cats.length > 1 ? `<div class="filters rv">${b('all', ui().all)}${cats.map((c) => b(c.id, t(c.name))).join('')}</div>` : ''}
       <div class="wall" data-wall="${esc(s.id)}">${wallTiles(s, 'all')}</div>` };

@@ -462,7 +462,7 @@ function stageForm(s) {
     loop && range(t, 'speed', 'السرعة', 5, 250, 55, ''),
     loop && field('الاتجاه', h('select', { onchange: (e) => { t.reverse = e.target.value === '1'; touched(); } }, h('option', { value: '0', selected: !t.reverse }, 'مع اتجاه القراية'), h('option', { value: '1', selected: !!t.reverse }, 'عكس اتجاه القراية'))),
     range(t, 'size', 'حجم الأعمال', 60, 130, 100, '%'),
-    h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
+    h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'open', 'افتح العمل لما حد يدوس عليه في الشريط'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
 }
 
 const EDIT = {

@@ -144,7 +144,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .loop .stage .tile { --h: calc(min(47svh, 27rem) * var(--size, 1)); position: absolute; left: 0; top: 50%; cursor: inherit; will-change: transform; box-shadow: 0 1.2rem 2.5rem #0009; }
 .loop .stage .tile::after { content: ''; position: absolute; inset: 0; background: var(--dark); opacity: var(--dim, 0); pointer-events: none; }
 .loop .stage .tile > * { pointer-events: none; }
-.loop .stage .tile:hover { cursor: pointer; }
+.loop .stage .tile:not(.quiet):hover { cursor: pointer; }
 .loop .stage.drag .tile { cursor: grabbing; }
 .deck { display: flex; align-items: center; justify-content: center; gap: 1.5rem; position: relative; z-index: 11; }
 .now { min-width: 12rem; text-align: center; font-weight: 700; font-size: 1.2rem; }
