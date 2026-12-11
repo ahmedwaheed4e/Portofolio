@@ -195,7 +195,14 @@ const headMark = (s) => {
   const css = [`--mw:${Math.max(40, Math.min(250, +m.size || 100)) / 100}`, m.colorOn && hex(m.color) && `--mk:${m.color}`].filter(Boolean).join(';');
   return `<span class="hmark m-${style}" style="${css}" aria-hidden="true">${MARKS[style]}</span>`;
 };
-const head = (s) => { const mk = headMark(s); return `<div class="head rv">${mk ? `<div class="htitle"><h2>${esc(t(s.title))}</h2>${mk}</div>` : `<h2>${esc(t(s.title))}</h2>`}${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`; };
+// شكل ورا كلمة العنوان نفسها
+const BACKS = ['slab', 'brush', 'frame', 'glow'];
+const titleHtml = (s) => {
+  const m = s.mark || {}, back = m.back ?? (s.type === 'reviews' ? 'slab' : 'none');
+  if (!BACKS.includes(back)) return esc(t(s.title));
+  return `<span class="hb b-${back}"${m.colorOn && hex(m.color) ? ` style="--mk:${m.color}"` : ''}>${esc(t(s.title))}</span>`;
+};
+const head = (s) => { const mk = headMark(s); return `<div class="head rv">${mk ? `<div class="htitle"><h2>${titleHtml(s)}</h2>${mk}</div>` : `<h2>${titleHtml(s)}</h2>`}${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`; };
 const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.500 7.700l5.900-.8z"/></svg>';
 
 // الزائر بيشوف الجاهز بس: الأعمال اللي ليها صورة والآراء الحقيقية

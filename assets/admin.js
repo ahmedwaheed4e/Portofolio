@@ -484,11 +484,13 @@ function markUnder(s) {
   const m = (s.mark ||= {});
   m.style ??= s.type === 'reviews' ? 'glow' : 'none';
   const on = m.style !== 'none';
-  return [h('span', { class: 'lbl' }, 'شكل تحت العنوان'),
-    select(m, 'style', 'الشكل', [['none', 'من غير'], ['line', 'خط بسيط'], ['glow', 'خط منوّر'], ['double', 'خطين'], ['diamond', 'زخرفة بمعين في النص'], ['brush', 'ضربة فرشاة بطول العنوان'], ['flame', 'شعلة نار بتتحرك']], () => { touched(); setTimeout(paintForm); }),
-    on && range(m, 'size', 'الحجم', 40, 250, 100, '%'),
-    on && check(m, 'colorOn', 'لون مخصوص (غير لون البراند)', () => { m.color ||= '#B71D29'; setTimeout(paintForm); }),
-    on && m.colorOn && color(m, 'color', 'لون الشكل')];
+  m.back ??= s.type === 'reviews' ? 'slab' : 'none';
+  return [h('span', { class: 'lbl' }, 'شكل العنوان'),
+    select(m, 'back', 'ورا الكلمة', [['none', 'من غير'], ['slab', 'لوح مايل بلون البراند'], ['brush', 'ضربة فرشاة'], ['frame', 'إطار مايل منوّر'], ['glow', 'توهج نار ورا الكلمة']], () => { touched(); setTimeout(paintForm); }),
+    select(m, 'style', 'تحت الكلمة', [['none', 'من غير'], ['line', 'خط بسيط'], ['glow', 'خط منوّر'], ['double', 'خطين'], ['diamond', 'زخرفة بمعين في النص'], ['brush', 'ضربة فرشاة بطول العنوان'], ['flame', 'شعلة نار بتتحرك']], () => { touched(); setTimeout(paintForm); }),
+    on && range(m, 'size', 'حجم الشكل اللي تحت', 40, 250, 100, '%'),
+    (on || m.back !== 'none') && check(m, 'colorOn', 'لون مخصوص (غير لون البراند)', () => { m.color ||= '#B71D29'; setTimeout(paintForm); }),
+    (on || m.back !== 'none') && m.colorOn && color(m, 'color', 'لون الشكل')];
 }
 // شكل الآراء: شريط بيلف زي المسرح أو كروت ثابتة جنب بعض
 function stripForm(s) {

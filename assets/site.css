@@ -48,6 +48,21 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .head { display: grid; gap: .6rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
 .head h2, .about h2 { font-size: calc(clamp(2.2rem, 5vw, 4.4rem) * var(--hs)); }
 .head p { max-width: 36rem; color: var(--soft); }
+.hb { --mk: var(--primary); position: relative; isolation: isolate; display: inline-block; padding: .02em .42em .12em; }
+.hb::before { content: ''; position: absolute; z-index: -1; inset: 0; transform-origin: var(--from, right); transition: transform .9s var(--out) .15s, opacity .6s .15s; }
+[dir=ltr] .hb { --from: left; }
+.t-primary .hb { --mk: var(--accent); color: var(--on-accent); }
+.t-primary .hb.b-frame, .t-primary .hb.b-glow { color: inherit; }
+.fx .head.rv:not(.on) .hb::before { transform: scaleX(0); opacity: 0; }
+.b-slab::before { transform: skewX(var(--skew)); border-radius: 8px; background: linear-gradient(115deg, color-mix(in oklab, var(--mk) 78%, #000), var(--mk) 55%, color-mix(in oklab, var(--mk) 82%, #fff)); box-shadow: 0 .5rem 2.2rem color-mix(in srgb, var(--mk) 45%, transparent), inset 0 1px 0 #fff4; }
+.fx .head.rv:not(.on) .b-slab::before { transform: skewX(var(--skew)) scaleX(0); }
+.b-brush::before { inset: .08em -.08em .02em; background: var(--mk); clip-path: polygon(1% 18%, 7% 8%, 22% 12%, 40% 4%, 58% 10%, 76% 3%, 93% 9%, 99% 22%, 97% 48%, 100% 74%, 94% 92%, 77% 86%, 60% 97%, 41% 90%, 24% 98%, 8% 90%, 0% 78%, 3% 50%); box-shadow: none; }
+.b-frame::before { transform: skewX(var(--skew)); border: 2px solid var(--mk); border-radius: 8px; background: color-mix(in srgb, var(--mk) 14%, transparent); box-shadow: 0 0 1.6rem color-mix(in srgb, var(--mk) 35%, transparent), inset 0 0 1.2rem color-mix(in srgb, var(--mk) 25%, transparent); }
+.fx .head.rv:not(.on) .b-frame::before { transform: skewX(var(--skew)) scaleX(0); }
+.b-glow::before { inset: -.25em -.3em; background: radial-gradient(closest-side, color-mix(in srgb, var(--mk) 70%, transparent), color-mix(in srgb, var(--mk) 25%, transparent) 60%, transparent); filter: blur(6px); }
+.live .b-glow::before { animation: hbpulse 3.2s ease-in-out infinite alternate; }
+@keyframes hbpulse { to { opacity: .6; scale: 1.06 .94; } }
+@media (prefers-reduced-motion: reduce) { .hb::before { transition: none; } .live .b-glow::before { animation: none; } }
 .htitle { display: grid; justify-self: start; justify-items: start; gap: .35rem; }
 .hmark { --mk: var(--primary); display: flex; align-items: center; gap: .5rem; color: var(--mk); transform-origin: var(--from, right); transition: transform 1s var(--out) .25s, opacity .6s .25s; }
 [dir=ltr] .hmark { --from: left; }
