@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "d2bdff86170c",
+ "rev": "7de6bc749b15",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -31,12 +31,13 @@
     "size": 100,
     "color": "primary",
     "noLogo": false,
-    "logoSize": 61,
-    "logoX": -1,
+    "logoSize": 55,
+    "logoX": 0,
     "logoColor": "primary",
     "logoSrc": "builtin",
-    "nameX": 1
-   }
+    "nameX": 0
+   },
+   "protect": true
   },
   "seo": {
    "title": {
@@ -1306,85 +1307,6 @@
      "noEmbers": false
     },
     "noImage": false
-   },
-   {
-    "id": "faq",
-    "type": "faq",
-    "on": false,
-    "tone": "dark",
-    "nav": {
-     "ar": "",
-     "en": ""
-    },
-    "title": {
-     "ar": "أسئلة متكررة",
-     "en": "Common questions"
-    },
-    "text": {
-     "ar": "",
-     "en": ""
-    },
-    "items": []
-   },
-   {
-    "id": "sdaaeb2",
-    "type": "text",
-    "on": false,
-    "tone": "dark",
-    "nav": {
-     "ar": "",
-     "en": ""
-    },
-    "title": {
-     "ar": "عنوان جديد",
-     "en": "New title"
-    },
-    "text": {
-     "ar": "",
-     "en": ""
-    },
-    "image": "",
-    "button": {
-     "ar": "",
-     "en": ""
-    },
-    "link": ""
-   },
-   {
-    "id": "se383e4",
-    "type": "services",
-    "on": false,
-    "tone": "dark",
-    "nav": {
-     "ar": "",
-     "en": ""
-    },
-    "title": {
-     "ar": "عنوان جديد",
-     "en": "New title"
-    },
-    "text": {
-     "ar": "",
-     "en": ""
-    },
-    "items": [
-     {
-      "id": "00e9ae92",
-      "on": true,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "price": {
-       "ar": "",
-       "en": ""
-      }
-     }
-    ]
    },
    {
     "id": "contact",
