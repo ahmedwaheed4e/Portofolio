@@ -1,11 +1,11 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "8458854c2f3e",
+ "rev": "93bf1de191b0",
  "content": {
   "brand": {
    "name": "DragonX",
-   "logo": "fdbfe437ba32e93893bf.webp",
+   "logo": "01a9e3226da823dfceea.webp",
    "favicon": "749057c0684fedbaebbb.webp",
    "colors": {
     "primary": "#B71D29",
@@ -26,7 +26,12 @@
     "straight": false,
     "radius": 14
    },
-   "textName": false
+   "textName": false,
+   "head": {
+    "size": 100,
+    "color": "primary",
+    "noLogo": false
+   }
   },
   "seo": {
    "title": {
@@ -281,6 +286,107 @@
       "link": ""
      },
      {
+      "id": "f4f34d5a",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "2d8a151b0f9d20102dc8.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "51c85ca4",
+      "on": true,
+      "featured": false,
+      "cat": "social",
+      "ratio": 0.8,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "e3411c39d14a74d6fb82.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
+      "id": "w4",
+      "on": true,
+      "featured": false,
+      "cat": "63a630a8",
+      "ratio": 1,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "27a0e73d120e12745b87.webp",
+      "gallery": [
+       "2f7eaeafabd1920ea986.webp",
+       "85feb7dc900ed513247c.webp",
+       "8749c26f6354244f40b1.webp",
+       "6144dbbacd149be32863.webp",
+       "cbe2ac8494bcfc5d78fe.webp",
+       "b798711ec860029f597c.webp",
+       "5532c6d446628dc77f54.webp",
+       "d4d1b2f78cba93ab1f4b.webp",
+       "86bbe9e80004c7c90955.webp",
+       "bb66ca668e3830550cbd.webp",
+       "e5a74f6a8b477aba1aaf.webp",
+       "70d43de33359756a64b3.webp"
+      ],
+      "link": ""
+     },
+     {
+      "id": "d57d49e2",
+      "on": true,
+      "featured": false,
+      "cat": "thumb",
+      "ratio": 1.7771701982228298,
+      "title": {
+       "ar": "",
+       "en": ""
+      },
+      "client": {
+       "ar": "",
+       "en": ""
+      },
+      "text": {
+       "ar": "",
+       "en": ""
+      },
+      "image": "134cf6d9aa66fc03c751.webp",
+      "gallery": [],
+      "link": ""
+     },
+     {
       "id": "w7",
       "on": true,
       "featured": false,
@@ -476,41 +582,6 @@
       },
       "image": "cb02c788b6c1acc74bc7.webp",
       "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "w4",
-      "on": true,
-      "featured": false,
-      "cat": "63a630a8",
-      "ratio": 1,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "27a0e73d120e12745b87.webp",
-      "gallery": [
-       "2f7eaeafabd1920ea986.webp",
-       "85feb7dc900ed513247c.webp",
-       "8749c26f6354244f40b1.webp",
-       "6144dbbacd149be32863.webp",
-       "cbe2ac8494bcfc5d78fe.webp",
-       "b798711ec860029f597c.webp",
-       "5532c6d446628dc77f54.webp",
-       "d4d1b2f78cba93ab1f4b.webp",
-       "86bbe9e80004c7c90955.webp",
-       "bb66ca668e3830550cbd.webp",
-       "e5a74f6a8b477aba1aaf.webp",
-       "70d43de33359756a64b3.webp"
-      ],
       "link": ""
      },
      {
@@ -730,28 +801,6 @@
        "en": ""
       },
       "image": "77231dc0af2934ce6ce1.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "d57d49e2",
-      "on": true,
-      "featured": false,
-      "cat": "thumb",
-      "ratio": 1.7771701982228298,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "134cf6d9aa66fc03c751.webp",
       "gallery": [],
       "link": ""
      },
@@ -994,50 +1043,6 @@
        "en": ""
       },
       "image": "19a2901cb01c32e4ae08.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "51c85ca4",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "e3411c39d14a74d6fb82.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "f4f34d5a",
-      "on": true,
-      "featured": false,
-      "cat": "social",
-      "ratio": 0.8,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "2d8a151b0f9d20102dc8.webp",
       "gallery": [],
       "link": ""
      },
@@ -1401,17 +1406,18 @@
     "mark": {
      "size": 75,
      "color": "",
-     "gap": 74,
-     "opacity": 100
+     "gap": 30,
+     "opacity": 100,
+     "pet": {
+      "off": false,
+      "x": 52,
+      "size": 100,
+      "still": false
+     }
     }
    }
   ],
   "media": {
-   "fdbfe437ba32e93893bf.webp": {
-    "w": 150,
-    "h": 150,
-    "p": "622b3c4b5fc4174e2ceaa11d743ebe8135b6f48e"
-   },
    "372339fcb511eeb21deb.jpg": {
     "w": 1200,
     "h": 1200,
@@ -2350,6 +2356,11 @@
       "p": "b3703b1c60581d95183784cb00f5203360f0d075"
      }
     }
+   },
+   "01a9e3226da823dfceea.webp": {
+    "w": 800,
+    "h": 800,
+    "p": "4ea6c6e3e7e05cfa6d04ef4d417708408c2ae5fa"
    }
   },
   "ui": {
