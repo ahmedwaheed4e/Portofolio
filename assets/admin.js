@@ -1,3 +1,4 @@
+import { sortable } from './mascot.js';
 import { canShrink, makeVariants, variantFile } from './variants.js';
 import { WORDS } from './ui.js';
 import { socialIcon, KNOWN } from './icons.js';
@@ -388,24 +389,31 @@ function undoable(msg, fn) {
 }
 function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; touched(); paint(); }
 
+// المسكة اللي بتتسحب علشان ترتب. بالكيبورد: الأسهم
+const grip = () => h('button', { class: 'grip', type: 'button', title: 'اسحب علشان ترتّب', 'aria-label': 'اسحب علشان ترتّب، أو استخدم الأسهم', onclick: (e) => e.preventDefault() }, h('span', { 'aria-hidden': 'true' }, '⠿'));
+function reorder(arr, order) {
+  const copy = order.map((i) => arr[i]);
+  arr.splice(0, arr.length, ...copy);
+  touched(); paint();
+  requestAnimationFrame(() => document.activeElement?.blur());
+}
+const sorted = (el, arr) => { if (arr.length > 1) sortable(el, (order) => reorder(arr, order)); return el; };
 function list(arr, { name, thumb, note, body, add, make }) {
   return h('div', { class: 'f' },
-    h('div', { class: 'list' }, arr.map((it, i) => {
+    sorted(h('div', { class: 'list' }, arr.map((it, i) => {
       const id = it.id || (it.id = uid(4));
       const title = h('b', {}, name(it) || 'من غير اسم');
       const tag = h('i', {}, it.on === false ? 'مخفي' : note?.(it) || '');
       const retitle = () => { title.textContent = name(it) || 'من غير اسم'; if (it.on !== false) tag.textContent = note?.(it) || ''; };
       const inner = h('div');
-      const d = h('details', { class: 'item', 'data-item': id }, h('summary', {}, thumb?.(it) && h('img', { src: urls[thumb(it)] || 'data:,', alt: '' }), title, tag), inner);
+      const d = h('details', { class: 'item', 'data-item': id, 'data-sort': String(i) }, h('summary', {}, grip(), thumb?.(it) && h('img', { src: urls[thumb(it)] || 'data:,', alt: '' }), title, tag), inner);
       const fill = () => { if (!inner.childNodes.length) inner.append(...body(it, retitle).filter(Boolean), h('div', { class: 'row end' },
         'on' in it && check(it, 'on', 'ظاهر', paintForm),
-        h('button', { class: 'b', type: 'button', disabled: i === 0, onclick: () => move(arr, i, -1) }, 'لفوق'),
-        h('button', { class: 'b', type: 'button', disabled: i === arr.length - 1, onclick: () => move(arr, i, 1) }, 'لتحت'),
         h('button', { class: 'b bare', type: 'button', onclick: () => undoable('اتحذف', () => arr.splice(i, 1)) }, 'احذف'))); };
       if (S.openItems.has(id)) { d.open = true; fill(); }
       d.ontoggle = () => { d.open ? (S.openItems.add(id), fill()) : S.openItems.delete(id); };
       return d;
-    })),
+    })), arr),
     add && h('div', { class: 'row' }, h('button', { class: 'b', type: 'button', onclick: () => { const it = { id: uid(4), ...make() }; arr.push(it); S.openItems.add(it.id); touched(); paintForm(); $(`[data-item="${it.id}"]`)?.scrollIntoView({ block: 'nearest' }); } }, add)));
 }
 const label = (v) => (typeof v === 'string' ? v : v?.ar || v?.en || '');
@@ -422,14 +430,19 @@ function liveForm(s) {
     !l.off && range(l, 'amount', 'قوة الحركة', 20, 180, 100, '%'), !l.off && check(l, 'noEmbers', 'من غير جمر قدام الصورة'),
     h('p', { class: 'hint' }, s.image ? 'الصورة اللي رفعتها بتتحرك بعمق بسيط. الدخان ونبض الزرار معمولين مخصوص لصورتك الأساسية.' : 'الضغط على الصورة بيطلق موجة نار من الزرار.')];
 }
+const COLORS = [['', 'تلقائي حسب الخلفية'], ['accent', 'البيج'], ['light', 'الأبيض'], ['primary', 'الأحمر'], ['dark', 'الأسود']];
 function markForm(s) {
   const m = (s.mark ||= {});
+  const p = (m.pet ||= {});
   return [h('span', { class: 'lbl' }, 'الاسم الكبير في آخر الصفحة'), check(s, 'noMark', 'اخفيه خالص', paintForm),
     ...(s.noMark ? [] : [
+      h('span', { class: 'lbl' }, 'الماسكوت'), check(p, 'off', 'من غير ماسكوت', paintForm),
+      ...(p.off ? [] : [image(p, 'image', 'صورة الماسكوت', { max: 1400, hint: 'PNG أو WebP شفاف. لو فاضية بيظهر الماسكوت بتاعك.' }), range(p, 'size', 'حجم الماسكوت', 30, 170, 100, '%'), range(p, 'x', 'مكانه على الاسم', 0, 100, 52, '%'), check(p, 'still', 'ثابت من غير حركة')]),
+      h('span', { class: 'lbl' }, 'الاسم'),
       image(m, 'image', 'صورة مكانه', { hint: 'الأفضل PNG أو SVG شفاف مقصوص على الرسمة. بتظهر بألوانها الأصلية. لو شلتها بيرجع شعار الاسم.' }),
       range(m, 'size', 'الحجم', 10, 100, 100, '%'),
       select(m, 'align', 'المكان', [['', 'في النص'], ['right', 'يمين'], ['left', 'شمال']]),
-      !m.image && select(m, 'color', 'اللون', [['', 'تلقائي حسب الخلفية'], ['accent', 'البيج'], ['light', 'الأبيض'], ['primary', 'الأحمر'], ['dark', 'الأسود']]),
+      !m.image && select(m, 'color', 'اللون', COLORS), !m.image && select(m, 'color2', 'لون النص التاني من الاسم', [['', 'نفس اللون'], ...COLORS.slice(1)]),
       range(m, 'opacity', 'الوضوح', 5, 100, 100, '%'), range(m, 'gap', 'المسافة اللي فوقه', 0, 250, 100, '%')])];
 }
 function stageForm(s) {
@@ -469,7 +482,7 @@ const EDIT = {
       make: () => ({ on: true, featured: false, cat: s.categories[0]?.id || '', ratio: 1.7778, title: bi(), client: bi(), text: bi(), image: '', gallery: [], link: '' }),
       body: (w, r) => [image(w, 'image', 'الصورة'), both(w, 'title', 'الاسم', { after: r }), select(w, 'cat', 'القسم', s.categories.map((c) => [c.id, label(c.name)])), check(w, 'featured', 'اعرضه على المسرح', paintForm),
         both(w, 'client', 'العميل (اختياري)'), both(w, 'text', 'عن المشروع (اختياري)', { long: true }), text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
-        h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('div', { class: 'pic' }, (w.gallery ||= []).map((g, i) => h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', title: 'اضغط علشان تشيلها', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, h('img', { src: urls[g] || 'data:,', alt: '' }))),
+        h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('p', { class: 'hint' }, 'اسحب أي صورة من المسكة علشان ترتبها. الصور دي بتبان كعلامة على العمل في الموقع.'), h('div', { class: 'pic gal' }, sorted(h('div', { class: 'gal-list' }, (w.gallery ||= []).map((g, i) => h('span', { class: 'gal-item', 'data-sort': String(i) }, grip(), h('img', { src: urls[g] || 'data:,', alt: '' }), h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, '✕')))), w.gallery),
           pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
     ...stageForm(s),
     h('span', { class: 'lbl' }, 'الأقسام'),
@@ -502,8 +515,10 @@ const PANELS = {
     const b = S.content.brand;
     b.fx ||= { embers: true, motion: true };
     b.look ||= {};
+    b.head ||= {};
     return ['الهوية', text(b, 'name', 'الاسم'), image(b, 'logo', 'اللوجو', { max: 800, hint: 'بيظهر على خلفية غامقة. الأفضل SVG، أو PNG شفاف أكبر من 500 بكسل.' }), image(b, 'wordmark', 'شعار الاسم', { max: 1600, after: () => { const m = S.content.media[b.wordmark]; b.wordmarkRatio = m ? m.w / m.h : undefined; }, hint: 'الاسم المرسوم جنب اللوجو وفي آخر الصفحة. ارفع SVG أو PNG شفاف مقصوص على الحروف، والموقع بيلوّنه.' }), !b.wordmark && check(b, 'textName', 'اكتب الاسم بخط الموقع بدل الشعار المرسوم'), image(b, 'favicon', 'أيقونة المتصفح', { max: 256, hint: 'صورة مربعة. لو فاضية هيستخدم اللوجو.' }),
       h('div', { class: 'colors' }, color(b.colors, 'primary', 'الأساسي'), color(b.colors, 'accent', 'المساعد'), color(b.colors, 'light', 'الفاتح'), color(b.colors, 'dark', 'الغامق')),
+      h('span', { class: 'lbl' }, 'الشعار اللي فوق في الهيدر'), select(b.head, 'color', 'لون الاسم', [['', 'البيج (الأصلي)'], ['light', 'الأبيض'], ['primary', 'الأحمر'], ['dark', 'الأسود']]), range(b.head, 'size', 'الحجم', 50, 220, 100, '%'), b.logo && check(b.head, 'noLogo', 'اخفي اللوجو', paintForm), (b.logo && !b.head.noLogo) && check(b.head, 'noName', 'اخفي الاسم واكتفي باللوجو'),
       h('span', { class: 'lbl' }, 'الحركة'), h('div', {}, check(b.fx, 'embers', 'الجمر الطاير'), check(b.fx, 'motion', 'أنيميشن الصفحة')), range(b.fx, 'amount', 'كمية الجمر', 20, 250, 100, '%'), range(b.fx, 'hue', 'لون النار والعين', -180, 180, 0, '°'), h('p', { class: 'hint' }, 'حركة الدخول والسكرول بتظهر في الموقع نفسه، مش في المعاينة.'),
       select(b, 'font', 'الخط', Object.entries(FONTS).map(([k, v]) => [k, v[0]])),
       select(b, 'langs', 'لغات الموقع', [['both', 'عربي وإنجليزي'], ['ar', 'عربي بس'], ['en', 'إنجليزي بس']], () => setTimeout(paintForm)),
@@ -528,8 +543,7 @@ const PANELS = {
   layout() {
     const a = S.content.sections;
     const add = (type, extra) => () => { const s = { id: 's' + uid(3), type, on: true, tone: 'dark', nav: bi(), title: bi('عنوان جديد', 'New title'), text: bi(), ...extra() }; const at = a.findIndex((x) => x.type === 'contact'); a.splice(at < 0 ? a.length : at, 0, s); touched(); go('sec:' + s.id); };
-    return ['ترتيب السكاشن', h('div', { class: 'list' }, a.map((s, i) => h('div', { class: 'item', style: 'padding-block:.6rem' }, h('div', { style: 'padding:0;gap:.25rem' }, h('b', {}, secName(s)), h('div', { class: 'row' }, check(s, 'on', 'ظاهر', paintSide),
-      h('button', { class: 'b', type: 'button', disabled: i === 0, onclick: () => move(a, i, -1) }, 'لفوق'), h('button', { class: 'b', type: 'button', disabled: i === a.length - 1, onclick: () => move(a, i, 1) }, 'لتحت'), h('button', { class: 'b bare', type: 'button', onclick: () => undoable('السكشن اتحذف', () => a.splice(i, 1)) }, 'احذف')))))),
+    return ['ترتيب السكاشن', sorted(h('div', { class: 'list' }, a.map((s, i) => h('div', { class: 'item sec-row', 'data-sort': String(i) }, grip(), h('b', {}, secName(s)), check(s, 'on', 'ظاهر', paintSide), h('button', { class: 'b bare', type: 'button', onclick: () => undoable('السكشن اتحذف', () => a.splice(i, 1)) }, 'احذف')))), a),
       h('span', { class: 'lbl' }, 'ضيف سكشن'), h('div', { class: 'row' }, h('button', { class: 'b', type: 'button', onclick: add('text', () => ({ image: '', button: bi(), link: '' })) }, 'نص وصورة'), h('button', { class: 'b', type: 'button', onclick: add('services', () => ({ items: [] })) }, 'خدمات أو باقات'), h('button', { class: 'b', type: 'button', onclick: add('work', () => ({ categories: [{ id: uid(4), name: bi('عام', 'General') }], items: [] })) }, 'أعمال'), h('button', { class: 'b', type: 'button', onclick: add('reviews', () => ({ items: [], tone: 'accent' })) }, 'آراء'), h('button', { class: 'b', type: 'button', onclick: add('faq', () => ({ items: [] })) }, 'أسئلة'))];
   },
   access() {

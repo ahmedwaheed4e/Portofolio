@@ -1,9 +1,10 @@
 import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js?v=8';
+import { mascot } from './mascot.js';
 import { living } from './living.js';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';
 import { marquee } from './marquee.js';
-import { wordsFor } from './ui.js';
+import { wordsFor } from './ui.js?v=9';
 import { zoomer } from './zoom.js';
 import { dragonEye } from './eye.js';
 import { socialIcon } from './icons.js';
@@ -123,14 +124,26 @@ const ext = (href) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener"'
 // الشعار المرسوم والبورتريه بيظهروا تلقائي مع اسم DragonX، ولو الاسم اتغير بيرجع نص عادي
 const own = (b) => !!b.wordmark || (b.name.trim().toLowerCase() === 'dragonx' && !b.textName);
 const wordmark = (b) => (own(b) ? '<span class="wm"></span>' : `<span>${esc(b.name)}</span>`);
-const brandMark = (b) => `${b.logo ? img(b.logo, '', true) : ''}${own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : b.logo ? `<span class="sr">${esc(b.name)}</span>` : esc(b.name)}`;
+// الشعار والاسم اللي في الهيدر وصفحة القفل، باللون والحجم اللي في الهوية
+const brandMark = (b) => {
+  const hd = b.head || {}, logo = b.logo && !hd.noLogo, name = !hd.noName || !logo;
+  return `${logo ? img(b.logo, '', true) : ''}${name ? (own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : esc(b.name)) : `<span class="sr">${esc(b.name)}</span>`}`;
+};
+const brandStyle = (b) => {
+  const hd = b.head || {}, c = ['accent', 'light', 'primary', 'dark'].includes(hd.color) ? `color:var(--${hd.color});` : '';
+  const s = Number.isFinite(+hd.size) && hd.size != null ? Math.max(50, Math.min(220, +hd.size)) / 100 : 1;
+  return ` style="${c}--bs:${s}"`;
+};
 // الاسم الكبير في آخر الصفحة: الشعار أو صورة مرفوعة، بالحجم والمكان واللون اللي في اللوحة
 function bigMark(s) {
   if (s.noMark) return '';
   const m = s.mark || {}, num = (v, d, lo, hi) => (Number.isFinite(+v) && v != null ? Math.max(lo, Math.min(hi, +v)) : d);
   const side = ['left', 'center', 'right'].includes(m.align) ? m.align : 'center';
-  const color = ['accent', 'light', 'primary', 'dark'].includes(m.color) ? `;color:var(--${m.color})` : '';
-  return `<div class="mark rv at-${side}" aria-hidden="true" style="--w:${num(m.size, 100, 10, 100)}%;--o:${num(m.opacity, 100, 5, 100) / 100};--gap:${num(m.gap, 100, 0, 250) / 100}${color}">${m.image ? img(m.image) : wordmark(C.brand)}</div>`;
+  const pick = (v) => (['accent', 'light', 'primary', 'dark'].includes(v) ? `var(--${v})` : '');
+  const color = (pick(m.color) ? `;color:${pick(m.color)}` : '') + (pick(m.color2) ? `;--c2:${pick(m.color2)}` : '');
+  const p = m.pet || {}, src = p.image ? null : 'assets/brand/mascot.webp';
+  const pet = p.off ? '' : `<span class="mascot${p.still ? '' : ' alive'}" style="--mx:${num(p.x, 52, 0, 100)}%;--ms:${num(p.size, 100, 30, 170) / 100}">${src ? '<img src="assets/brand/mascot.webp" width="491" height="657" alt="" loading="lazy">' : img(p.image)}<i class="zap"></i></span>`;
+  return `<div class="mark rv at-${side}${pet ? ' has-pet' : ''}" aria-hidden="true" style="--ms0:${num(p.size, 100, 30, 170) / 100};--w:${num(m.size, 100, 10, 100)}%;--o:${num(m.opacity, 100, 5, 100) / 100};--gap:${num(m.gap, 100, 0, 250) / 100}${color}"><span class="wmwrap">${m.image ? img(m.image) : wordmark(C.brand)}${pet}</span></div>`;
 }
 const words = (s) => String(s).split(/(\s+)/).map((w, i) => (w.trim() ? `<span class="w" style="--i:${i / 2}">${esc(w)}</span>` : w)).join('');
 const scene = (image, none) => `<div class="scene" aria-hidden="true">
@@ -153,7 +166,11 @@ function tile(w, i, stage) {
   const body = w.image
     ? img(w.image, t(w.title), false, { sizes, full: false }) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
     : `<span class="ph"><span>${esc(t(w.title))}</span><small dir="ltr">${ratioName(ratioOf(w))}</small></span>`;
-  return `<button class="tile" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(t(w.title))}">${body}<i class="sheen"></i></button>`;
+  // لو العمل فيه صور تانية، بيبان من برا إن جواه أكتر
+  const more = w.image ? (w.gallery || []).filter(Boolean).length : 0;
+  const badge = more ? `<span class="more" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M4 7v11.5A2.5 2.5 0 0 0 6.5 21H17"/></svg>+${more}</span>` : '';
+  const label = more ? `${t(w.title)} (${ui().pics(more + 1)})` : t(w.title);
+  return `<button class="tile${more ? ' stack' : ''}" type="button" data-work="${esc(w.id)}" style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(label)}">${body}${badge}<i class="sheen"></i></button>`;
 }
 const head = (s) => `<div class="head rv"><h2>${esc(t(s.title))}</h2>${t(s.text) ? `<p>${esc(t(s.text))}</p>` : ''}</div>`;
 const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.500 7.700l5.900-.8z"/></svg>';
@@ -252,7 +269,7 @@ function render() {
   const toneOf = (s) => (s.type !== 'hero' && ['primary', 'accent', 'light'].includes(s.tone) ? s.tone : 'dark');
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#top">${brandMark(C.brand)}</a>
+      <a class="brand" href="#top"${brandStyle(C.brand)}>${brandMark(C.brand)}</a>
       <nav>${links.map(([id, l]) => `<a href="#${esc(id)}">${esc(l)}</a>`).join('')}</nav>
       ${links.length ? `<details class="menu"><summary>${ui().menu}</summary><ul>${links.map(([id, l]) => `<li><a href="#${esc(id)}">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${langButton(C.brand)}${C.contact.hideNav ? '' : cta()}
@@ -274,6 +291,7 @@ function animate() {
     stops.push(marquee(el, { id: el.dataset.show, speed: Math.max(5, Math.min(250, +st.speed || 55)), reverse: !!st.reverse, hover: !st.noPause, flat: !!st.flat }));
   });
   app.querySelectorAll('.wall').forEach((el) => stops.push(justify(el)));
+  if (document.documentElement.classList.contains('live')) app.querySelectorAll('.mascot.alive').forEach((el) => stops.push(mascot(el)));
   if (document.documentElement.classList.contains('live')) app.querySelectorAll('[data-live]').forEach((el) => {
     const s = C.sections.find((x) => x.id === el.dataset.live);
     stops.push(living(el, { depth: s.image ? '' : 'assets/brand/about-depth.webp', amount: Math.max(0.2, Math.min(1.8, (+s.live?.amount || 100) / 100)) }));
@@ -382,7 +400,7 @@ function renderGate() {
   document.title = g.brand.name;
   const wa = waLink(g.whatsapp, t(g.waText));
   app.innerHTML = `<div class="sec hero gate">${scene('', g.noArt)}<div class="in">
-    <div class="gtop"><span class="brand">${brandMark(g.brand)}</span>${langButton(g.brand)}</div>
+    <div class="gtop"><span class="brand"${brandStyle(g.brand)}>${brandMark(g.brand)}</span>${langButton(g.brand)}</div>
     <main><h1 dir="auto">${words(t(g.title))}</h1><p>${esc(t(g.text))}</p>${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${esc(t(g.cta))}</a>` : ''}
       <details><summary>${ui().have}</summary><form><input name="p" type="password" autocomplete="off" required aria-label="${ui().pass}" placeholder="${ui().pass}"><button class="btn">${ui().enter}</button></form><p role="status"></p></details></main></div></div>`;
   animate();

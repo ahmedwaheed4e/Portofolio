@@ -109,3 +109,15 @@ dialog p { white-space: pre-line; }
   .vtools .hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* السحب للترتيب */
+.grip { flex: none; display: grid; place-items: center; width: 2rem; min-height: 2.5rem; border: 0; border-radius: var(--r); background: none; color: var(--mute); font-size: 1.15rem; cursor: grab; touch-action: none; }
+.grip:hover { background: #ece7df; color: var(--ink); }
+.grip:active { cursor: grabbing; }
+.dragging { opacity: .85; background: #f3eee6; box-shadow: 0 .6rem 1.4rem #0002; position: relative; z-index: 2; }
+.sec-row { display: flex; align-items: center; gap: .6rem; padding-block: .35rem; }
+.sec-row > b { flex: 1; font-weight: 500; }
+.gal-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.gal-item { display: flex; align-items: center; gap: .15rem; padding: .2rem; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.gal-item img { height: 3.6rem; }
+.gal-item .b { min-height: 2.25rem; padding-inline: .5rem; }

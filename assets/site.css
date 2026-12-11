@@ -23,7 +23,7 @@ p { text-wrap: pretty; white-space: pre-line; }
 html[lang=en] :is(h1, blockquote) { text-align: left; }
 html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.wm { display: block; aspect-ratio: var(--wa); background: currentColor; -webkit-mask: var(--wm) center / contain no-repeat; mask: var(--wm) center / contain no-repeat; }
+.wm { display: block; aspect-ratio: var(--wa); background: linear-gradient(90deg, currentColor 50%, var(--c2, currentColor) 50%); -webkit-mask: var(--wm) center / contain no-repeat; mask: var(--wm) center / contain no-repeat; }
 
 /* ---------- السكاشن ---------- */
 .sec { --bg: var(--dark); --fg: var(--light); --soft: color-mix(in oklab, var(--accent) 88%, var(--dark));
@@ -79,8 +79,8 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .brand { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; margin-right: auto; font-weight: 700; font-size: 1.4rem; text-decoration: none; color: var(--accent); direction: ltr; }
 [dir=rtl] .brand { margin: 0 0 0 auto; }
 .gtop .brand, [dir=rtl] .gtop .brand { margin: 0; }
-.brand img { height: 2.6rem; width: auto; max-width: 9rem; object-fit: contain; }
-.brand .wm { width: 7.6rem; }
+.brand img { height: calc(2.6rem * var(--bs, 1)); width: auto; max-width: 9rem; object-fit: contain; }
+.brand .wm { width: calc(7.6rem * var(--bs, 1)); }
 .top nav { display: flex; gap: 2rem; }
 .top nav a { position: relative; text-decoration: none; font-weight: 500; font-size: .98rem; padding-block: .6rem; transition: color .2s; }
 .top nav a::after { content: ''; position: absolute; inset-inline-start: 50%; bottom: .1rem; width: 1.1rem; height: 3px; margin-inline-start: -.55rem; border-radius: 2px; transform: skewX(var(--skew)) scaleX(0); background: var(--hot); transition: transform .4s var(--out); }
@@ -164,6 +164,13 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .tile { --gx: 50%; --gy: 50%; --rx: 0deg; --ry: 0deg; position: relative; display: block; text-align: start; overflow: hidden; border-radius: var(--r); aspect-ratio: var(--a); background: var(--lift); }
 .tile img { width: 100%; height: 100%; object-fit: cover; }
 .sheen { position: absolute; inset: 0; background: radial-gradient(22rem circle at var(--gx) var(--gy), #fff3, transparent 65%); opacity: 0; transition: opacity .3s; }
+/* العمل اللي فيه صور تانية: كروت ورا بعض وعلامة بالعدد */
+.tile.stack { box-shadow: 9px -9px 0 -1px color-mix(in srgb, var(--accent) 62%, var(--dark)), 18px -18px 0 -3px color-mix(in srgb, var(--accent) 30%, var(--dark)); overflow: visible; }
+[dir=ltr] .tile.stack { box-shadow: -9px -9px 0 -1px color-mix(in srgb, var(--accent) 62%, var(--dark)), -18px -18px 0 -3px color-mix(in srgb, var(--accent) 30%, var(--dark)); }
+.tile.stack > img { border-radius: inherit; }
+.loop .stage .tile.stack { box-shadow: 9px -9px 0 -1px color-mix(in srgb, var(--accent) 62%, var(--dark)), 18px -18px 0 -3px color-mix(in srgb, var(--accent) 30%, var(--dark)), 0 1.2rem 2.5rem #0009; }
+.more { position: absolute; inset-block-start: .6rem; inset-inline-end: .6rem; z-index: 2; display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--dark) 72%, transparent); color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.6; direction: ltr; backdrop-filter: blur(6px); pointer-events: none; }
+.more svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; }
 .cap { position: absolute; inset: auto 0 0; padding: 3.5rem 1.15rem .95rem; color: #fff; font-weight: 700; line-height: 1.45; background: linear-gradient(transparent, #000d); }
 @media (hover: none) { .cap { display: none; } }
 @media (hover: hover) {
@@ -247,7 +254,23 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .mark.at-right { margin-left: auto; margin-right: 0; }
 .mark > * { opacity: var(--o, 1); }
 .mark img { width: 100%; }
-.mark > span:not(.wm) { display: inline-block; padding: 0 .05em .12em 0; }
+/* الماسكوت فوق الاسم الكبير */
+.wmwrap { position: relative; display: block; }
+.has-pet { --rise: calc(var(--w, 100%) * .1779 * (1.535 * var(--ms0, 1) - .5)); padding-block: max(0px, var(--rise)); }
+.mascot { --rx: 0deg; --ry: 0deg; --rz: 0deg; position: absolute; left: var(--mx); top: 50%; height: calc(307% * var(--ms)); aspect-ratio: 491 / 657; translate: -50% -50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rz)); opacity: 1 !important; }
+.mascot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.4rem 1.8rem #0009); }
+.zap { position: absolute; left: 49%; top: 54%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff, #ffd5c8 25%, color-mix(in srgb, var(--primary) 70%, transparent) 55%, transparent); mix-blend-mode: screen; opacity: .35; pointer-events: none; }
+.live .mascot.alive { animation: bob 4.6s ease-in-out infinite; }
+.live .mascot.alive img { animation: zap 3.8s steps(1) infinite; }
+.live .mascot.alive .zap { animation: glow 3.8s ease-out infinite; }
+@keyframes bob { 50% { translate: -50% -54%; } }
+@keyframes zap { 0%, 86%, 92%, 96%, 100% { filter: drop-shadow(0 1.4rem 1.8rem #0009); } 88%, 94% { filter: drop-shadow(0 0 1.2rem #fff) drop-shadow(0 0 2.4rem var(--primary)) brightness(1.35); } }
+@keyframes glow { 0%, 84% { opacity: .3; scale: 1; } 88% { opacity: 1; scale: 1.7; } 100% { opacity: .3; scale: 1; } }
+.fx .mark.rv.has-pet:not(.on) { clip-path: inset(-300% 100% -300% 0); }
+.fx .mark.rv.has-pet { clip-path: inset(-300% -1% -300% 0); }
+.fx .mark.rv:not(.on) .mascot { translate: -50% 25%; opacity: 0 !important; }
+.fx .mark.rv .mascot { transition: translate 1.2s var(--out) .6s, opacity .8s .6s; }
+.mark > span:not(.wm):not(.wmwrap), .wmwrap > span:not(.wm):not(.mascot) { display: inline-block; padding: 0 .05em .12em 0; }
 .note { margin-top: 1.75rem; font-size: .95rem; }
 .t-accent .mark, .t-light .mark { color: var(--primary); }
 
@@ -347,7 +370,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
   .amb { inset: 8% 0; filter: blur(45px) saturate(1.4); }
   .embers { opacity: .8; }
 }
-@media (max-width: 560px) { .top .btn { display: none; } .brand .wm { width: 6.6rem; } }
+@media (max-width: 560px) { .top .btn { display: none; } .brand .wm { width: calc(6.6rem * min(var(--bs, 1), 1.3)); } .brand img { height: calc(2.6rem * min(var(--bs, 1), 1.3)); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* تابلت طولي أو شاشة قريبة من المربع: العين فوق والكلام تحتها */
