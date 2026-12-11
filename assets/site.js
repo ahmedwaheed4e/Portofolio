@@ -126,13 +126,20 @@ const own = (b) => !!b.wordmark || (b.name.trim().toLowerCase() === 'dragonx' &&
 const wordmark = (b) => (own(b) ? '<span class="wm"></span>' : `<span>${esc(b.name)}</span>`);
 // الشعار والاسم اللي في الهيدر وصفحة القفل، باللون والحجم اللي في الهوية
 const brandMark = (b) => {
-  const hd = b.head || {}, logo = b.logo && !hd.noLogo, name = !hd.noName || !logo;
-  return `${logo ? img(b.logo, '', true) : ''}${name ? (own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : esc(b.name)) : `<span class="sr">${esc(b.name)}</span>`}`;
+  const hd = b.head || {}, src = hd.logoSrc || (own(b) || !b.logo ? 'builtin' : 'upload');
+  const has = !hd.noLogo && (src === 'builtin' || (src === 'upload' && b.logo)), name = !hd.noName || !has;
+  const tint = ['accent', 'light', 'primary', 'dark'].includes(hd.logoColor) ? hd.logoColor : src === 'builtin' ? 'light' : '';
+  const m = C?.media?.[b.logo] || {};
+  const url = new URL(src === 'builtin' ? 'assets/brand/dragon-logo.webp' : mediaUrl(b.logo), document.baseURI).href, ratio = src === 'builtin' ? 900 / 755 : m.w ? m.w / m.h : 1;
+  // لو فيه لون، اللوجو بيتلوّن بالكامل زي الشعار. من غير لون بيظهر بألوانه الأصلية
+  const logo = !has ? '' : tint ? `<span class="logo-mk" style="--lm:url('${esc(url)}');--la:${ratio.toFixed(4)};color:var(--${tint})"></span>` : src === 'builtin' ? `<img src="${url}" alt="">` : img(b.logo, '', true);
+  return `${logo}${name ? (own(b) ? `<span class="wm" role="img" aria-label="${esc(b.name)}"></span>` : esc(b.name)) : `<span class="sr">${esc(b.name)}</span>`}`;
 };
 const brandStyle = (b) => {
   const hd = b.head || {}, c = ['accent', 'light', 'primary', 'dark'].includes(hd.color) ? `color:var(--${hd.color});` : '';
   const s = Number.isFinite(+hd.size) && hd.size != null ? Math.max(50, Math.min(220, +hd.size)) / 100 : 1;
-  return ` style="${c}--bs:${s}"`;
+  const n = (v, lo, hi, d) => (Number.isFinite(+v) && v != null && v !== '' ? Math.max(lo, Math.min(hi, +v)) : d);
+  return ` style="${c}--bs:${s};--ls:${n(hd.logoSize, 40, 260, 100) / 100};--lx:${n(hd.logoX, -120, 120, 0)}px;--nx:${n(hd.nameX, -120, 120, 0)}px"`;
 };
 // الاسم الكبير في آخر الصفحة: الشعار أو صورة مرفوعة، بالحجم والمكان واللون اللي في اللوحة
 function bigMark(s) {

@@ -79,7 +79,10 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .brand { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; margin-right: auto; font-weight: 700; font-size: 1.4rem; text-decoration: none; color: var(--accent); direction: ltr; }
 [dir=rtl] .brand { margin: 0 0 0 auto; }
 .gtop .brand, [dir=rtl] .gtop .brand { margin: 0; }
-.brand img { height: calc(2.6rem * var(--bs, 1)); width: auto; max-width: 9rem; object-fit: contain; }
+.brand img, .brand .logo-mk { translate: var(--lx, 0) 0; }
+.logo-mk { display: block; height: calc(2.6rem * var(--bs, 1) * var(--ls, 1)); aspect-ratio: var(--la); background: currentColor; -webkit-mask: var(--lm) center / contain no-repeat; mask: var(--lm) center / contain no-repeat; }
+.brand .wm { translate: var(--nx, 0) 0; }
+.brand img { height: calc(2.6rem * var(--bs, 1) * var(--ls, 1)); width: auto; max-width: 9rem; object-fit: contain; }
 .brand .wm { width: calc(7.6rem * var(--bs, 1)); }
 .top nav { display: flex; gap: 2rem; }
 .top nav a { position: relative; text-decoration: none; font-weight: 500; font-size: .98rem; padding-block: .6rem; transition: color .2s; }
@@ -257,7 +260,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 /* الماسكوت فوق الاسم الكبير */
 .wmwrap { position: relative; display: block; }
 .has-pet { --rise: calc(var(--w, 100%) * .1779 * (1.535 * var(--ms0, 1) - .5)); padding-block: max(0px, var(--rise)); }
-.mascot { --rx: 0deg; --ry: 0deg; --rz: 0deg; position: absolute; left: var(--mx); top: 50%; height: calc(307% * var(--ms)); aspect-ratio: 491 / 657; translate: -50% -50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rz)); opacity: 1 !important; }
+.mascot { --rx: 0deg; --ry: 0deg; --rz: 0deg; position: absolute; left: var(--mx); top: 50%; height: calc(307% * var(--ms)); aspect-ratio: 640 / 900; translate: -50% -50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) rotate(var(--rz)); opacity: 1 !important; }
 .mascot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1.4rem 1.8rem #0009); }
 .zap { position: absolute; left: 49%; top: 54%; width: 26%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, #fff, #ffd5c8 25%, color-mix(in srgb, var(--primary) 70%, transparent) 55%, transparent); mix-blend-mode: screen; opacity: .35; pointer-events: none; }
 .live .mascot.alive { animation: bob 4.6s ease-in-out infinite; }
@@ -370,7 +373,7 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
   .amb { inset: 8% 0; filter: blur(45px) saturate(1.4); }
   .embers { opacity: .8; }
 }
-@media (max-width: 560px) { .top .btn { display: none; } .brand .wm { width: calc(6.6rem * min(var(--bs, 1), 1.3)); } .brand img { height: calc(2.6rem * min(var(--bs, 1), 1.3)); } }
+@media (max-width: 560px) { .top .btn { display: none; } .brand .wm { width: calc(6.6rem * min(var(--bs, 1), 1.3)); } .brand img, .brand .logo-mk { height: calc(2.6rem * min(var(--bs, 1), 1.3) * min(var(--ls, 1), 1.4)); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* تابلت طولي أو شاشة قريبة من المربع: العين فوق والكلام تحتها */
