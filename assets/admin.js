@@ -479,6 +479,17 @@ function stageForm(s) {
     h('div', {}, loop && check(t, 'noPause', 'مايقفش لما الماوس ييجي عليه'), loop && check(t, 'open', 'افتح العمل لما حد يدوس عليه في الشريط'), loop && check(t, 'flat', 'من غير ميل 3D'), loop && check(t, 'noNames', 'اخفي أسماء الأعمال'))];
 }
 
+// الشكل اللي تحت عنوان السكشن
+function markUnder(s) {
+  const m = (s.mark ||= {});
+  m.style ??= s.type === 'reviews' ? 'glow' : 'none';
+  const on = m.style !== 'none';
+  return [h('span', { class: 'lbl' }, 'شكل تحت العنوان'),
+    select(m, 'style', 'الشكل', [['none', 'من غير'], ['line', 'خط بسيط'], ['glow', 'خط منوّر'], ['double', 'خطين'], ['diamond', 'زخرفة بمعين في النص'], ['brush', 'ضربة فرشاة بطول العنوان'], ['flame', 'شعلة نار بتتحرك']], () => { touched(); setTimeout(paintForm); }),
+    on && range(m, 'size', 'الحجم', 40, 250, 100, '%'),
+    on && check(m, 'colorOn', 'لون مخصوص (غير لون البراند)', () => { m.color ||= '#B71D29'; setTimeout(paintForm); }),
+    on && m.colorOn && color(m, 'color', 'لون الشكل')];
+}
 // شكل الآراء: شريط بيلف زي المسرح أو كروت ثابتة جنب بعض
 function stripForm(s) {
   const t = (s.strip ||= {});
@@ -670,7 +681,7 @@ function paintForm(top) {
   if (S.panel.startsWith('sec:')) {
     const s = S.content.sections.find((x) => 'sec:' + x.id === S.panel);
     if (!s) { S.panel = 'layout'; paintSide(); parts = PANELS.layout(); }
-    else parts = [secName(s), ...EDIT[s.type](s), both(s, 'nav', 'الاسم في القائمة', { hint: 'سيبه فاضي لو مش عايزه يظهر في القائمة.' }), s.type !== 'hero' && select(s, 'tone', 'لون الخلفية', TONES), check(s, 'on', 'السكشن ظاهر', paintSide)];
+    else parts = [secName(s), ...EDIT[s.type](s), both(s, 'nav', 'الاسم في القائمة', { hint: 'سيبه فاضي لو مش عايزه يظهر في القائمة.' }), s.type !== 'hero' && select(s, 'tone', 'لون الخلفية', TONES), ...(['work', 'services', 'reviews', 'faq'].includes(s.type) ? markUnder(s) : []), check(s, 'on', 'السكشن ظاهر', paintSide)];
   } else parts = PANELS[S.panel]();
   el.replaceChildren(h('h1', {}, parts[0]), ...parts.slice(1).filter(Boolean));
   el.scrollTop = top === true ? 0 : y;
