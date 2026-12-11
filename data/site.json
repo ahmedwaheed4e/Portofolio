@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "f1821b64783a",
+ "rev": "8f7ed4b6c0f7",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -1479,7 +1479,7 @@
      "en": "Our customers' opinions ♥️"
     },
     "text": {
-     "ar": "شهادات حقيقية من عملاء أفكارهم اتحولت لتصاميم بتعبر عنهم ✨",
+     "ar": "شهادات حقيقية من عملاء أفكارهم اتحولت لتصاميم مبهرة بتعبر عنهم ✨",
      "en": ""
     },
     "items": [
@@ -1697,6 +1697,13 @@
      "star": "#FFAE00",
      "speed": 50,
      "size": 100
+    },
+    "mark": {
+     "style": "none",
+     "back": "frame",
+     "size": 250,
+     "colorOn": false,
+     "color": "#B71D29"
     }
    },
    {
