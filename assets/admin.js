@@ -452,12 +452,26 @@ function markForm(s) {
       !m.image && select(m, 'color', 'اللون', COLORS), !m.image && select(m, 'color2', 'لون النص التاني من الاسم', [['', 'نفس اللون'], ...COLORS.slice(1)]),
       range(m, 'opacity', 'الوضوح', 5, 100, 100, '%'), range(m, 'gap', 'المسافة اللي فوقه', 0, 250, 100, '%')])];
 }
+// الأقسام في اللوحة: اسم القسم الفرعي بيظهر مع الرئيسي
+const topCat = (s, c) => !c.parent || !s.categories.some((p) => p.id === c.parent && !p.parent);
+const catName = (s, c) => { const p = !topCat(s, c) && s.categories.find((x) => x.id === c.parent); return p ? `${label(p.name) || 'قسم'} ← ${label(c.name) || 'من غير اسم'}` : label(c.name); };
+const catOptions = (s) => s.categories.filter((c) => topCat(s, c)).flatMap((c) => [[c.id, label(c.name) || 'من غير اسم'], ...s.categories.filter((x) => !topCat(s, x) && x.parent === c.id).map((x) => [x.id, '   ↳ ' + (label(x.name) || 'من غير اسم')])]);
+function parentPick(s, c, r) {
+  const hasKids = s.categories.some((x) => x.parent === c.id && x !== c);
+  if (hasKids) return h('p', { class: 'hint' }, 'ده قسم رئيسي وجواه أقسام، فمينفعش يبقى جوه قسم تاني.');
+  return select(c, 'parent', 'جوه قسم', [['', 'لا، قسم رئيسي'], ...s.categories.filter((x) => x !== c && topCat(s, x)).map((x) => [x.id, label(x.name) || 'من غير اسم'])], () => { r(); setTimeout(paintForm); });
+}
+function wallCheck(s, w, r) {
+  const top = s.items.filter((x) => x.on && x.featured && x.image).slice(0, 8);
+  const el = h('input', { type: 'checkbox', checked: w.wall ?? !top.includes(w), onchange: (e) => { w.wall = e.target.checked; r(); touched(); } });
+  return h('label', { class: 'check' }, el, 'في الأعمال (تحت المسرح)');
+}
 function stageForm(s) {
   const t = (s.stage ||= {});
   t.mode ||= 'loop';
   const n = s.items.filter((w) => w.on && w.featured && w.image).length;
   const loop = t.mode === 'loop';
-  return [h('span', { class: 'lbl' }, 'المسرح'), h('p', { class: 'hint' }, n > 1 ? `عليه ${n} أعمال. بيعرض أول 8 بالترتيب.` : 'محتاج عملين على الأقل معلّم عليهم "اعرضه على المسرح".'),
+  return [h('span', { class: 'lbl' }, 'المسرح'), h('p', { class: 'hint' }, n > 1 ? `عليه ${n} أعمال. بيعرض أول 8 بالترتيب.` : 'محتاج عملين على الأقل معلّم عليهم "على المسرح".'),
     select(t, 'mode', 'طريقة العرض', [['loop', 'شريط بيتحرك لوحده في لوب'], ['manual', 'بالأسهم']], () => setTimeout(paintForm)),
     loop && range(t, 'speed', 'السرعة', 5, 250, 55, ''),
     loop && field('الاتجاه', h('select', { onchange: (e) => { t.reverse = e.target.value === '1'; touched(); } }, h('option', { value: '0', selected: !t.reverse }, 'مع اتجاه القراية'), h('option', { value: '1', selected: !!t.reverse }, 'عكس اتجاه القراية'))),
@@ -484,16 +498,18 @@ const EDIT = {
       touched(); paintForm();
       toast(bad.length ? bad.join(' ') : `اتضاف ${files.length} عمل. افتح كل واحد واكتب اسمه.`);
     }, true)),
-    h('p', { class: 'hint' }, 'علّم على عملين على الأقل بـ "اعرضه على المسرح" علشان يظهروا كبار في الأول. الأعمال اللي من غير صورة مش بتظهر للزوار.'),
-    list(s.items, { name: (w) => label(w.title), thumb: (w) => w.image, note: (w) => (w.image ? (w.featured ? 'على المسرح' : '') : 'ناقص صورة'), add: 'ضيف عمل فاضي',
+    h('p', { class: 'hint' }, 'من "يظهر فين" جوه كل عمل اختار: على المسرح، أو في الأعمال، أو الاتنين. المسرح محتاج عملين على الأقل. الأعمال اللي من غير صورة مش بتظهر للزوار.'),
+    list(s.items, { name: (w) => label(w.title) || catName(s, s.categories.find((c) => c.id === w.cat) || { name: bi('عمل') }), thumb: (w) => w.image, note: (w) => { if (!w.image) return 'ناقص صورة'; const top = s.items.filter((x) => x.on && x.featured && x.image).slice(0, 8), wall = w.wall ?? !top.includes(w); return w.featured ? (wall ? 'المسرح والأعمال' : 'المسرح بس') : wall ? '' : 'مخفي من الأعمال'; }, add: 'ضيف عمل فاضي',
       make: () => ({ on: true, featured: false, cat: s.categories[0]?.id || '', ratio: 1.7778, title: bi(), client: bi(), text: bi(), image: '', gallery: [], link: '' }),
-      body: (w, r) => [image(w, 'image', 'الصورة'), both(w, 'title', 'الاسم', { after: r }), select(w, 'cat', 'القسم', s.categories.map((c) => [c.id, label(c.name)])), check(w, 'featured', 'اعرضه على المسرح', paintForm),
-        both(w, 'client', 'العميل (اختياري)'), both(w, 'text', 'عن المشروع (اختياري)', { long: true }), text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
+      body: (w, r) => [image(w, 'image', 'الصورة'), select(w, 'cat', 'القسم', catOptions(s), r),
+        h('span', { class: 'lbl' }, 'يظهر فين'), check(w, 'featured', 'على المسرح (الشريط المتحرك)', () => { r(); paintForm(); }), wallCheck(s, w, r),
+        text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
         h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('p', { class: 'hint' }, 'اسحب أي صورة من المسكة علشان ترتبها. الصور دي بتبان كعلامة على العمل في الموقع.'), h('div', { class: 'pic gal' }, sorted(h('div', { class: 'gal-list' }, (w.gallery ||= []).map((g, i) => h('span', { class: 'gal-item', 'data-sort': String(i) }, grip(), h('img', { src: urls[g] || 'data:,', alt: '' }), h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, '✕')))), w.gallery),
           pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
     ...stageForm(s),
     h('span', { class: 'lbl' }, 'الأقسام'),
-    list(s.categories, { name: (c) => label(c.name), add: 'ضيف قسم', make: () => ({ name: bi() }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r })] })],
+    h('p', { class: 'hint' }, 'تقدر تعمل قسم جوه قسم، زي "كأس العالم" جوه "تصميمات رياضية". لما الزائر يختار القسم الرئيسي، الأقسام اللي جواه بتظهر تحته.'),
+    list(s.categories, { name: (c) => catName(s, c), add: 'ضيف قسم', make: () => ({ name: bi(), parent: '' }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r }), parentPick(s, c, r)] })],
   services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.title), add: 'ضيف خدمة', make: () => ({ on: true, title: bi(), text: bi(), price: bi() }), body: (x, r) => [both(x, 'title', 'الخدمة', { after: r }), both(x, 'text', 'الوصف', { long: true }), both(x, 'price', 'السعر (اختياري)')] })],
   reviews: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),

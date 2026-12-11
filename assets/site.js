@@ -193,10 +193,15 @@ const liveReviews = (s) => s.items.filter((r) => r.on && (preview || !r.sample) 
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
 // المختار بيتعرض على المسرح، والباقي تحته. مع أي قسم بيظهر القسم كامل
 const staged = (s) => { const f = liveWorks(s).filter((w) => w.featured); return f.length > 1 ? f.slice(0, 8) : []; };
+// الأقسام: قسم رئيسي وجواه أقسام فرعية (مستوى واحد)
+const parentOf = (s, c) => (c.parent && s.categories.some((p) => p.id === c.parent && !p.parent) ? c.parent : '');
+const subsOf = (s, id) => s.categories.filter((c) => parentOf(s, c) === id);
+const inCat = (s, w, id) => w.cat === id || subsOf(s, id).some((c) => c.id === w.cat);
+// كل عمل بيختار يظهر في المسرح، أو في الأعمال، أو الاتنين
+const inWall = (w, top) => w.wall ?? !top.includes(w);
 function wallTiles(s, cat) {
-  const items = liveWorks(s), top = staged(s);
-  const rest = items.filter((w) => !top.includes(w));
-  const list = cat !== 'all' ? items.filter((w) => w.cat === cat) : rest.length > 2 ? rest : items;
+  const top = staged(s), items = liveWorks(s).filter((w) => inWall(w, top));
+  const list = cat === 'all' ? items : items.filter((w) => inCat(s, w, cat));
   return list.map((w, i) => tile(w, i % 4)).join('').replaceAll('class="tile"', 'class="tile rv"');
 }
 
@@ -213,7 +218,7 @@ const R = {
   },
   work(s) {
     const items = liveWorks(s);
-    const cats = s.categories.filter((c) => items.some((w) => w.cat === c.id));
+    const cats = s.categories.filter((c) => !parentOf(s, c) && items.some((w) => inCat(s, w, c.id)));
     const stage = staged(s);
     const st = s.stage || {}, loop = st.mode !== 'manual' && document.documentElement.classList.contains('live');
     const size = Math.max(60, Math.min(130, +st.size || 100)) / 100;
@@ -221,7 +226,7 @@ const R = {
     return { cls: 'work', html: `${head(s)}
       ${stage.length ? `<div class="show rv${loop ? ' loop' : ''}${st.noNames ? ' anon' : ''}" data-show="${esc(s.id)}" style="--size:${size}"><div class="amb"></div><div class="amb"></div><div class="stage"${loop ? '' : ' tabindex="0"'}>${stage.map((w, i) => tile(w, i, true, loop && !st.open)).join('')}</div>
         ${loop ? (st.noNames ? '' : '<div class="deck"><p class="now"></p></div>') : `<div class="deck"><button type="button" class="arrow" data-step="-1" aria-label="${ui().prev}">${arrow}</button><p class="now" aria-live="polite"></p><button type="button" class="arrow next" data-step="1" aria-label="${ui().next}">${arrow}</button></div>`}</div>` : ''}
-      ${cats.length > 1 ? `<div class="filters rv">${b('all', ui().all)}${cats.map((c) => b(c.id, t(c.name))).join('')}</div>` : ''}
+      ${cats.length > 1 || cats.some((c) => subsOf(s, c.id).length) ? `<div class="fbar rv" data-fbar="${esc(s.id)}">${filterBar(s, 'all')}</div>` : ''}
       <div class="wall" data-wall="${esc(s.id)}">${wallTiles(s, 'all')}</div>` };
   },
   services(s) {
@@ -384,13 +389,23 @@ app.addEventListener('click', (e) => {
   } else el.closest('details').open = false;
 });
 
+function filterBar(s, active) {
+  const items = liveWorks(s), has = (id) => items.some((w) => inCat(s, w, id));
+  const cur = s.categories.find((c) => c.id === active), top = cur ? parentOf(s, cur) || cur.id : 'all';
+  const b = (id, label, on, cls = '') => `<button type="button" class="chip${cls}" data-filter="${esc(id)}" aria-pressed="${on}">${esc(label)}</button>`;
+  const tops = s.categories.filter((c) => !parentOf(s, c) && has(c.id));
+  const subs = top === 'all' ? [] : subsOf(s, top).filter((c) => has(c.id));
+  return `<div class="filters">${b('all', ui().all, top === 'all')}${tops.map((c) => b(c.id, t(c.name), c.id === top, subsOf(s, c.id).some((x) => has(x.id)) ? ' parent' : '')).join('')}</div>`
+    + (subs.length ? `<div class="filters subs">${b(top, ui().all, active === top)}${subs.map((c) => b(c.id, t(c.name), c.id === active)).join('')}</div>` : '');
+}
 function pickFilter(el) {
   const sec = el.closest('[data-sec]');
   const wall = sec.querySelector('.wall');
   const s = C.sections.find((x) => x.id === wall.dataset.wall);
   const swap = () => {
-    sec.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', b === el));
-    wall.innerHTML = wallTiles(s, el.dataset.filter);
+    const bar = sec.querySelector('[data-fbar]'), id = el.dataset.filter;
+    if (bar) { bar.innerHTML = filterBar(s, id); bar.querySelector(`[data-filter="${CSS.escape(id)}"][aria-pressed=true]`)?.focus({ preventScroll: true }); }
+    wall.innerHTML = wallTiles(s, id);
     wall.justify?.();
     wall.querySelectorAll('.tile').forEach((x) => x.classList.add('on'));
   };

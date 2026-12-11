@@ -155,7 +155,11 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .arrow:hover:not(:disabled) { color: var(--hot); }
 .arrow:disabled { opacity: .25; cursor: default; }
 
-.filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: 2rem; }
+.fbar { margin-bottom: 2rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; }
+.filters.subs { margin-top: .9rem; padding-inline-start: 1rem; border-inline-start: 2px solid color-mix(in srgb, var(--primary) 70%, transparent); }
+.filters.subs .chip { min-height: 2.4rem; padding-inline: 1.1rem; font-size: .92rem; }
+.chip.parent::after { content: ''; display: inline-block; width: .38em; height: .38em; margin-inline-start: .55em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-25%); opacity: .7; }
 .chip { position: relative; isolation: isolate; min-height: 2.75rem; padding: .25rem 1.4rem; font-weight: 500; }
 .chip::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--skew)); border-radius: 6px; background: color-mix(in srgb, var(--fg) 9%, transparent); transition: background .3s, box-shadow .3s; }
 .chip:hover::before { background: color-mix(in srgb, var(--fg) 18%, transparent); }
