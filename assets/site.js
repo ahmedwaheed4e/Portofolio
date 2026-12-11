@@ -4,8 +4,8 @@ import { living } from './living.js';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';
 import { marquee } from './marquee.js';
-import { wordsFor } from './ui.js?v=9';
-import { zoomer } from './zoom.js';
+import { wordsFor } from './ui.js?v=10';
+import { zoomer } from './zoom.js?v=2';
 import { dragonEye } from './eye.js';
 import { socialIcon } from './icons.js';
 import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, mimeOf } from './shared.js';
@@ -347,10 +347,13 @@ function openWork(id) {
   const vid = videoId(link);
   const pics = [w.image, ...(w.gallery || [])];
   const sizes = ratioOf(w) > 1.5 && pics.length === 1 && !vid;
+  const note = [t(w.client), t(w.text)].filter(Boolean).join('\n');
+  const go = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const nav = pics.length > 1 ? `<button type="button" class="vstep prev" data-pic="-1" aria-label="${ui().prevPic}">${arrow}</button><button type="button" class="vstep next" data-pic="1" aria-label="${ui().nextPic}">${arrow}</button><div class="vdots"><span class="vcount" aria-live="polite"></span><button type="button" data-grid>${ui().allPics}</button></div>` : '';
   openViewer(`
-    <div class="vbar"><h2>${esc(t(w.title))}</h2>${sizes ? `<div class="sizes">${['full', 'feed', 'mini'].map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === 'full'}">${ui()[z]}</button>`).join('')}</div>` : ''}${zoomBar()}</div>
+    <div class="vbar"><div class="vhead">${t(w.title) ? `<h2>${esc(t(w.title))}</h2>` : ''}${link ? `<a class="btn ghost plink" href="${esc(link)}"${ext(link)}>${go}${ui().open}</a>` : ''}</div>${sizes ? `<div class="sizes">${['full', 'feed', 'mini'].map((z) => `<button type="button" data-size="${z}" aria-pressed="${z === 'full'}">${ui()[z]}</button>`).join('')}</div>` : ''}${zoomBar()}</div>
     <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}"${sizes ? ` data-size="full" style="--a:${ratioOf(w).toFixed(4)}"` : ''}>${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => bigImg(p, t(w.title))).join('')}</div>
-    <div class="vfoot"><p>${esc([t(w.client), t(w.text)].filter(Boolean).join('\n'))}</p>${link ? `<a class="link" href="${esc(link)}"${ext(link)}>${ui().open}</a>` : ''}</div>`);
+    ${note ? `<div class="vfoot"><p>${esc(note)}</p></div>` : '<div></div>'}${nav}`);
 }
 const zoomBar = () => `<div class="zbar"><button type="button" data-zoom="-1" aria-label="${ui().zout}">−</button><button type="button" data-zoom="0" title="${ui().zreset}">100%</button><button type="button" data-zoom="1" aria-label="${ui().zin}">+</button><button type="button" data-close>${ui().close}</button></div>`;
 let unzoom = () => {};

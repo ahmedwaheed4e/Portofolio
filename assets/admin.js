@@ -1,6 +1,6 @@
 import { sortable } from './mascot.js';
 import { canShrink, makeVariants, variantFile } from './variants.js';
-import { WORDS } from './ui.js';
+import { WORDS } from './ui.js?v=10';
 import { socialIcon, KNOWN } from './icons.js';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
 

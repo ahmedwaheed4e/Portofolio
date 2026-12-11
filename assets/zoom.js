@@ -7,7 +7,10 @@ export function zoomer(viewer) {
   const many = body.classList.contains('many');
   const MAX = 6, points = new Map();
   let pic = many ? null : body.querySelector('img');
-  let s = 1, x = 0, y = 0, start = null, moved = false;
+  let s = 1, x = 0, y = 0, start = null, moved = false, down = null;
+  const pics = [...body.querySelectorAll('img')];
+  const count = viewer.querySelector('.vcount');
+  const rtl = () => getComputedStyle(viewer).direction === 'rtl';
 
   const base = () => ({ w: pic.offsetWidth, h: pic.offsetHeight, cx: pic.offsetLeft + pic.offsetWidth / 2 - body.scrollLeft, cy: pic.offsetTop + pic.offsetHeight / 2 - body.scrollTop });
   const apply = (smooth) => {
@@ -30,11 +33,27 @@ export function zoomer(viewer) {
     s = next;
     if (s === 1) x = y = 0;
     apply(smooth);
-    if (s === 1 && many) leave();
+  };
+  // الصور كلها جنب بعض: بنحسب أكبر ارتفاع يخليهم يبانوا مع بعض في الشاشة
+  const fit = () => {
+    if (!many || pic) return;
+    const items = [...body.children], g = 16, n = items.length;
+    const W = body.clientWidth - parseFloat(getComputedStyle(body).paddingInlineStart) * 2, H = body.clientHeight - g;
+    const A = items.reduce((t, el) => t + (el.tagName === 'IFRAME' ? (el.classList.contains('tall') ? 0.5625 : 1.7778) : parseFloat(el.style.getPropertyValue('--a')) || 1), 0);
+    let best = 0;
+    for (let k = 1; k <= n; k++) best = Math.max(best, Math.min((H - (k - 1) * g) / k, (W * k - (n - k) * g) / A));
+    body.style.setProperty('--rh', Math.max(150, Math.floor(best * 0.94)) + 'px');
+  };
+  const mark = () => {
+    viewer.classList.toggle('solo-on', !!pic);
+    if (count && pic) count.textContent = `${pics.indexOf(pic) + 1} / ${pics.length}`;
   };
   // لو العمل فيه أكتر من صورة، الضغط على واحدة بيعرضها لوحدها
-  const solo = (el) => { pic = el; body.classList.add('solo'); el.classList.add('pick'); };
-  const leave = () => { const el = pic; pic = null; body.classList.remove('solo'); el.classList.remove('pick'); el.style.transform = ''; el.scrollIntoView({ block: 'center', behavior: 'instant' }); };
+  const reset = () => { s = 1; x = y = 0; if (pic) { pic.style.transform = ''; pic.classList.remove('pick'); } body.classList.remove('zoomed'); if (label) label.textContent = '100%'; };
+  const solo = (el) => { reset(); pic = el; body.classList.add('solo'); el.classList.add('pick'); body.scrollTop = 0; mark(); };
+  const leave = () => { if (!pic) return; const el = pic; reset(); pic = null; body.classList.remove('solo'); mark(); fit(); el.scrollIntoView({ block: 'nearest', behavior: 'instant' }); };
+  // التقليب بين الصور: الأسهم، الكيبورد، أو السحب يمين وشمال
+  const step = (d) => { if (!many) return; const i = pic ? pics.indexOf(pic) : -1; solo(pics[(i + d + pics.length) % pics.length]); };
   const pair = () => { const [a, b] = [...points.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   const anchor = () => {
     if (points.size === 2) start = { ...pair(), s };
@@ -45,7 +64,7 @@ export function zoomer(viewer) {
   on(body, 'dragstart', (e) => e.preventDefault());
   on(body, 'pointerdown', (e) => {
     if (e.button || e.target.tagName === 'IFRAME') return;
-    if (!points.size) moved = false;
+    if (!points.size) { moved = false; down = { x: e.clientX, y: e.clientY }; }
     points.set(e.pointerId, { x: e.clientX, y: e.clientY });
     anchor();
   });
@@ -67,28 +86,42 @@ export function zoomer(viewer) {
       if (s > 1 && moved) { x = start.ox + dx; y = start.oy + dy; apply(false); body.classList.add('drag'); }
     }
   });
-  const up = (e) => { if (!points.delete(e.pointerId)) return; body.classList.remove('drag'); anchor(); if (!points.size && pic && s < 1.04 && s !== 1) to(1); };
+  const up = (e) => {
+    if (!points.has(e.pointerId)) return;
+    if (points.size === 1 && down && many && pic && s === 1) {
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) { moved = true; step((dx < 0) !== rtl() ? 1 : -1); }
+    }
+    points.delete(e.pointerId); body.classList.remove('drag'); anchor(); if (!points.size && pic && s < 1.04 && s !== 1) to(1); };
   on(viewer, 'pointerup', up);
   on(viewer, 'pointercancel', up);
   on(body, 'click', (e) => {
     if (moved) { moved = false; e.stopPropagation(); return; }
     if (e.target.tagName === 'IMG') {
       e.stopPropagation();
-      if (many && !pic) { solo(e.target); requestAnimationFrame(() => to(2)); } else to(s > 1 ? 1 : 2.5, e.clientX, e.clientY);
+      if (many && !pic) solo(e.target); else to(s > 1 ? 1 : 2.5, e.clientX, e.clientY);
     } else if (s > 1) { e.stopPropagation(); to(1); }
+    else if (many && pic) { e.stopPropagation(); leave(); }
   }, { capture: true });
   viewer.querySelectorAll('[data-zoom]').forEach((b) => on(b, 'click', () => {
     const d = +b.dataset.zoom;
-    if (many && !pic) { if (d > 0) { solo(body.querySelector('img')); requestAnimationFrame(() => to(2)); } return; }
+    if (many && !pic) { if (d > 0) solo(pics[0]); return; }
     to(d ? s * (d > 0 ? 1.5 : 1 / 1.5) : 1);
   }));
   on(viewer, 'keydown', (e) => {
     if (e.key === '+' || e.key === '=') to(s * 1.5);
     else if (e.key === '-') to(s / 1.5);
     else if (e.key === '0') to(1);
+    else if (many && pic && s === 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); step((e.key === 'ArrowRight') !== rtl() ? 1 : -1); }
     else if (s > 1 && e.key.startsWith('Arrow')) { e.preventDefault(); x += { ArrowLeft: 80, ArrowRight: -80 }[e.key] || 0; y += { ArrowUp: 80, ArrowDown: -80 }[e.key] || 0; apply(true); }
   });
   viewer.querySelectorAll('button[data-size]').forEach((b) => on(b, 'click', () => { if (s !== 1 && b.dataset.size !== 'full') to(1); }));
-  on(window, 'resize', () => apply(false));
+  on(window, 'resize', () => { apply(false); fit(); });
+  viewer.querySelectorAll('[data-pic]').forEach((b) => on(b, 'click', () => step(+b.dataset.pic)));
+  viewer.querySelectorAll('[data-grid]').forEach((b) => on(b, 'click', leave));
+  // Esc وانت فاتح صورة لوحدها بيرجعك لكل الصور، والمرة التانية بيقفل
+  on(viewer, 'cancel', (e) => { if (many && pic) { e.preventDefault(); leave(); } });
+  pics.forEach((p) => on(p, 'load', fit));
+  fit();
   return () => ac.abort();
 }

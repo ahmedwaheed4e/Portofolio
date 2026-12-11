@@ -6,7 +6,7 @@ export const WORDS = {
   full: ['حجم كامل', 'كامل', 'Full'],
   feed: ['حجم الفيد', 'حجم الفيد', 'Feed size'],
   mini: ['أصغر حجم', 'أصغر حجم', 'Smallest'],
-  open: ['فتح لينك العمل', 'افتح الرابط', 'Open link'],
+  open: ['زرار رابط المشروع', 'رابط المشروع', 'Project link'],
   have: ['صفحة القفل: سؤال كلمة السر', 'معاك كلمة سر؟', 'Have a passcode?'],
   pass: ['صفحة القفل: خانة كلمة السر', 'كلمة السر', 'Passcode'],
   enter: ['صفحة القفل: زرار الدخول', 'ادخل', 'Enter'],
@@ -14,8 +14,8 @@ export const WORDS = {
   bad: ['صفحة القفل: كلمة سر غلط', 'كلمة السر غلط. راجعها وجرّب تاني.', "That passcode didn't work. Check it and try again."],
 };
 const FIXED = {
-  ar: { prev: 'العمل السابق', next: 'العمل التالي', zin: 'تكبير', zout: 'تصغير', zreset: 'رجّع الحجم الأصلي', other: 'EN', otherLabel: 'English', sample: 'مثال', pics: (n) => `${n} صور`, stars: (n) => `التقييم ${n} من 5` },
-  en: { prev: 'Previous work', next: 'Next work', zin: 'Zoom in', zout: 'Zoom out', zreset: 'Reset zoom', other: 'ع', otherLabel: 'العربية', sample: 'Example', pics: (n) => `${n} images`, stars: (n) => `Rated ${n} out of 5` },
+  ar: { prev: 'العمل السابق', next: 'العمل التالي', prevPic: 'الصورة السابقة', nextPic: 'الصورة التالية', allPics: 'كل الصور', zin: 'تكبير', zout: 'تصغير', zreset: 'رجّع الحجم الأصلي', other: 'EN', otherLabel: 'English', sample: 'مثال', pics: (n) => `${n} صور`, stars: (n) => `التقييم ${n} من 5` },
+  en: { prev: 'Previous work', next: 'Next work', prevPic: 'Previous image', nextPic: 'Next image', allPics: 'All images', zin: 'Zoom in', zout: 'Zoom out', zreset: 'Reset zoom', other: 'ع', otherLabel: 'العربية', sample: 'Example', pics: (n) => `${n} images`, stars: (n) => `Rated ${n} out of 5` },
 };
 export function wordsFor(lang, custom) {
   const out = { ...FIXED[lang] };
