@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 19;
+const BUILD = 20;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -596,6 +596,26 @@ const PANELS = {
       list(k.socials, { name: (x) => x.label || socialIcon(x.url).name, note: (x) => (x.icon ? 'أيقونة مرفوعة' : socialIcon(x.url).known ? 'أيقونته جاهزة' : 'أيقونة عامة'), add: 'ضيف لينك', make: () => ({ label: '', url: '' }),
         body: (x, r) => [text(x, 'url', 'اللينك', { ltr: true, ph: 'https://', after: r }), text(x, 'label', 'الاسم (اختياري)', { hint: 'بيظهر لما الماوس يقف على الأيقونة.', after: r }), image(x, 'icon', 'أيقونة خاصة (اختياري)', { max: 256, hint: 'SVG أو PNG شفاف بلون فاتح.' })] })];
   },
+  links() {
+    const L = (S.content.linkPage ||= { title: bi(), bio: bi(), photo: '', items: [], button: bi(), back: bi() });
+    L.items ||= [];
+    const url = S.repo ? siteUrl().replace(/\/?$/, '/') + 'links.html' : '';
+    return ['صفحة اللينكات',
+      h('p', { class: 'hint' }, 'صفحة لوحدها زي لينك تري، بنفس شكل الموقع. ابعت لينكها في البايو بتاع إنستجرام أو تيك توك.'),
+      url && h('div', { class: 'row' }, h('input', { value: url, readonly: true, dir: 'ltr', 'aria-label': 'لينك صفحة اللينكات', onfocus: (e) => e.target.select() }), h('button', { class: 'b', type: 'button', onclick: () => navigator.clipboard.writeText(url).then(() => toast('اتنسخ اللينك')) }, 'انسخ'), h('a', { class: 'b bare', href: url, target: '_blank', rel: 'noopener' }, 'افتحها')),
+      both(L, 'title', 'الاسم اللي فوق', { hint: 'لو فاضي بيظهر اسم البراند.' }), both(L, 'bio', 'سطر تعريفي', { long: true }),
+      image(L, 'photo', 'الصورة اللي في الدايرة', { max: 800, hint: 'لو فاضية بتظهر صورة سكشن "عني".' }),
+      h('span', { class: 'lbl' }, 'اللينكات'),
+      h('p', { class: 'hint' }, `اسحب من المسكة علشان ترتب. الأيقونة بتظهر لوحدها من اللينك: ${KNOWN.join('، ')}. لأي موقع تاني ارفع أيقونته.`),
+      list(L.items, { name: (x) => label(x.label) || socialIcon(x.url).name || 'لينك', thumb: (x) => x.icon, note: (x) => (x.hot ? 'مميز' : ''), add: 'ضيف لينك', make: () => ({ on: true, label: bi(), url: '', icon: '', hot: false }),
+        body: (x, r) => [both(x, 'label', 'اسم الزرار', { after: r }), text(x, 'url', 'اللينك', { ltr: true, ph: 'https://', after: r, hint: 'أي لينك: قناة، متجر، فورم، ملف، واتساب...' }), check(x, 'hot', 'زرار مميز (بلون البراند وبينوّر)', r), image(x, 'icon', 'أيقونة خاصة (اختياري)', { max: 256, hint: 'SVG أو PNG شفاف بلون فاتح.' })] }),
+      h('span', { class: 'lbl' }, 'اللي بيظهر في الصفحة'),
+      h('div', {}, check(L, 'noSocials', 'اخفي أيقونات السوشيال'), check(L, 'noCta', 'اخفي زرار الواتساب'), check(L, 'noBack', 'اخفي الرجوع للبورتفوليو', paintForm)),
+      !L.noBack && both(L, 'back', 'نص الرجوع للبورتفوليو', { hint: 'لو فاضي: شوف البورتفوليو.' }),
+      h('span', { class: 'lbl' }, 'في الموقع الأساسي'),
+      check(L, 'replace', 'بدل أيقونات السوشيال اللي في آخر الموقع، حط زرار بيفتح صفحة اللينكات', paintForm),
+      L.replace && both(L, 'button', 'نص الزرار', { hint: 'لو فاضي: كل لينكاتي.' })];
+  },
   seo() {
     const s = S.content.seo;
     return ['شكل اللينك', h('p', { class: 'hint' }, 'ده اللي بيظهر في واتساب وفيسبوك وجوجل لما تبعت اللينك.'), both(s, 'title', 'العنوان'), both(s, 'desc', 'الوصف', { long: true }), image(s, 'image', 'الصورة', { max: 1200, jpeg: true, hint: 'أفضل مقاس 1200×630.' })];
@@ -658,9 +678,13 @@ async function restore(e) {
 }
 
 // ---------- الرسم ----------
-const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
+const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['links', 'صفحة اللينكات'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
+// صفحة اللينكات ليها معاينة لوحدها
+const frameSrc = () => (S.panel === 'links' ? 'links.html?preview' : 'index.html?preview');
 function go(p, scroll = true) {
   S.panel = p; S.tab = 'edit';
+  const fr = $('iframe');
+  if (fr && fr.getAttribute('src') !== frameSrc()) { fr.setAttribute('src', frameSrc()); scroll = false; }
   paintSide(); paintForm(true);
   $('.shell').dataset.tab = S.tab; paintTabs();
   if (scroll && p.startsWith('sec:')) $('iframe').contentWindow.postMessage({ type: 'goto', id: p.slice(4) }, location.origin);
@@ -706,7 +730,7 @@ function shell() {
   const dev = (id, n) => h('button', { class: 'b bare', type: 'button', 'data-d': id, 'aria-pressed': String(S.device === id), onclick: () => { S.device = id; document.querySelectorAll('[data-d]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === id)); fit(); } }, n);
   const tab = (id, n) => h('button', { class: 'b', type: 'button', 'data-t': id, onclick: () => { S.tab = id; $('.shell').dataset.tab = id; paintTabs(); } }, n);
   root.replaceChildren(h('div', { class: 'shell', 'data-tab': S.tab }, h('header', { class: 'bar' }), h('nav', { class: 'side', 'aria-label': 'أقسام اللوحة' }), h('div', { class: 'tabs' }, tab('edit', 'تعديل'), tab('view', 'معاينة')), h('main', { class: 'form' }),
-    h('section', { class: 'view', 'aria-label': 'المعاينة' }, h('div', { class: 'vtools' }, dev('desktop', 'كمبيوتر'), dev('mobile', 'موبايل'), h('span', { class: 'hint' }, 'اضغط على أي جزء علشان تعدله')), h('div', { class: 'frame' }, h('iframe', { src: 'index.html?preview', title: 'معاينة الموقع' })))));
+    h('section', { class: 'view', 'aria-label': 'المعاينة' }, h('div', { class: 'vtools' }, dev('desktop', 'كمبيوتر'), dev('mobile', 'موبايل'), h('span', { class: 'hint' }, 'اضغط على أي جزء علشان تعدله')), h('div', { class: 'frame' }, h('iframe', { src: frameSrc(), title: 'معاينة الموقع' })))));
   paint(); paintTabs();
 }
 

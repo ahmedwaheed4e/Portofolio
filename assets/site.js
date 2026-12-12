@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 19;
+export const BUILD = 20;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -22,6 +22,7 @@ const viewer = document.getElementById('viewer');
 const params = new URLSearchParams(location.search);
 // المعاينة بتشتغل بس جوه لوحة التحكم على نفس الدومين
 const preview = params.has('preview') && window.parent !== window;
+const page = document.body.dataset.page === 'links' ? 'links' : 'site'; // links.html = صفحة اللينكات
 
 
 let C = null;            // المحتوى
@@ -272,14 +273,51 @@ const R = {
     return { html: `${head(s)}<div class="faq">${s.items.filter((x) => x.on && t(x.q)).map((x) => `<details><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div>` };
   },
   contact(s) {
-    const k = C.contact;
-    const links = k.socials.map((x) => ({ url: safeUrl(x.url), ...socialIcon(x.url), name: x.label || socialIcon(x.url).name, icon: x.icon })).filter((x) => x.url);
-    if (k.email) links.push({ url: 'mailto:' + k.email, ...socialIcon('mailto:'), name: k.email });
+    const lp = C.linkPage;
+    const toLinks = lp?.replace && liveLinks().length ? `<a class="btn ghost lbtn" href="links.html">${chain}${esc(t(lp.button) || (lang === 'ar' ? 'كل لينكاتي' : 'All my links'))}</a>` : '';
     return { cls: 'contact', back: '<div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>', html: `<div class="rv"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${cta()}</div>
-      ${links.length ? `<ul class="soc">${links.map((x) => `<li><a class="ico" href="${esc(x.url)}"${ext(x.url)} aria-label="${esc(x.name)}" title="${esc(x.name)}">${x.icon ? img(x.icon, '') : x.svg}</a></li>`).join('')}</ul>` : ''}
+      ${toLinks ? `<div class="soc">${toLinks}</div>` : socList(socLinks())}
       ${bigMark(s)}${t(s.note) ? `<p class="note">${esc(t(s.note))}</p>` : ''}` };
   },
 };
+
+const chain = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const socLinks = () => {
+  const k = C.contact;
+  const links = k.socials.map((x) => ({ url: safeUrl(x.url), ...socialIcon(x.url), name: x.label || socialIcon(x.url).name, icon: x.icon })).filter((x) => x.url);
+  if (k.email) links.push({ url: 'mailto:' + k.email, ...socialIcon('mailto:'), name: k.email });
+  return links;
+};
+const socList = (links) => (links.length ? `<ul class="soc">${links.map((x) => `<li><a class="ico" href="${esc(x.url)}"${ext(x.url)} aria-label="${esc(x.name)}" title="${esc(x.name)}">${x.icon ? img(x.icon, '') : x.svg}</a></li>`).join('')}</ul>` : '');
+const liveLinks = () => (C.linkPage?.items || []).filter((x) => x.on !== false && safeUrl(x.url));
+
+// ---------- صفحة اللينكات (زي لينك تري) ----------
+function renderLinks() {
+  const L = C.linkPage || {};
+  const name = t(L.title) || C.brand.name;
+  document.title = name;
+  const about = C.sections.find((s) => s.id === 'about');
+  const photo = L.photo ? img(L.photo, name, true) : about?.image ? img(about.image, name, true) : `<img src="assets/brand/about.webp" width="1000" height="1061" alt="${esc(name)}">`;
+  const go = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const items = liveLinks().map((x, i) => {
+    const url = safeUrl(x.url), ic = socialIcon(url);
+    return `<li class="rv" style="--i:${i + 3}"><a class="lk${x.hot ? ' hot' : ''}" href="${esc(url)}"${ext(url)}><span class="lki">${x.icon ? img(x.icon, '') : ic.svg}</span><span class="lkt" dir="auto">${esc(t(x.label) || ic.name)}</span><span class="lka">${go}</span><i class="sheen"></i></a></li>`;
+  }).join('');
+  const wa = !L.noCta ? cta('btn lcta') : '';
+  app.innerHTML = `<div class="sec lpage t-dark"><div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>
+    <div class="ltop">${L.noBack ? '<span></span>' : `<a class="lback" href="./"><span class="brand"${brandStyle(C.brand)}>${brandMark(C.brand)}</span></a>`}${langButton(C.brand)}</div>
+    <main class="lin">
+      <div class="lav rv"><div class="lring">${photo}</div></div>
+      <h1 class="lname rv" style="--i:1" dir="auto"><span class="hb b-slab">${esc(name)}</span></h1>
+      ${t(L.bio) ? `<p class="lbio rv" style="--i:2" dir="auto">${esc(t(L.bio))}</p>` : ''}
+      ${L.noSocials ? '' : `<div class="rv" style="--i:2">${socList(socLinks())}</div>`}
+      ${items ? `<ul class="lks">${items}</ul>` : preview ? '<p class="lbio">ضيف لينكات من اللوحة علشان تظهر هنا.</p>' : ''}
+      ${wa ? `<div class="rv lwa" style="--i:${liveLinks().length + 3}">${wa}</div>` : ''}
+      ${L.noBack ? '' : `<a class="lhome rv" href="./" style="--i:${liveLinks().length + 4}">${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
+    </main></div>`;
+  fitMark();
+  animate();
+}
 
 function shown(s) {
   if (!s.on) return false;
@@ -295,6 +333,7 @@ function render() {
   mode = 'site';
   setLang(C.brand);
   applyBrand(C.brand);
+  if (page === 'links') return renderLinks();
   document.title = t(C.seo.title) || C.brand.name;
   const list = C.sections.filter((s) => shown(s) && R[s.type]);
   const links = list.filter((s) => t(s.nav)).map((s) => [s.id, t(s.nav)]);
