@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 18;
+export const BUILD = 19;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -266,7 +266,7 @@ const R = {
   text(s) {
     const href = safeUrl(s.link);
     const pic = s.image ? img(s.image, '', false, { sizes: '(max-width: 860px) 70vw, 42vw' }) : s.id === 'about' && !s.noImage ? '<img src="assets/brand/about.webp" width="1000" height="1061" alt="" loading="lazy">' : '';
-    return { html: `<div class="about${pic ? ' pic' : ''}">${pic ? `<div class="portrait"><div class="frame rv"${s.live?.off ? '' : ` data-live="${esc(s.id)}"`}>${pic}${s.live?.off || s.live?.noEmbers ? '' : '<canvas class="embers" aria-hidden="true"></canvas>'}</div></div>` : ''}<div class="rv" style="--i:1"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
+    return { html: `<div class="about${pic ? ' pic' : ''}">${pic ? `<div class="portrait"><div class="frame rv"${s.live?.off ? '' : ` data-live="${esc(s.id)}"`}>${pic}${s.live?.off || s.live?.noEmbers ? '' : '<canvas class="embers" aria-hidden="true"></canvas>'}</div></div>` : ''}<div class="rv copy" style="--i:1"><h2 style="--n:${[...t(s.title)].length || 1}">${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${href && t(s.button) ? `<a class="btn" href="${esc(href)}"${ext(href)}>${esc(t(s.button))}</a>` : ''}</div></div>` };
   },
   faq(s) {
     return { html: `${head(s)}<div class="faq">${s.items.filter((x) => x.on && t(x.q)).map((x) => `<details><summary>${esc(t(x.q))}</summary><p>${esc(t(x.a))}</p></details>`).join('')}</div>` };
