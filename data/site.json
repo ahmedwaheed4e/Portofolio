@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "aab75e5773a1",
+ "rev": "0ad2e1c56a2f",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -64,7 +64,7 @@
    "socials": [
     {
      "id": "0e852f14",
-     "label": "My links",
+     "label": "كل لينكاتي",
      "url": "https://ahmedwaheed4e.github.io/Portofolio/links.html",
      "icon": "4211fa027f0a058e00ab.webp"
     }
