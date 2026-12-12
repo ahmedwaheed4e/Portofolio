@@ -458,10 +458,11 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .lback { text-decoration: none; }
 .lin { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; max-width: 34rem; margin: 1.5rem auto 0; text-align: center; }
 .lav { position: relative; width: clamp(7.5rem, 30vw, 9.5rem); aspect-ratio: 1; margin-bottom: .6rem; }
-.lav::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(from var(--spin, 0deg), var(--primary), var(--accent), var(--primary) 40%, transparent 55%, var(--primary) 75%, var(--accent), var(--primary)); filter: drop-shadow(0 0 1.2rem color-mix(in srgb, var(--primary) 70%, transparent)); }
-.live .lav::before { animation: spin 6s linear infinite; }
-@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes spin { to { --spin: 360deg; } }
+/* الحلقة بتلف كطبقة جاهزة (rotate) بدل ما تترسم من الأول كل لحظة */
+.lav::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 55%, transparent) 78%, transparent); z-index: -1; }
+.lav::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(var(--primary), var(--accent), var(--primary) 40%, transparent 55%, var(--primary) 75%, var(--accent), var(--primary)); will-change: transform; }
+.live .lav::before { animation: ring 6s linear infinite; }
+@keyframes ring { to { rotate: 360deg; } }
 .lring { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 4px solid var(--dark); background: var(--dark); }
 .lring img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .lname { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.3; }
@@ -486,6 +487,10 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .lk.hot { color: #fff; border-color: color-mix(in oklab, var(--hot, var(--primary)) 60%, #fff); background: linear-gradient(115deg, color-mix(in oklab, var(--primary) 75%, #000), var(--primary) 55%, color-mix(in oklab, var(--primary) 80%, #fff)); box-shadow: 0 .8rem 2.4rem color-mix(in srgb, var(--primary) 45%, transparent); }
 .lk.hot .lki { color: #fff; background: #0003; }
 .live .lk.hot { animation: hotglow 2.4s ease-in-out infinite alternate; }
+/* الموبايل: من غير تغبيش ورا الزراير (كان بيتعاد مع كل حركة جمر)، ومن غير نبض النور، والصفحة بتظهر مرة واحدة */
+.lite .lk { backdrop-filter: none; background: linear-gradient(135deg, color-mix(in srgb, var(--light) 11%, var(--dark)), color-mix(in srgb, var(--dark) 92%, transparent)); }
+.lite.live .lk.hot { animation: none; }
+.lite.fx .lpage .rv { opacity: 1; translate: none; transition: none; }
 @keyframes hotglow { to { box-shadow: 0 .8rem 3.2rem color-mix(in srgb, var(--primary) 75%, transparent); } }
 .lwa { margin-top: .6rem; }
 .lhome { margin-top: 1.4rem; width: 100%; min-height: 3.6rem; font-size: 1.1rem; }
