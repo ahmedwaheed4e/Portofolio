@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "1bd70e2e0537",
+ "rev": "5e6c624d4c2d",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -64,7 +64,7 @@
    "socials": [
     {
      "id": "0e852f14",
-     "label": "كل لينكاتي",
+     "label": "My Links",
      "url": "https://ahmedwaheed4e.github.io/Portofolio/links.html",
      "icon": "4211fa027f0a058e00ab.webp"
     }
@@ -1474,7 +1474,7 @@
     },
     "text": {
      "ar": "شهادات حقيقية من عملاء أفكارهم اتحولت لتصاميم مبهرة بتعبر عنهم ✨",
-     "en": ""
+     "en": "Real testimonials from clients whose ideas were transformed into stunning designs that express them ✨"
     },
     "items": [
      {
@@ -1711,7 +1711,7 @@
     },
     "title": {
      "ar": "أحمد وحيد | Dragonx",
-     "en": "Ahmed Waheed | Dragon"
+     "en": "Ahmed Waheed | Dragonx"
     },
     "text": {
      "ar": "أنا احمد وحيد، 21 سنة وشغفي الأساسي هو إني أحوّل الأفكار لتجارب بصرية مختلفة، بشتغل في مجالات متنوعة زي ثامنيلز اليوتيوب والتصميمات الرياضية والسوشيال ميديا وتصميم الشعارات والهويات البصرية دايمًا بسعي لتجارب وتحديات جديدة وبدوّر على أفكار وزوايا جديدة وبهتم بكل تفصيلة علشان أقدم شغل ليه شخصية وبصمة خاصة",
