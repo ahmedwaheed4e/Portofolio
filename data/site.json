@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "3bc261262260",
+ "rev": "e62359b5db21",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -3173,6 +3173,28 @@
     "ar": "",
     "en": ""
    }
+  },
+  "linkPage": {
+   "title": {
+    "ar": "",
+    "en": ""
+   },
+   "bio": {
+    "ar": "",
+    "en": ""
+   },
+   "photo": "",
+   "items": [],
+   "button": {
+    "ar": "",
+    "en": ""
+   },
+   "back": {
+    "ar": "",
+    "en": ""
+   },
+   "replace": false,
+   "noCta": true
   }
  }
 }
