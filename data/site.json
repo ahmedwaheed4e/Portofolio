@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "57adade9a575",
+ "rev": "1bd70e2e0537",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -3250,6 +3250,17 @@
       "en": ""
      },
      "url": "https://www.tiktok.com/@dragonx4e",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "7151c277",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "http://wa.me/201061567755",
      "icon": "",
      "hot": false
     }
