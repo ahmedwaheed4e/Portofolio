@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "5e6c624d4c2d",
+ "rev": "0535ab4451cb",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -156,8 +156,8 @@
      {
       "id": "d2830080",
       "name": {
-       "ar": "كاس العالم",
-       "en": "Fifa World Cup"
+       "ar": "كاس العالم 2026",
+       "en": "Fifa World Cup 2026"
       },
       "parent": "cafd9e5f"
      }
@@ -1354,6 +1354,9 @@
      "noPause": true,
      "flat": false,
      "noNames": true
+    },
+    "mark": {
+     "back": "none"
     }
    },
    {
@@ -3239,6 +3242,17 @@
       "en": ""
      },
      "url": "https://www.pinterest.com/dragonx4e/",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "93d55a98",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://youtube.com/@dragonx4e?si=tbo64fNslVvKLs5w",
      "icon": "",
      "hot": false
     },
