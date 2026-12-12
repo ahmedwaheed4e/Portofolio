@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 23;
+const BUILD = 24;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -680,7 +680,8 @@ async function restore(e) {
 // ---------- الرسم ----------
 const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['links', 'صفحة اللينكات'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
 // صفحة اللينكات ليها معاينة لوحدها
-const frameSrc = () => (S.panel === 'links' ? 'links.html?preview' : 'index.html?preview');
+// رقم النسخة في لينك المعاينة بيخلي المتصفح يجيب الموقع الجديد بعد كل تحديث، مش اللي في الكاش
+const frameSrc = () => (S.panel === 'links' ? 'links.html' : 'index.html') + '?preview&b=' + BUILD;
 function go(p, scroll = true) {
   S.panel = p; S.tab = 'edit';
   const fr = $('iframe');
