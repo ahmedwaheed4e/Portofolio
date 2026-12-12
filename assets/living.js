@@ -39,7 +39,7 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
-export function living(frame, { depth = '', amount = 1 } = {}) {
+export function living(frame, { depth = '', amount = 1, lite = false } = {}) {
   const host = frame.parentElement;
   const img = frame.querySelector('img');
   const canvas = document.createElement('canvas');
@@ -87,7 +87,7 @@ export function living(frame, { depth = '', amount = 1 } = {}) {
   };
   const size = () => {
     if (!gl) return;
-    const w = Math.min(1000, img.naturalWidth, Math.max(200, frame.clientWidth * Math.min(devicePixelRatio || 1, 1.75)));
+    const w = Math.min(1000, img.naturalWidth, Math.max(200, frame.clientWidth * Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.75)));
     canvas.width = Math.round(w); canvas.height = Math.round((w * img.naturalHeight) / img.naturalWidth);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.S, canvas.width, canvas.height);
@@ -102,8 +102,11 @@ export function living(frame, { depth = '', amount = 1 } = {}) {
     host.style.setProperty('--ty', (-oy * 4 * amount).toFixed(2) + 'deg');
     host.style.setProperty('--heat', (0.3 + beat * 0.22 + flash * 0.5).toFixed(3));
   };
+  let drawn = 0;
   const step = (now) => {
     if (!frame.isConnected) return stop();
+    if (lite && now - drawn < 31) { raf = requestAnimationFrame(step); return; }
+    drawn = now;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now; t += dt;
     if (t - seen > 2.5) { tx = 0.62 * Math.sin(t * 0.55); ty = 0.4 * Math.sin(t * 0.38 + 1); }

@@ -389,6 +389,8 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 /* ---------- الحركة ---------- */
 .live .smoke.a { animation: drift 38s ease-in-out infinite alternate; }
 .live .smoke.b { animation: drift 46s ease-in-out infinite alternate-reverse; }
+/* الموبايل: الدخان ثابت، لأن تحريك طبقات بالحجم ده تقيل عليه */
+.lite.live .smoke.a, .lite.live .smoke.b { animation: none; }
 @keyframes drift { from { translate: -5rem 1.5rem; rotate: -3deg; } to { translate: 8rem -2rem; rotate: 5deg; } }
 .fx .hero .w { animation: forge 1s var(--out) backwards; animation-delay: calc(var(--i) * .13s + .2s); }
 @keyframes forge { from { opacity: 0; translate: 0 .45em; filter: blur(14px) brightness(3); color: var(--hot); } }

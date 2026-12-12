@@ -1,7 +1,7 @@
 // حركة الموقع. كل دالة بترجع دالة توقفها.
 
 // جمر طالع لفوق، بيقف لوحده لما يخرج من الشاشة
-export function ember(canvas, amount = 1) {
+export function ember(canvas, amount = 1, lite = false) {
   const g = canvas.getContext('2d');
   const colors = ['#ff7a2e', '#ffb35c', '#ff4b2b', '#ffd9a0'];
   const halo = document.createElement('canvas');
@@ -9,20 +9,22 @@ export function ember(canvas, amount = 1) {
   const q = halo.getContext('2d'), k = q.createRadialGradient(32, 32, 0, 32, 32, 32);
   k.addColorStop(0, 'rgba(255,120,40,.55)'); k.addColorStop(0.35, 'rgba(255,70,20,.16)'); k.addColorStop(1, 'rgba(255,50,10,0)');
   q.fillStyle = k; q.fillRect(0, 0, 64, 64);
-  let w = 0, h = 0, raf = 0, last = 0, visible = false, list = [];
+  let w = 0, h = 0, raf = 0, last = 0, drawn = 0, visible = false, list = [];
   const spawn = (any) => {
     const z = Math.random() ** 2;
     return { x: Math.random() * w, y: any ? Math.random() * h : h + 20, z, r: 0.9 + z * 3.1, v: 22 + z * 85, p: Math.random() * 6.3, s: 0.5 + Math.random(), c: colors[(Math.random() * colors.length) | 0] };
   };
   const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 1.5);
+    const d = Math.min(devicePixelRatio || 1, lite ? 1 : 1.5);
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * d; canvas.height = h * d;
     g.setTransform(d, 0, 0, d, 0, 0);
-    list = Array.from({ length: Math.round(Math.min(110, (w * h) / 10500) * amount) }, () => spawn(true));
+    list = Array.from({ length: Math.round(Math.min(110, (w * h) / 10500) * amount * (lite ? 0.7 : 1)) }, () => spawn(true));
   };
   const draw = (now) => {
     if (!canvas.isConnected) return stop();
+    if (lite && now - drawn < 31) { raf = requestAnimationFrame(draw); return; }
+    drawn = now;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     g.clearRect(0, 0, w, h);

@@ -37,7 +37,7 @@ void main(){
   gl_FragColor=vec4(pow(1.-exp(-col*1.7),vec3(.92)),1.);
 }`;
 
-export function dragonEye(box, { move = true, color = '#B71D29' } = {}) {
+export function dragonEye(box, { move = true, color = '#B71D29', lite = false } = {}) {
   const canvas = box.querySelector('canvas');
   const glow = box.querySelector('.glow');
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
@@ -59,10 +59,11 @@ export function dragonEye(box, { move = true, color = '#B71D29' } = {}) {
   gl.uniform3f(u.C, (n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 
   // أول ما الصفحة تفتح العين بتصحى بالراحة، وبعدها بترمش عادي
-  let opening = true;
+  let opening = true, drawn = 0, ready = !lite;
   let raf = 0, visible = false, last = 0, t = 8, x = 0, y = 0, tx = 0, ty = 0, seen = 0, blink = move ? 0.5 : -1, next = 3.5, wide = 0.036;
   const size = () => {
-    const r = Math.min(1, 760 / (canvas.offsetWidth || 1)) * Math.min(devicePixelRatio || 1, 1.5);
+    // على الموبايل بنرسم العين بدقة أقل شوية، والفرق مش باين لأنها عليها توهج
+    const r = Math.min(1, (lite ? 360 : 760) / (canvas.offsetWidth || 1)) * Math.min(devicePixelRatio || 1, lite ? 1 : 1.5);
     canvas.width = Math.max(1, Math.round(canvas.offsetWidth * r)); canvas.height = Math.max(1, Math.round(canvas.offsetHeight * r));
     gl.viewport(0, 0, canvas.width, canvas.height);
     paint();
@@ -73,11 +74,14 @@ export function dragonEye(box, { move = true, color = '#B71D29' } = {}) {
     gl.uniform1f(u.T, t); gl.uniform1f(u.B, b); gl.uniform1f(u.P, wide); gl.uniform2f(u.K, x, y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // نور العين بيترعش على القشور وبيطفي مع الرمشة
-    glow.style.opacity = ((0.78 + 0.13 * Math.sin(t * 2.1) + 0.09 * Math.sin(t * 5.3 + 1)) * (1 - b * 0.75)).toFixed(3);
+    if (!lite || b) glow.style.opacity = ((0.78 + 0.13 * Math.sin(t * 2.1) + 0.09 * Math.sin(t * 5.3 + 1)) * (1 - b * 0.75)).toFixed(3);
   };
   const frame = (now) => {
     if (!canvas.isConnected) return stop();
     const dt = Math.min(0.05, (now - last) / 1000);
+    // الموبايل: 30 صورة في الثانية بدل 60، نص الشغل على كارت الشاشة
+    if (lite && now - drawn < 31) { raf = requestAnimationFrame(frame); return; }
+    drawn = now;
     last = now; t += dt;
     if (t - seen > 4) { tx = 0.07 * Math.sin(t * 0.45) * Math.sign(Math.sin(t * 0.21)); ty = 0.02 * Math.sin(t * 0.6); }
     x += (tx - x) * Math.min(1, dt * 6); y += (ty - y) * Math.min(1, dt * 6);
@@ -86,7 +90,7 @@ export function dragonEye(box, { move = true, color = '#B71D29' } = {}) {
     paint();
     raf = requestAnimationFrame(frame);
   };
-  const run = () => { cancelAnimationFrame(raf); if (move && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const run = () => { cancelAnimationFrame(raf); if (move && ready && visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const look = (e) => {
     const r = canvas.getBoundingClientRect();
     const flip = getComputedStyle(box).getPropertyValue('--flip').trim() === '-1' ? -1 : 1;
@@ -104,7 +108,15 @@ export function dragonEye(box, { move = true, color = '#B71D29' } = {}) {
   const lost = () => { stop(); canvas.replaceWith(document.createElement('canvas')); box.classList.add('still'); };
   canvas.addEventListener('webglcontextlost', lost);
   io.observe(canvas); ro.observe(canvas);
+  // على الموبايل الصفحة بتظهر الأول بعين ثابتة، والحركة بتبدأ بعدها بلحظة
+  if (lite) afterLoad(() => { ready = true; run(); });
   if (move) addEventListener('pointermove', look, { passive: true });
   document.addEventListener('visibilitychange', run);
   return stop;
+}
+
+// بعد ما الصفحة تحمّل ويبقى المتصفح فاضي
+export function afterLoad(fn, wait = 350) {
+  const go = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : fn()), wait);
+  document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }

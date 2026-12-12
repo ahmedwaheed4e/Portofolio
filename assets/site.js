@@ -1,18 +1,18 @@
-import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js?v=8';
+import { ember, coverflow, justify, reveal, tilt, parallax } from './motion.js?v=9';
 import { mascot } from './mascot.js';
-import { living } from './living.js';
+import { living } from './living.js?v=2';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';
 import { marquee } from './marquee.js?v=2';
 import { wordsFor } from './ui.js?v=10';
 import { zoomer } from './zoom.js?v=2';
-import { dragonEye } from './eye.js';
+import { dragonEye } from './eye.js?v=2';
 import { socialIcon } from './icons.js';
 import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, mimeOf } from './shared.js';
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 24;
+export const BUILD = 25;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -22,6 +22,9 @@ const viewer = document.getElementById('viewer');
 const params = new URLSearchParams(location.search);
 // المعاينة بتشتغل بس جوه لوحة التحكم على نفس الدومين
 const preview = params.has('preview') && window.parent !== window;
+// موبايل أو جهاز ضعيف: نفس الحركة بس أخف
+const lite = matchMedia('(pointer: coarse), (max-width: 860px)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || !!navigator.connection?.saveData;
+document.documentElement.classList.toggle('lite', lite);
 const page = document.body.dataset.page === 'links' ? 'links' : 'site'; // links.html = صفحة اللينكات
 
 
@@ -355,8 +358,8 @@ let stops = [];
 function animate() {
   stops.forEach((f) => f());
   stops = [];
-  if (fx.embers) app.querySelectorAll('canvas.embers').forEach((c) => stops.push(ember(c, fx.amount)));
-  app.querySelectorAll('.beast').forEach((el) => stops.push(dragonEye(el, { move: document.documentElement.classList.contains('live'), color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() })));
+  if (fx.embers) app.querySelectorAll('canvas.embers').forEach((c) => stops.push(ember(c, fx.amount, lite)));
+  app.querySelectorAll('.beast').forEach((el) => stops.push(dragonEye(el, { move: document.documentElement.classList.contains('live'), color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(), lite })));
   app.querySelectorAll('.show').forEach((el) => {
     if (!el.classList.contains('loop')) return stops.push(coverflow(el));
     const st = C.sections.find((x) => x.id === el.dataset.show)?.stage || {};
@@ -370,7 +373,7 @@ function animate() {
   if (document.documentElement.classList.contains('live')) app.querySelectorAll('.mascot.alive').forEach((el) => stops.push(mascot(el)));
   if (document.documentElement.classList.contains('live')) app.querySelectorAll('[data-live]').forEach((el) => {
     const s = C.sections.find((x) => x.id === el.dataset.live);
-    stops.push(living(el, { depth: s.image ? '' : 'assets/brand/about-depth.webp', amount: Math.max(0.2, Math.min(1.8, (+s.live?.amount || 100) / 100)) }));
+    stops.push(living(el, { depth: s.image ? '' : 'assets/brand/about-depth.webp', amount: Math.max(0.2, Math.min(1.8, (+s.live?.amount || 100) / 100)), lite }));
   });
   if (fx.motion) stops.push(reveal(app), tilt(app), parallax(app));
   const top = app.querySelector('.top');
