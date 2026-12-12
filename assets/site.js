@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 21;
+export const BUILD = 22;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -312,7 +312,7 @@ function renderLinks() {
       ${t(L.bio) ? `<p class="lbio rv" style="--i:2" dir="auto">${esc(t(L.bio))}</p>` : ''}
       ${items ? `<ul class="lks">${items}</ul>` : preview ? '<p class="lbio">ضيف لينكات من اللوحة علشان تظهر هنا.</p>' : ''}
       ${wa ? `<div class="rv lwa" style="--i:${all.length + 3}">${wa}</div>` : ''}
-      ${L.noBack ? '' : `<a class="lhome rv" href="./" style="--i:${all.length + 4}">${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
+      ${L.noBack ? '' : `<a class="btn ghost lhome rv" href="./" style="--i:${all.length + 4}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
     </main></div>`;
   fitMark();
   animate();

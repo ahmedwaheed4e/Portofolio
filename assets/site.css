@@ -486,8 +486,8 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .live .lk.hot { animation: hotglow 2.4s ease-in-out infinite alternate; }
 @keyframes hotglow { to { box-shadow: 0 .8rem 3.2rem color-mix(in srgb, var(--primary) 75%, transparent); } }
 .lwa { margin-top: .6rem; }
-.lhome { margin-top: 1rem; color: var(--soft); font-size: .95rem; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
-.lhome:hover { color: var(--accent); }
+.lhome { margin-top: 1.4rem; width: 100%; min-height: 3.6rem; font-size: 1.1rem; }
+.lhome svg { width: 1.3rem; }
 .lbtn { gap: .7rem; }
 .lbtn svg { width: 1.25rem; flex: none; }
 @media (prefers-reduced-motion: reduce) { .live .lav::before, .live .lk.hot { animation: none; } }
