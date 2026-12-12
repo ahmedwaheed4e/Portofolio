@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "e62359b5db21",
+ "rev": "aab75e5773a1",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -63,19 +63,10 @@
    "email": "",
    "socials": [
     {
-     "id": "db5cd4b8",
-     "label": "Facebook",
-     "url": "https://www.facebook.com/ahmedwaheed4e"
-    },
-    {
-     "id": "07e0af72",
-     "label": "instagram",
-     "url": "https://www.instagram.com/dragonx4e/"
-    },
-    {
-     "id": "be872d85",
-     "label": "",
-     "url": "https://www.behance.net/Dragonx4e"
+     "id": "0e852f14",
+     "label": "My links",
+     "url": "https://ahmedwaheed4e.github.io/Portofolio/links.html",
+     "icon": "4211fa027f0a058e00ab.webp"
     }
    ],
    "hideNav": false
@@ -1463,7 +1454,10 @@
        "en": ""
       }
      }
-    ]
+    ],
+    "mark": {
+     "back": "none"
+    }
    },
    {
     "id": "reviews",
@@ -3122,6 +3116,13 @@
     "p": "74dfa4b75038da2513230334c5da00cdf4cd36c4",
     "q": "data:image/webp;base64,UklGRoICAABXRUJQVlA4WAoAAAAgAAAAEwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgglAAAANAEAJ0BKhQAFAA+0WCnT6glIyIoCAEAGgllAL1ZjDpV2+PyBEGnqAaViLAvCcXAAP7TnmRL72c9WXWsZ/wwk8NYt/TpjW8zopThTrBwAh0zqYZze6V7YuZ6mE4v1T3eX/xlT86wkVbpGDrRzxBjh/nqvWj0Qh5fpO94HSxeK0pxjQYg3dIcL1bkTTNwkeKr7AeIAAA=",
     "v": {}
+   },
+   "4211fa027f0a058e00ab.webp": {
+    "w": 256,
+    "h": 256,
+    "p": "0dd60ed4114f84841328a5f3452913f459078906",
+    "q": "",
+    "v": {}
    }
   },
   "ui": {
@@ -3184,17 +3185,63 @@
     "en": ""
    },
    "photo": "",
-   "items": [],
+   "items": [
+    {
+     "id": "117750ca",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://www.instagram.com/dragonx4e/",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "265c5766",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://www.facebook.com/ahmedwaheed4e",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "4d6f3529",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://www.behance.net/Dragonx4e",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "4d0aad89",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://www.tiktok.com/@dragonx4e",
+     "icon": "",
+     "hot": false
+    }
+   ],
    "button": {
     "ar": "",
     "en": ""
    },
    "back": {
-    "ar": "",
-    "en": ""
+    "ar": "لو فاضي شوف البورتفوليو",
+    "en": "If you have time, check out the portfolio"
    },
    "replace": false,
-   "noCta": true
+   "noCta": true,
+   "noSocials": true
   }
  }
 }
