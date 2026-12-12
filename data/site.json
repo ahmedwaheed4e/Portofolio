@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "0ad2e1c56a2f",
+ "rev": "1c8f469300ba",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -3216,6 +3216,17 @@
       "en": ""
      },
      "url": "https://www.behance.net/Dragonx4e",
+     "icon": "",
+     "hot": false
+    },
+    {
+     "id": "92ef751b",
+     "on": true,
+     "label": {
+      "ar": "",
+      "en": ""
+     },
+     "url": "https://www.pinterest.com/dragonx4e/",
      "icon": "",
      "hot": false
     },
