@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 20;
+const BUILD = 21;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -610,7 +610,7 @@ const PANELS = {
       list(L.items, { name: (x) => label(x.label) || socialIcon(x.url).name || 'لينك', thumb: (x) => x.icon, note: (x) => (x.hot ? 'مميز' : ''), add: 'ضيف لينك', make: () => ({ on: true, label: bi(), url: '', icon: '', hot: false }),
         body: (x, r) => [both(x, 'label', 'اسم الزرار', { after: r }), text(x, 'url', 'اللينك', { ltr: true, ph: 'https://', after: r, hint: 'أي لينك: قناة، متجر، فورم، ملف، واتساب...' }), check(x, 'hot', 'زرار مميز (بلون البراند وبينوّر)', r), image(x, 'icon', 'أيقونة خاصة (اختياري)', { max: 256, hint: 'SVG أو PNG شفاف بلون فاتح.' })] }),
       h('span', { class: 'lbl' }, 'اللي بيظهر في الصفحة'),
-      h('div', {}, check(L, 'noSocials', 'اخفي أيقونات السوشيال'), check(L, 'noCta', 'اخفي زرار الواتساب'), check(L, 'noBack', 'اخفي الرجوع للبورتفوليو', paintForm)),
+      h('div', {}, check(L, 'noSocials', 'اخفي لينكات السوشيال (بتظهر تحت لينكاتك)'), check(L, 'noCta', 'اخفي زرار الواتساب'), check(L, 'noBack', 'اخفي الرجوع للبورتفوليو', paintForm)),
       !L.noBack && both(L, 'back', 'نص الرجوع للبورتفوليو', { hint: 'لو فاضي: شوف البورتفوليو.' }),
       h('span', { class: 'lbl' }, 'في الموقع الأساسي'),
       check(L, 'replace', 'بدل أيقونات السوشيال اللي في آخر الموقع، حط زرار بيفتح صفحة اللينكات', paintForm),

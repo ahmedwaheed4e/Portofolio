@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 20;
+export const BUILD = 21;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -299,10 +299,10 @@ function renderLinks() {
   const about = C.sections.find((s) => s.id === 'about');
   const photo = L.photo ? img(L.photo, name, true) : about?.image ? img(about.image, name, true) : `<img src="assets/brand/about.webp" width="1000" height="1061" alt="${esc(name)}">`;
   const go = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-  const items = liveLinks().map((x, i) => {
-    const url = safeUrl(x.url), ic = socialIcon(url);
-    return `<li class="rv" style="--i:${i + 3}"><a class="lk${x.hot ? ' hot' : ''}" href="${esc(url)}"${ext(url)}><span class="lki">${x.icon ? img(x.icon, '') : ic.svg}</span><span class="lkt" dir="auto">${esc(t(x.label) || ic.name)}</span><span class="lka">${go}</span><i class="sheen"></i></a></li>`;
-  }).join('');
+  // السوشيال بيظهر زراير عريضة تحت اللينكات، بنفس شكلها
+  const socs = L.noSocials ? [] : socLinks().map((x) => ({ url: x.url, icon: x.icon, svg: x.svg, name: /^[a-z]/.test(x.name) ? x.name[0].toUpperCase() + x.name.slice(1) : x.name }));
+  const all = [...liveLinks().map((x) => { const url = safeUrl(x.url), ic = socialIcon(url); return { url, hot: x.hot, icon: x.icon, svg: ic.svg, name: t(x.label) || ic.name }; }), ...socs];
+  const items = all.map((x, i) => `<li class="rv" style="--i:${i + 3}"><a class="lk${x.hot ? ' hot' : ''}" href="${esc(x.url)}"${ext(x.url)}><span class="lki">${x.icon ? img(x.icon, '') : x.svg}</span><span class="lkt" dir="auto">${esc(x.name)}</span><span class="lka">${go}</span><i class="sheen"></i></a></li>`).join('');
   const wa = !L.noCta ? cta('btn lcta') : '';
   app.innerHTML = `<div class="sec lpage t-dark"><div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>
     <div class="ltop">${L.noBack ? '<span></span>' : `<a class="lback" href="./"><span class="brand"${brandStyle(C.brand)}>${brandMark(C.brand)}</span></a>`}${langButton(C.brand)}</div>
@@ -310,10 +310,9 @@ function renderLinks() {
       <div class="lav rv"><div class="lring">${photo}</div></div>
       <h1 class="lname rv" style="--i:1" dir="auto"><span class="hb b-slab">${esc(name)}</span></h1>
       ${t(L.bio) ? `<p class="lbio rv" style="--i:2" dir="auto">${esc(t(L.bio))}</p>` : ''}
-      ${L.noSocials ? '' : `<div class="rv" style="--i:2">${socList(socLinks())}</div>`}
       ${items ? `<ul class="lks">${items}</ul>` : preview ? '<p class="lbio">ضيف لينكات من اللوحة علشان تظهر هنا.</p>' : ''}
-      ${wa ? `<div class="rv lwa" style="--i:${liveLinks().length + 3}">${wa}</div>` : ''}
-      ${L.noBack ? '' : `<a class="lhome rv" href="./" style="--i:${liveLinks().length + 4}">${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
+      ${wa ? `<div class="rv lwa" style="--i:${all.length + 3}">${wa}</div>` : ''}
+      ${L.noBack ? '' : `<a class="lhome rv" href="./" style="--i:${all.length + 4}">${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
     </main></div>`;
   fitMark();
   animate();
