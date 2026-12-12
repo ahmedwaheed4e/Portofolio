@@ -489,5 +489,11 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .lhome { margin-top: 1.4rem; width: 100%; min-height: 3.6rem; font-size: 1.1rem; }
 .lhome svg { width: 1.3rem; }
 .lbtn { gap: .7rem; }
+.soc.wide { flex-direction: column; align-items: flex-start; gap: .9rem; margin-top: 1.1rem; list-style: none; }
+.contact .rv > .btn, .soc.wide li { min-width: min(100%, 17rem); }
+.soc.wide .btn { width: 100%; }
+.sbtn { gap: .75rem; }
+.sic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; }
+.sic svg, .sic img { width: 100%; height: 100%; object-fit: contain; }
 .lbtn svg { width: 1.25rem; flex: none; }
 @media (prefers-reduced-motion: reduce) { .live .lav::before, .live .lk.hot { animation: none; } }

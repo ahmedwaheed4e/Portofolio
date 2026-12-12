@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 22;
+export const BUILD = 23;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -276,7 +276,7 @@ const R = {
     const lp = C.linkPage;
     const toLinks = lp?.replace && liveLinks().length ? `<a class="btn ghost lbtn" href="links.html">${chain}${esc(t(lp.button) || (lang === 'ar' ? 'كل لينكاتي' : 'All my links'))}</a>` : '';
     return { cls: 'contact', back: '<div class="scene" aria-hidden="true"><div class="smoke a"></div><div class="smoke b"></div><canvas class="embers"></canvas></div>', html: `<div class="rv"><h2>${esc(t(s.title))}</h2><p>${esc(t(s.text))}</p>${cta()}</div>
-      ${toLinks ? `<div class="soc">${toLinks}</div>` : socList(socLinks())}
+      ${toLinks ? `<div class="soc wide">${toLinks}</div>` : socList(socLinks())}
       ${bigMark(s)}${t(s.note) ? `<p class="note">${esc(t(s.note))}</p>` : ''}` };
   },
 };
@@ -288,7 +288,8 @@ const socLinks = () => {
   if (k.email) links.push({ url: 'mailto:' + k.email, ...socialIcon('mailto:'), name: k.email });
   return links;
 };
-const socList = (links) => (links.length ? `<ul class="soc">${links.map((x) => `<li><a class="ico" href="${esc(x.url)}"${ext(x.url)} aria-label="${esc(x.name)}" title="${esc(x.name)}">${x.icon ? img(x.icon, '') : x.svg}</a></li>`).join('')}</ul>` : '');
+// لينكات آخر الموقع: زراير عريضة فيها الأيقونة والاسم، بنفس عرض زرار التواصل
+const socList = (links) => (links.length ? `<ul class="soc wide">${links.map((x) => `<li><a class="btn ghost sbtn" href="${esc(x.url)}"${ext(x.url)}><span class="sic">${x.icon ? img(x.icon, '') : x.svg}</span><span dir="auto">${esc(/^[a-z]/.test(x.name) ? x.name[0].toUpperCase() + x.name.slice(1) : x.name)}</span></a></li>`).join('')}</ul>` : '');
 const liveLinks = () => (C.linkPage?.items || []).filter((x) => x.on !== false && safeUrl(x.url));
 
 // ---------- صفحة اللينكات (زي لينك تري) ----------

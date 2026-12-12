@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 22;
+const BUILD = 23;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
