@@ -8,11 +8,12 @@ import { wordsFor } from './ui.js?v=11';
 import { zoomer } from './zoom.js?v=2';
 import { dragonEye } from './eye.js?v=2';
 import { socialIcon } from './icons.js';
+import { track, read, short } from './stats.js?v=1';
 import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, mimeOf } from './shared.js';
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 32;
+export const BUILD = 33;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -343,8 +344,24 @@ function footer() {
   const def = lang === 'ar' ? 'جميع الحقوق محفوظة © {year} {name}' : '© {year} {name}. All rights reserved.';
   // الاسم والسنة بيتعزلوا علشان العربي والإنجليزي مايتلخبطوش في نفس السطر
   const text = esc(t(ft.text) || def).replaceAll('{year}', `<bdi>${new Date().getFullYear()}</bdi>`).replaceAll('{name}', `<bdi>${esc(C.brand.name)}</bdi>`);
-  return `<footer class="foot"><p dir="${t(ft.text) ? 'auto' : lang === 'ar' ? 'rtl' : 'ltr'}">${text}</p></footer>`;
+  const st = C.stats || {};
+  if (st.show) queueMicrotask(fillViews);
+  return `<footer class="foot"><p dir="${t(ft.text) ? 'auto' : lang === 'ar' ? 'rtl' : 'ltr'}">${text}</p>${st.show ? '<p class="vw" data-views hidden></p>' : ''}</footer>`;
 }
+
+// عدد المشاهدات تحت حقوق الملكية، لو اتفعّل من اللوحة ووصل للرقم اللي اتحدد
+let viewsN = null;
+async function fillViews() {
+  if (!app.querySelector('[data-views]')) return;
+  try { viewsN ??= await read('all'); } catch { return; }
+  const el = app.querySelector('[data-views]'), st = C.stats || {};
+  if (!el || viewsN < (+st.min || 0)) return;
+  const eye = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg>';
+  el.innerHTML = `${eye}<bdi>${short(viewsN)}</bdi> ${lang === 'ar' ? 'مشاهدة' : 'views'}`;
+  el.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  el.hidden = false;
+}
+const count = () => { if (!preview) track(page, focusCat?.id); };
 
 function shown(s) {
   if (!s.on) return false;
@@ -587,6 +604,7 @@ async function unlock(pass) {
     encKey = key; C = content;
     document.documentElement.classList.add('boot');
     render();
+    count();
     scrollTo(0, 0);
   } catch {
     app.querySelector('.gate details').open = true;
@@ -625,6 +643,7 @@ if (preview) {
       C = env.content;
       document.documentElement.classList.add('boot');
       render();
+      count();
       if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   } catch (err) {

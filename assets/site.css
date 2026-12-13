@@ -551,3 +551,6 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .foot { position: relative; padding: 1.1rem var(--pad) 1.3rem; background: var(--dark); border-top: 1px solid color-mix(in srgb, var(--accent) 14%, transparent); text-align: center; }
 .foot p { max-width: 84rem; margin: 0 auto; font-size: .9rem; color: color-mix(in srgb, var(--accent) 70%, var(--dark)); letter-spacing: .01em; }
 .lpage .foot { background: none; border-top-color: color-mix(in srgb, var(--accent) 10%, transparent); margin: 3rem calc(var(--pad) * -1) -4rem; }
+.foot .vw { display: inline-flex; align-items: center; gap: .4rem; margin-top: .45rem; font-size: .8rem; color: color-mix(in srgb, var(--accent) 55%, var(--dark)); }
+.foot .vw svg { width: 1.05em; height: 1.05em; fill: var(--primary); opacity: .85; }
+.foot .vw[hidden] { display: none; }

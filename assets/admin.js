@@ -2,17 +2,20 @@ import { sortable } from './mascot.js';
 import { canShrink, makeVariants, variantFile } from './variants.js';
 import { WORDS } from './ui.js?v=11';
 import { socialIcon, KNOWN } from './icons.js';
+import { dayKey, markMe, readMany } from './stats.js?v=1';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
 
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 32;
+const BUILD = 33;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
   if (b > BUILD && u.searchParams.get('b') !== String(b)) { u.searchParams.set('b', b); location.replace(u); }
 }).catch(() => {});
+// الجهاز اللي بتفتح منه اللوحة زياراته مش بتتحسب في الإحصائيات
+markMe();
 const $ = (q, r = document) => r.querySelector(q);
 const root = $('#root');
 const uid = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -576,6 +579,23 @@ const EDIT = {
   contact: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }), both(s, 'note', 'سطر في آخر الصفحة (اختياري)', { hint: 'زي حقوق النشر.' }), ...markForm(s), h('div', {}, h('button', { class: 'b', type: 'button', onclick: () => go('contact') }, 'عدّل الواتساب واللينكات'))],
 };
 
+// ---------- الزيارات ----------
+const SRC = { fb: 'فيسبوك', ig: 'إنستجرام', tt: 'تيك توك', wa: 'واتساب', be: 'بيهانس', li: 'لينكدإن', x: 'X (تويتر)', go: 'جوجل', links: 'صفحة اللينكات', direct: 'لينك مباشر أو متبعت', site: 'من جوه الموقع', other: 'مواقع تانية' };
+// آخر أرقام اتجابت بتظهر على طول لحد ما الجديدة توصل (الخدمة بتسمح بعدد طلبات محدود في الثانية)
+let STATS = null, statsAt = 0, statsBusy = false, statsErr = false;
+try { ({ v: STATS, at: statsAt } = JSON.parse(localStorage.getItem('dx-stats')) || {}); STATS ||= null; statsAt ||= 0; } catch {}
+const lastDays = (n) => Array.from({ length: n }, (_, i) => dayKey(new Date(Date.now() - (n - 1 - i) * 864e5)));
+async function loadStats(force) {
+  if (statsBusy) return;
+  statsBusy = true; statsErr = false;
+  if (S.panel === 'stats') paintForm();
+  const cats = S.content.sections.filter((s) => s.type === 'work').flatMap((s) => s.categories.map((c) => 'c-' + c.id));
+  const keys = ['all', 'u' + dayKey().slice(1), 'pg-site', 'pg-links', ...lastDays(14), ...Object.keys(SRC).map((k) => 'src-' + k), ...cats];
+  try { const r = await readMany(keys); if (Object.values(r).every((v) => v === null)) throw new Error('offline'); STATS = r; statsAt = Date.now(); try { localStorage.setItem('dx-stats', JSON.stringify({ v: r, at: statsAt })); } catch {} } catch { statsErr = true; }
+  statsBusy = false;
+  if (S.panel === 'stats') paintForm();
+}
+
 // ---------- الصفحات ----------
 const PANELS = {
   start() {
@@ -635,6 +655,37 @@ const PANELS = {
       h('span', { class: 'lbl' }, 'في الموقع الأساسي'),
       check(L, 'replace', 'بدل أيقونات السوشيال اللي في آخر الموقع، حط زرار بيفتح صفحة اللينكات', paintForm),
       L.replace && both(L, 'button', 'نص الزرار', { hint: 'لو فاضي: كل لينكاتي.' })];
+  },
+  stats() {
+    const st = (S.content.stats ||= {});
+    if (!statsBusy && Date.now() - statsAt > 6e4) loadStats();
+    const box = h('div', { class: 'stats' });
+    if (statsErr && !STATS) box.append(h('p', { class: 'hint' }, 'مقدرتش أجيب الأرقام دلوقتي. اتأكد من النت ودوس "حدّث الأرقام".'));
+    else if (!STATS) box.append(h('p', { class: 'hint' }, 'بجيب الأرقام...'));
+    else {
+      const n = (k) => STATS[k] || 0, days = lastDays(14), week = days.slice(-7).reduce((a, k) => a + n(k), 0);
+      const card = (v, l) => h('div', { class: 'scard' }, h('b', {}, v.toLocaleString('en')), h('span', {}, l));
+      const bars = (rows) => { const max = Math.max(1, ...rows.map((r) => r[1])); return h('div', { class: 'sbars' }, rows.map(([l, v]) => h('div', { class: 'sbar' }, h('span', {}, l), h('i', { style: `--w:${(v / max) * 100}%` }), h('b', {}, v.toLocaleString('en'))))); };
+      const max = Math.max(1, ...days.map(n));
+      const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'numeric', timeZone: 'Africa/Cairo' });
+      const src = Object.entries(SRC).map(([k, l]) => [l, n('src-' + k)]).filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
+      const cats = S.content.sections.filter((s) => s.type === 'work').flatMap((s) => s.categories.map((c) => [catName(s, c) || 'قسم', n('c-' + c.id)])).filter((r) => r[1]).sort((a, b) => b[1] - a[1]);
+      box.append(
+        h('div', { class: 'scards' }, card(n('all'), 'كل المشاهدات'), card(n(dayKey()), 'مشاهدات النهارده'), card(n('u' + dayKey().slice(1)), 'زوار النهارده'), card(week, 'آخر 7 أيام')),
+        h('span', { class: 'lbl' }, 'المشاهدات في آخر 14 يوم'),
+        h('div', { class: 'schart', dir: 'ltr' }, days.map((k, i) => h('div', { title: `${n(k)} مشاهدة` }, h('b', {}, n(k) ? String(n(k)) : ''), h('i', { style: `--h:${(n(k) / max) * 100}%` }), h('span', {}, fmt.format(new Date(Date.now() - (13 - i) * 864e5)))))),
+        h('span', { class: 'lbl' }, 'الصفحات'), bars([['الموقع', n('pg-site')], ['صفحة اللينكات', n('pg-links')]]),
+        h('span', { class: 'lbl' }, 'الناس جاية منين'), src.length ? bars(src) : h('p', { class: 'hint' }, 'لسه مفيش.'),
+        h('span', { class: 'lbl' }, 'لينكات الأقسام اللي اتفتحت'), cats.length ? bars(cats) : h('p', { class: 'hint' }, 'لما حد يفتح لينك قسم لوحده هيظهر هنا.'));
+    }
+    return ['الزيارات',
+      h('p', { class: 'hint' }, 'الأرقام دي ليك إنت بس. الزيارة بتتحسب مرة واحدة لكل صفحة حتى لو الزائر عمل ريفرش، وزياراتك إنت من أي جهاز فتحت منه اللوحة مش بتتحسب.'),
+      box,
+      h('div', { class: 'row', style: 'align-items:center' }, h('button', { class: 'b', type: 'button', disabled: statsBusy, onclick: () => loadStats(true) }, statsBusy ? 'بيحدّث...' : 'حدّث الأرقام'), statsAt ? h('span', { class: 'hint' }, 'آخر تحديث ' + new Date(statsAt).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })) : ''),
+      h('span', { class: 'lbl' }, 'في الموقع'),
+      check(st, 'show', 'اظهر عدد المشاهدات في آخر الموقع للزوار', paintForm),
+      st.show && text(st, 'min', 'اظهره بس لما يوصل لـ', { ltr: true, type: 'number', ph: '0', hint: 'لحد ما الرقم يوصل للعدد ده مش هيظهر حاجة. مثلاً 1000 يظهر +1K.' }),
+      h('p', { class: 'hint' }, 'لازم تنشر علشان الاختيار ده يتطبق على الموقع.')];
   },
   seo() {
     const s = S.content.seo;
@@ -698,7 +749,7 @@ async function restore(e) {
 }
 
 // ---------- الرسم ----------
-const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['links', 'صفحة اللينكات'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
+const NAV = [['start', 'قائمة التجهيز'], ['access', 'الخصوصية'], ['brand', 'الهوية'], ['contact', 'التواصل'], ['links', 'صفحة اللينكات'], ['stats', 'الزيارات'], ['seo', 'شكل اللينك'], ['layout', 'ترتيب السكاشن'], ['words', 'كلمات الموقع'], ['repo', 'GitHub والنسخ']];
 // صفحة اللينكات ليها معاينة لوحدها
 // رقم النسخة في لينك المعاينة بيخلي المتصفح يجيب الموقع الجديد بعد كل تحديث، مش اللي في الكاش
 const frameSrc = () => (S.panel === 'links' ? 'links.html' : 'index.html') + '?preview&b=' + BUILD;
