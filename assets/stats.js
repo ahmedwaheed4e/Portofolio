@@ -49,7 +49,9 @@ export async function read(key, tries = 3) {
   if (r.status === 404) return 0;
   if (r.status === 429 && tries > 0) { await new Promise((ok) => setTimeout(ok, 3500)); return read(key, tries - 1); }
   if (!r.ok) throw new Error(r.status);
-  return (await r.json()).value || 0;
+  // رقم وبس، علشان أي حاجة غريبة ترجع من الخدمة ماتظهرش في الصفحة
+  const n = Math.floor(Number((await r.json())?.value));
+  return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
 // كذا رقم مع بعض، 4 في المرة علشان حد الخدمة
