@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 29;
+export const BUILD = 30;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -487,6 +487,21 @@ viewer.addEventListener('click', (e) => {
 });
 viewer.addEventListener('close', () => { unzoom(); viewer.innerHTML = ''; });
 
+// سلايدر قبل وبعد في الأعمال: بيمشي مع الماوس، ولما الماوس يمشي بيرجع النص بالراحة
+app.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const tile = e.target.closest?.('.has-ba'), ba = tile?.querySelector('.ba');
+  if (!ba) return;
+  const r = ba.getBoundingClientRect();
+  tile.classList.remove('ease');
+  ba.style.setProperty('--p', (Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100).toFixed(2) + '%');
+});
+app.addEventListener('pointerout', (e) => {
+  const tile = e.target.closest?.('.has-ba');
+  if (!tile || tile.contains(e.relatedTarget)) return;
+  tile.classList.add('ease');
+  tile.querySelector('.ba')?.style.removeProperty('--p');
+});
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-filter],[data-work],[data-shot],[data-lang],.menu a');
   if (preview) {
