@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 31;
+const BUILD = 32;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -86,6 +86,15 @@ async function gh(path, opt = {}) {
     throw e;
   }
   return opt.raw ? res.arrayBuffer() : res.json();
+}
+// اسم الكوميت بإيميل GitHub المخفي (noreply)، علشان إيميلك الحقيقي مايظهرش في الريبو العام
+let who = null;
+async function author() {
+  if (who) return who;
+  const { owner } = S.repo;
+  let id = '';
+  try { const r = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}`, { headers: { Accept: 'application/vnd.github+json' } }); if (r.ok) id = (await r.json()).id || ''; } catch {}
+  return (who = { name: owner, email: id ? `${id}+${owner}@users.noreply.github.com` : `${owner}@users.noreply.github.com` });
 }
 const putBlob = async (bytes) => (await gh('/git/blobs', { method: 'POST', body: { content: toB64(bytes), encoding: 'base64' } })).sha;
 async function head() {
@@ -304,7 +313,8 @@ async function publish(vis) {
     if (next !== html) entries.push({ path: 'index.html', mode: '100644', type: 'blob', sha: await putBlob(new TextEncoder().encode(next)) });
 
     const tree = await gh('/git/trees', { method: 'POST', body: { base_tree: now.treeSha, tree: entries } });
-    const commit = await gh('/git/commits', { method: 'POST', body: { message: 'Update site', tree: tree.sha, parents: [now.commit] } });
+    const me = await author();
+    const commit = await gh('/git/commits', { method: 'POST', body: { message: 'Update site', tree: tree.sha, parents: [now.commit], author: me, committer: me } });
     await gh(`/git/refs/heads/${S.repo.branch}`, { method: 'PATCH', body: { sha: commit.sha } });
 
     // لو المستخدم كتب حاجة أثناء النشر، نسيبها كمسودة
