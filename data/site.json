@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "31cdaaeababa",
+ "rev": "aa262f18bf79",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -164,8 +164,8 @@
      {
       "id": "e9311705",
       "name": {
-       "ar": "قبل وبعد",
-       "en": "Before & After"
+       "ar": "جرب تبقي ديزاينر",
+       "en": "Try to be a designer"
       },
       "parent": "",
       "solo": true
