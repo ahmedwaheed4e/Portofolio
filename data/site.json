@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "1851a42eb67a",
+ "rev": "9e53325da812",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -3665,28 +3665,6 @@
        "en": ""
       },
       "image": "50ed487952842ce902d7.webp",
-      "gallery": [],
-      "link": ""
-     },
-     {
-      "id": "453e08f8",
-      "on": true,
-      "featured": false,
-      "cat": "caac7a94",
-      "ratio": 1.7778,
-      "title": {
-       "ar": "",
-       "en": ""
-      },
-      "client": {
-       "ar": "",
-       "en": ""
-      },
-      "text": {
-       "ar": "",
-       "en": ""
-      },
-      "image": "0d3c816569f2a2065867.webp",
       "gallery": [],
       "link": ""
      },
@@ -7691,22 +7669,6 @@
      "m": {
       "w": 1528,
       "p": "75292e49d089dff37fc4dabde250db3e87157fc9"
-     }
-    }
-   },
-   "0d3c816569f2a2065867.webp": {
-    "w": 2080,
-    "h": 2600,
-    "p": "02c3816760bda4145e4ba89e688b5fbc8cfe83e6",
-    "q": "data:image/webp;base64,UklGRnYCAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggiAAAAPADAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglAE6ADJe+/nAH39s/2CTgAziUKtG99kcLxL/1urdLViRR6QybS7vvgx/IB6zcF9yo3+iKxKTC74etQUDulPzp1Z/LbieQoqol2cAp9R30YPirF1AGFwK7aJ1L+R6gmeJDz0+dZJhtGvNQiZSB2AAA=",
-    "v": {
-     "s": {
-      "w": 336,
-      "p": "26dc3201e2cd3b5a6f6d9742973ef9901b1e8e58"
-     },
-     "m": {
-      "w": 688,
-      "p": "d409fa7dc6812d3b0d7b46f043bcffee63ef8d54"
      }
     }
    },
