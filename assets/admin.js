@@ -1,13 +1,13 @@
 import { sortable } from './mascot.js';
 import { canShrink, makeVariants, variantFile } from './variants.js';
-import { WORDS } from './ui.js?v=10';
+import { WORDS } from './ui.js?v=11';
 import { socialIcon, KNOWN } from './icons.js';
 import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptBytes, decryptBytes, openEnvelope, mimeOf } from './shared.js';
 
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 26;
+const BUILD = 27;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -463,6 +463,13 @@ function markForm(s) {
 const topCat = (s, c) => !c.parent || !s.categories.some((p) => p.id === c.parent && !p.parent);
 const catName = (s, c) => { const p = !topCat(s, c) && s.categories.find((x) => x.id === c.parent); return p ? `${label(p.name) || 'قسم'} ← ${label(c.name) || 'من غير اسم'}` : label(c.name); };
 const catOptions = (s) => s.categories.filter((c) => topCat(s, c)).flatMap((c) => [[c.id, label(c.name) || 'من غير اسم'], ...s.categories.filter((x) => !topCat(s, x) && x.parent === c.id).map((x) => [x.id, '   ↳ ' + (label(x.name) || 'من غير اسم')])]);
+// لينك بيفتح القسم ده لوحده، وفيه زرار يرجّع للبورتفوليو كله
+function catLink(c) {
+  const base = S.repo ? siteUrl().replace(/\/?$/, '/') : '';
+  if (!base) return h('p', { class: 'hint' }, 'لينك القسم بيظهر هنا بعد ما تربط GitHub.');
+  const url = base + '?c=' + encodeURIComponent(c.id);
+  return h('div', { class: 'f' }, h('span', {}, 'لينك القسم ده لوحده'), h('div', { class: 'row' }, h('input', { value: url, readonly: true, dir: 'ltr', 'aria-label': 'لينك القسم', onfocus: (e) => e.target.select() }), h('button', { class: 'b', type: 'button', onclick: () => navigator.clipboard.writeText(url).then(() => toast('اتنسخ اللينك')) }, 'انسخ'), h('a', { class: 'b bare', href: url, target: '_blank', rel: 'noopener' }, 'افتحه')), h('span', { class: 'hint', style: 'font-weight:400' }, 'بيظهر بعد ما تنشر القسم وفيه شغل.'));
+}
 function parentPick(s, c, r) {
   const hasKids = s.categories.some((x) => x.parent === c.id && x !== c);
   if (hasKids) return h('p', { class: 'hint' }, 'ده قسم رئيسي وجواه أقسام، فمينفعش يبقى جوه قسم تاني.');
@@ -535,15 +542,15 @@ const EDIT = {
     h('p', { class: 'hint' }, 'من "يظهر فين" جوه كل عمل اختار: على المسرح، أو في الأعمال، أو الاتنين. المسرح محتاج عملين على الأقل. الأعمال اللي من غير صورة مش بتظهر للزوار.'),
     list(s.items, { name: (w) => label(w.title) || catName(s, s.categories.find((c) => c.id === w.cat) || { name: bi('عمل') }), thumb: (w) => w.image, note: (w) => { if (!w.image) return 'ناقص صورة'; const top = s.items.filter((x) => x.on && x.featured && x.image).slice(0, 8), wall = w.wall ?? !top.includes(w); return w.featured ? (wall ? 'المسرح والأعمال' : 'المسرح بس') : wall ? '' : 'مخفي من الأعمال'; }, add: 'ضيف عمل فاضي',
       make: () => ({ on: true, featured: false, cat: s.categories[0]?.id || '', ratio: 1.7778, title: bi(), client: bi(), text: bi(), image: '', gallery: [], link: '' }),
-      body: (w, r) => [image(w, 'image', 'الصورة'), select(w, 'cat', 'القسم', catOptions(s), r),
+      body: (w, r) => [image(w, 'image', w.before ? 'الصورة (بعد)' : 'الصورة'), image(w, 'before', 'صورة "قبل" (اختياري)', { hint: 'لو حطيت صورة قبل، العمل بيظهر بسلايدر قبل وبعد بيتحرك لوحده. الصورتين لازم يبقوا نفس المقاس.', after: () => setTimeout(paintForm) }), select(w, 'cat', 'القسم', catOptions(s), r),
         h('span', { class: 'lbl' }, 'يظهر فين'), check(w, 'featured', 'على المسرح (الشريط المتحرك)', () => { r(); paintForm(); }), wallCheck(s, w, r),
         text(w, 'link', 'لينك (اختياري)', { ltr: true, ph: 'https://', hint: 'لينك يوتيوب بيشتغل جوه الموقع.' }),
         h('div', { class: 'f' }, h('span', {}, 'صور إضافية'), h('p', { class: 'hint' }, 'اسحب أي صورة من المسكة علشان ترتبها. الصور دي بتبان كعلامة على العمل في الموقع.'), h('div', { class: 'pic gal' }, sorted(h('div', { class: 'gal-list' }, (w.gallery ||= []).map((g, i) => h('span', { class: 'gal-item', 'data-sort': String(i) }, grip(), h('img', { src: urls[g] || 'data:,', alt: '' }), h('button', { class: 'b bare', type: 'button', 'aria-label': 'شيل الصورة الإضافية', onclick: () => undoable('الصورة اتشالت', () => w.gallery.splice(i, 1)) }, '✕')))), w.gallery),
           pickFile('ضيف صور', async (fs) => { for (const f of fs) w.gallery.push(await addImage(f)); touched(); paintForm(); }, true)))] }),
     ...stageForm(s),
     h('span', { class: 'lbl' }, 'الأقسام'),
-    h('p', { class: 'hint' }, 'تقدر تعمل قسم جوه قسم، زي "كأس العالم" جوه "تصميمات رياضية". لما الزائر يختار القسم الرئيسي، الأقسام اللي جواه بتظهر تحته.'),
-    list(s.categories, { name: (c) => catName(s, c), add: 'ضيف قسم', make: () => ({ name: bi(), parent: '' }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r }), parentPick(s, c, r)] })],
+    h('p', { class: 'hint' }, 'تقدر تعمل قسم جوه قسم، زي "كأس العالم" جوه "تصميمات رياضية". ولكل قسم لينك يفتحه لوحده. لقسم قبل وبعد: اعمل قسم، وفي كل عمل جواه ضيف صورة "قبل".'),
+    list(s.categories, { name: (c) => catName(s, c), add: 'ضيف قسم', make: () => ({ name: bi(), parent: '' }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r }), parentPick(s, c, r), catLink(c)] })],
   services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.title), add: 'ضيف خدمة', make: () => ({ on: true, title: bi(), text: bi(), price: bi() }), body: (x, r) => [both(x, 'title', 'الخدمة', { after: r }), both(x, 'text', 'الوصف', { long: true }), both(x, 'price', 'السعر (اختياري)')] })],
   reviews: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),

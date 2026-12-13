@@ -4,7 +4,7 @@ import { living } from './living.js?v=2';
 import { loader, sharpen } from './loader.js';
 import { variantFile } from './variants.js';
 import { marquee } from './marquee.js?v=2';
-import { wordsFor } from './ui.js?v=10';
+import { wordsFor } from './ui.js?v=11';
 import { zoomer } from './zoom.js?v=2';
 import { dragonEye } from './eye.js?v=2';
 import { socialIcon } from './icons.js';
@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 26;
+export const BUILD = 27;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -25,6 +25,9 @@ const preview = params.has('preview') && window.parent !== window;
 // موبايل أو جهاز ضعيف: نفس الحركة بس أخف
 const lite = matchMedia('(pointer: coarse), (max-width: 860px)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || !!navigator.connection?.saveData;
 document.documentElement.classList.toggle('lite', lite);
+// ?c=القسم بيفتح صفحة فيها القسم ده بس
+const focusId = params.get('c') || '';
+let focusCat = null;
 const page = document.body.dataset.page === 'links' ? 'links' : 'site'; // links.html = صفحة اللينكات
 
 
@@ -182,7 +185,9 @@ function ratioName(r) {
 // quiet: كارت للعرض بس في الشريط المتحرك، مابيفتحش ومابيوقفش الشريط
 function tile(w, i, stage, quiet) {
   const a = ratioOf(w), sizes = stage ? `(max-width: 860px) min(62vw, ${Math.round(a * 260)}px), ${Math.round(a * 418)}px` : `(max-width: 860px) min(66vw, ${Math.round(a * 170)}px), min(92vw, ${Math.round(a * 330)}px)`;
-  const body = w.image
+  // قبل وبعد: الصورتين فوق بعض، وخط بيتحرك بينهم لوحده
+  const ba = w.image && w.before ? `<span class="ba" aria-hidden="true">${img(w.before, '', false, { sizes, full: false })}<span class="ba-a"><span class="ba-in">${img(w.image, '', false, { sizes, full: false })}</span></span><i class="ba-line"></i><b class="ba-t bt">${ui().before}</b><b class="ba-t at">${ui().after}</b></span>` : '';
+  const body = ba ? ba + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '') : w.image
     ? img(w.image, t(w.title), false, { sizes, full: false }) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
     : `<span class="ph"><span>${esc(t(w.title))}</span><small dir="ltr">${ratioName(ratioOf(w))}</small></span>`;
   // لو العمل فيه صور تانية، بيبان من برا إن جواه أكتر
@@ -191,7 +196,7 @@ function tile(w, i, stage, quiet) {
   const label = more ? `${t(w.title)} (${ui().pics(more + 1)})` : t(w.title);
   const style = `style="--a:${ratioOf(w).toFixed(4)};--i:${i}" aria-label="${esc(label)}"`;
   if (quiet) return `<div class="tile quiet${more ? ' stack' : ''}" role="img" ${style}>${body}${badge}</div>`;
-  return `<button class="tile${more ? ' stack' : ''}" type="button" data-work="${esc(w.id)}" ${style}>${body}${badge}<i class="sheen"></i></button>`;
+  return `<button class="tile${more ? ' stack' : ''}${ba ? ' has-ba' : ''}" type="button" data-work="${esc(w.id)}" ${style}>${body}${badge}<i class="sheen"></i></button>`;
 }
 // شكل ورا كلمة العنوان نفسها
 const BACKS = ['slab', 'brush', 'frame', 'glow'];
@@ -219,7 +224,7 @@ const inCat = (s, w, id) => w.cat === id || subsOf(s, id).some((c) => c.id === w
 // كل عمل بيختار يظهر في المسرح، أو في الأعمال، أو الاتنين
 const inWall = (w, top) => w.wall ?? !top.includes(w);
 function wallTiles(s, cat) {
-  const top = staged(s), items = liveWorks(s).filter((w) => inWall(w, top));
+  const top = staged(s), items = focusCat ? liveWorks(s) : liveWorks(s).filter((w) => inWall(w, top));
   const list = cat === 'all' ? items : items.filter((w) => inCat(s, w, cat));
   return list.map((w, i) => tile(w, i % 4)).join('').replaceAll('class="tile"', 'class="tile rv"');
 }
@@ -236,6 +241,13 @@ const R = {
       ${stats.length ? `<dl class="stats">${stats.map((x) => `<div><dt>${esc(t(x.label))}</dt><dd>${esc(x.value)}</dd></div>`).join('')}</dl>` : ''}` };
   },
   work(s) {
+    if (focusCat) {
+      const bar = filterBar(s, focusCat.id);
+      return { cls: 'work focus', html: `<div class="head rv"><h2><span class="hb b-slab">${esc(t(focusCat.name))}</span></h2></div>
+        ${bar ? `<div class="fbar rv" data-fbar="${esc(s.id)}">${bar}</div>` : ''}
+        <div class="wall" data-wall="${esc(s.id)}">${wallTiles(s, focusCat.id)}</div>
+        <div class="fback rv"><a class="btn ghost" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${esc(lang === 'ar' ? 'شوف البورتفوليو كله' : 'See the full portfolio')}</a></div>` };
+    }
     const items = liveWorks(s);
     const cats = s.categories.filter((c) => !parentOf(s, c) && items.some((w) => inCat(s, w, c.id)));
     const stage = staged(s);
@@ -338,13 +350,20 @@ function render() {
   applyBrand(C.brand);
   if (page === 'links') return renderLinks();
   document.title = t(C.seo.title) || C.brand.name;
-  const list = C.sections.filter((s) => shown(s) && R[s.type]);
-  const links = list.filter((s) => t(s.nav)).map((s) => [s.id, t(s.nav)]);
+  // صفحة قسم لوحده: القسم ده + التواصل، وزرار يرجّع للبورتفوليو كله
+  focusCat = null;
+  let list = C.sections.filter((s) => shown(s) && R[s.type]);
+  if (focusId) {
+    const sec = list.find((s) => s.type === 'work' && s.categories.some((c) => c.id === focusId));
+    focusCat = sec?.categories.find((c) => c.id === focusId) || null;
+    if (focusCat) { list = list.filter((s) => s === sec || s.type === 'contact'); document.title = `${t(focusCat.name)} | ${C.brand.name}`; }
+  }
+  const links = focusCat ? [] : list.filter((s) => t(s.nav)).map((s) => [s.id, t(s.nav)]);
   // كل سكشن بيبدأ بلون اللي قبله ويدوب للونه، فمفيش فاصل بينهم
   const toneOf = (s) => (s.type !== 'hero' && ['primary', 'accent', 'light'].includes(s.tone) ? s.tone : 'dark');
   app.innerHTML = `
     <header class="top">
-      <a class="brand" href="#top"${brandStyle(C.brand)}>${brandMark(C.brand)}</a>
+      <a class="brand" href="${focusCat ? './' : '#top'}"${brandStyle(C.brand)}>${brandMark(C.brand)}</a>
       <nav>${links.map(([id, l]) => `<a href="#${esc(id)}">${esc(l)}</a>`).join('')}</nav>
       ${links.length ? `<details class="menu"><summary>${ui().menu}</summary><ul>${links.map(([id, l]) => `<li><a href="#${esc(id)}">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${langButton(C.brand)}${C.contact.hideNav ? '' : cta()}
@@ -409,6 +428,7 @@ function openWork(id) {
   if (!w || !w.image) return;
   const link = safeUrl(w.link);
   const vid = videoId(link);
+  if (w.before) return openCompare(w);
   const pics = [w.image, ...(w.gallery || [])];
   const sizes = ratioOf(w) > 1.5 && pics.length === 1 && !vid;
   const note = [t(w.client), t(w.text)].filter(Boolean).join('\n');
@@ -419,14 +439,32 @@ function openWork(id) {
     <div class="vbody${pics.length + !!vid > 1 ? ' many' : ''}"${sizes ? ` data-size="full" style="--a:${ratioOf(w).toFixed(4)}"` : ''}>${vid ? `<iframe class="${vid.tall ? 'tall' : ''}" src="https://www.youtube-nocookie.com/embed/${vid.id}" title="${esc(t(w.title))}" allow="fullscreen; encrypted-media; picture-in-picture"></iframe>` : ''}${pics.map((p) => bigImg(p, t(w.title))).join('')}</div>
     ${note ? `<div class="vfoot"><p>${esc(note)}</p></div>` : '<div></div>'}${nav}`);
 }
+// عارض قبل وبعد: اسحب الخط، أو سيبه يتحرك لوحده
+function openCompare(w) {
+  const link = safeUrl(w.link);
+  const go = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  openViewer(`<div class="vbar"><div class="vhead">${t(w.title) ? `<h2>${esc(t(w.title))}</h2>` : ''}${link ? `<a class="btn ghost plink" href="${esc(link)}"${ext(link)}>${go}${ui().open}</a>` : ''}</div><div class="zbar"><button type="button" data-close>${ui().close}</button></div></div>
+    <div class="vbody cmpbody"><div class="cmp" style="--a:${ratioOf(w).toFixed(4)};--p:50%">${bigImg(w.before)}<div class="cmp-a">${bigImg(w.image, t(w.title))}</div><i class="cmp-line"><b></b></i><span class="ba-t bt">${ui().before}</span><span class="ba-t at">${ui().after}</span><input type="range" min="0" max="100" step="0.1" value="50" aria-label="${ui().before} / ${ui().after}"></div></div><div></div>`, true);
+  const box = viewer.querySelector('.cmp'), range = box.querySelector('input');
+  let auto = true, t0 = performance.now(), raf = 0;
+  const set = (p) => { box.style.setProperty('--p', p + '%'); range.value = p; };
+  const sweep = (now) => { if (!auto || !box.isConnected) return; set(50 + 32 * Math.sin((now - t0) / 1100)); raf = requestAnimationFrame(sweep); };
+  if (document.documentElement.classList.contains('live')) raf = requestAnimationFrame(sweep);
+  const stopAuto = () => { auto = false; cancelAnimationFrame(raf); };
+  const at = (e) => { const r = box.getBoundingClientRect(); set(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100))); };
+  box.addEventListener('pointerdown', (e) => { stopAuto(); at(e); try { box.setPointerCapture(e.pointerId); } catch {} box.classList.add('drag'); });
+  box.addEventListener('pointermove', (e) => { if (box.classList.contains('drag') || e.pointerType === 'mouse') { stopAuto(); at(e); } });
+  box.addEventListener('pointerup', () => box.classList.remove('drag'));
+  range.addEventListener('input', () => { stopAuto(); set(+range.value); });
+}
 const zoomBar = () => `<div class="zbar"><button type="button" data-zoom="-1" aria-label="${ui().zout}">−</button><button type="button" data-zoom="0" title="${ui().zreset}">100%</button><button type="button" data-zoom="1" aria-label="${ui().zin}">+</button><button type="button" data-close>${ui().close}</button></div>`;
 let unzoom = () => {};
-function openViewer(html) {
+function openViewer(html, still = false) {
   unzoom();
   viewer.innerHTML = html;
   viewer.showModal();
   sharpen(viewer, openMedia);
-  unzoom = zoomer(viewer);
+  unzoom = still ? () => {} : zoomer(viewer);
 }
 viewer.addEventListener('click', (e) => {
   const size = e.target.closest('button[data-size]');
@@ -457,6 +495,11 @@ app.addEventListener('click', (e) => {
 });
 
 function filterBar(s, active) {
+  if (focusCat) {
+    const subs = subsOf(s, focusCat.id).filter((c) => liveWorks(s).some((w) => inCat(s, w, c.id)));
+    const b = (id, label) => `<button type="button" class="chip" data-filter="${esc(id)}" aria-pressed="${id === active}">${esc(label)}</button>`;
+    return subs.length ? `<div class="filters">${b(focusCat.id, ui().all)}${subs.map((c) => b(c.id, t(c.name))).join('')}</div>` : '';
+  }
   const items = liveWorks(s), has = (id) => items.some((w) => inCat(s, w, id));
   const cur = s.categories.find((c) => c.id === active), top = cur ? parentOf(s, cur) || cur.id : 'all';
   const b = (id, label, on, cls = '') => `<button type="button" class="chip${cls}" data-filter="${esc(id)}" aria-pressed="${on}">${esc(label)}</button>`;
