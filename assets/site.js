@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 27;
+export const BUILD = 28;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -329,9 +329,19 @@ function renderLinks() {
       ${items ? `<ul class="lks">${items}</ul>` : preview ? '<p class="lbio">ضيف لينكات من اللوحة علشان تظهر هنا.</p>' : ''}
       ${wa ? `<div class="rv lwa" style="--i:${all.length + 3}">${wa}</div>` : ''}
       ${L.noBack ? '' : `<a class="btn ghost lhome rv" href="./" style="--i:${all.length + 4}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${esc(t(L.back) || (lang === 'ar' ? 'شوف البورتفوليو' : 'See the portfolio'))}</a>`}
-    </main></div>`;
+    </main>${footer()}</div>`;
   fitMark();
   animate();
+}
+
+// سطر حقوق الملكية في آخر الصفحة خالص. {year} بتبقى السنة الحالية
+function footer() {
+  const ft = C.footer || {};
+  if (ft.off) return '';
+  const def = lang === 'ar' ? 'جميع الحقوق محفوظة © {year} {name}' : '© {year} {name}. All rights reserved.';
+  // الاسم والسنة بيتعزلوا علشان العربي والإنجليزي مايتلخبطوش في نفس السطر
+  const text = esc(t(ft.text) || def).replaceAll('{year}', `<bdi>${new Date().getFullYear()}</bdi>`).replaceAll('{name}', `<bdi>${esc(C.brand.name)}</bdi>`);
+  return `<footer class="foot"><p dir="${t(ft.text) ? 'auto' : lang === 'ar' ? 'rtl' : 'ltr'}">${text}</p></footer>`;
 }
 
 function shown(s) {
@@ -368,7 +378,7 @@ function render() {
       ${links.length ? `<details class="menu"><summary>${ui().menu}</summary><ul>${links.map(([id, l]) => `<li><a href="#${esc(id)}">${esc(l)}</a></li>`).join('')}</ul></details>` : ''}
       ${langButton(C.brand)}${C.contact.hideNav ? '' : cta()}
     </header>
-    <main>${list.map((s, i) => { const r = R[s.type](s), from = i ? toneOf(list[i - 1]) : toneOf(s), melt = s.type !== 'hero' && from !== toneOf(s); return `<section style="--prev:var(--${from})" id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + toneOf(s)}${melt ? ' melt' : ''} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>`;
+    <main>${list.map((s, i) => { const r = R[s.type](s), from = i ? toneOf(list[i - 1]) : toneOf(s), melt = s.type !== 'hero' && from !== toneOf(s); return `<section style="--prev:var(--${from})" id="${esc(s.id)}" data-sec="${esc(s.id)}" class="sec ${s.type === 'hero' ? '' : 't-' + toneOf(s)}${melt ? ' melt' : ''} ${r.cls || ''}">${r.back || ''}<div class="in">${r.html}</div></section>`; }).join('')}</main>${footer()}`;
   fitMark();
   animate();
 }

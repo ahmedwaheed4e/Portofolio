@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 27;
+const BUILD = 28;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -599,6 +599,9 @@ const PANELS = {
   contact() {
     const k = S.content.contact;
     return ['التواصل', text(k, 'whatsapp', 'رقم الواتساب', { ltr: true, type: 'tel', ph: '201000000000', hint: 'بكود الدولة ومن غير +، زي 20 لمصر.' }), both(k, 'cta', 'نص الزرار'), text(k, 'ctaUrl', 'لينك تاني للزرار (اختياري)', { ltr: true, ph: 'https://', hint: 'لو كتبت لينك هنا الزرار هيفتحه بدل الواتساب.' }), check(k, 'hideNav', 'اخفي الزرار من الهيدر'), both(k, 'waText', 'الرسالة اللي بتتكتب للعميل تلقائياً', { long: true }), text(k, 'email', 'الإيميل (اختياري)', { ltr: true, type: 'email' }),
+      h('span', { class: 'lbl' }, 'حقوق الملكية في آخر الموقع'),
+      (() => { const ft = (S.content.footer ||= { text: bi() }); return h('div', {}, check(ft, 'off', 'اخفي سطر حقوق الملكية', paintForm)); })(),
+      !S.content.footer.off && both(S.content.footer, 'text', 'النص', { hint: 'لو فاضي: جميع الحقوق محفوظة © السنة واسم البراند. اكتب {year} علشان تبقى السنة الحالية لوحدها، و{name} لاسم البراند.' }),
       h('span', { class: 'lbl' }, 'لينكات السوشيال'), h('p', { class: 'hint' }, `الأيقونة بتظهر لوحدها من اللينك: ${KNOWN.join('، ')}. لأي موقع تاني ارفع أيقونته.`),
       list(k.socials, { name: (x) => x.label || socialIcon(x.url).name, note: (x) => (x.icon ? 'أيقونة مرفوعة' : socialIcon(x.url).known ? 'أيقونته جاهزة' : 'أيقونة عامة'), add: 'ضيف لينك', make: () => ({ label: '', url: '' }),
         body: (x, r) => [text(x, 'url', 'اللينك', { ltr: true, ph: 'https://', after: r }), text(x, 'label', 'الاسم (اختياري)', { hint: 'بيظهر لما الماوس يقف على الأيقونة.', after: r }), image(x, 'icon', 'أيقونة خاصة (اختياري)', { max: 256, hint: 'SVG أو PNG شفاف بلون فاتح.' })] })];
