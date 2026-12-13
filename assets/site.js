@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 28;
+export const BUILD = 29;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -225,7 +225,9 @@ const inCat = (s, w, id) => w.cat === id || subsOf(s, id).some((c) => c.id === w
 const inWall = (w, top) => w.wall ?? !top.includes(w);
 function wallTiles(s, cat) {
   const top = staged(s), items = focusCat ? liveWorks(s) : liveWorks(s).filter((w) => inWall(w, top));
-  const list = cat === 'all' ? items : items.filter((w) => inCat(s, w, cat));
+  // قسم "لوحده": شغله مش بيظهر في "الكل"، بس لما حد يختار القسم ده
+  const solo = (w) => { const c = s.categories.find((x) => x.id === w.cat); return !!c && (c.solo || !!s.categories.find((p) => p.id === parentOf(s, c))?.solo); };
+  const list = cat === 'all' ? items.filter((w) => !solo(w)) : items.filter((w) => inCat(s, w, cat));
   return list.map((w, i) => tile(w, i % 4)).join('').replaceAll('class="tile"', 'class="tile rv"');
 }
 

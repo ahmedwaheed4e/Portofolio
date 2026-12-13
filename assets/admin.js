@@ -7,7 +7,7 @@ import { FONTS, ITERATIONS, esc, waLink, alwaysPlain, toB64, deriveKey, encryptB
 // اللوحة ماتشتغلش جوه صفحة تانية، علشان محدش يخدعك تدوس على حاجة وهي مستخبية
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 // لو المتصفح فاتح نسخة قديمة من اللوحة، بنفتح الجديدة لوحدنا. المسودة محفوظة على الجهاز فمش بتضيع
-const BUILD = 28;
+const BUILD = 29;
 fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -550,7 +550,7 @@ const EDIT = {
     ...stageForm(s),
     h('span', { class: 'lbl' }, 'الأقسام'),
     h('p', { class: 'hint' }, 'تقدر تعمل قسم جوه قسم، زي "كأس العالم" جوه "تصميمات رياضية". ولكل قسم لينك يفتحه لوحده. لقسم قبل وبعد: اعمل قسم، وفي كل عمل جواه ضيف صورة "قبل".'),
-    list(s.categories, { name: (c) => catName(s, c), add: 'ضيف قسم', make: () => ({ name: bi(), parent: '' }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r }), parentPick(s, c, r), catLink(c)] })],
+    list(s.categories, { name: (c) => catName(s, c), note: (c) => (c.solo ? 'لوحده' : ''), add: 'ضيف قسم', make: () => ({ name: bi(), parent: '' }), body: (c, r) => [both(c, 'name', 'اسم القسم', { after: r }), parentPick(s, c, r), check(c, 'solo', 'شغل القسم ده يظهر بس لما حد يختاره (مش في "الكل")', r), catLink(c)] })],
   services: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
     list(s.items, { name: (x) => label(x.title), add: 'ضيف خدمة', make: () => ({ on: true, title: bi(), text: bi(), price: bi() }), body: (x, r) => [both(x, 'title', 'الخدمة', { after: r }), both(x, 'text', 'الوصف', { long: true }), both(x, 'price', 'السعر (اختياري)')] })],
   reviews: (s) => [both(s, 'title', 'العنوان'), both(s, 'text', 'الوصف', { long: true }),
