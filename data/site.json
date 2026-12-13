@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "0535ab4451cb",
+ "rev": "3819d9484f76",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -1019,7 +1019,7 @@
       "id": "c0c3282a",
       "on": true,
       "featured": false,
-      "cat": "cafd9e5f",
+      "cat": "social",
       "ratio": 0.8,
       "title": {
        "ar": "",
