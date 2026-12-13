@@ -514,11 +514,16 @@ html[lang=ar] :is(h1, blockquote) { text-align: right; }
 .ba { --p: 50%; }
 .ba-a, .ba-line { translate: var(--p) 0; }
 .ba-in { translate: calc(var(--p) * -1) 0; }
-.has-ba.ease .ba-a, .has-ba.ease .ba-line, .has-ba.ease .ba-in { transition: translate .45s var(--out); }
-@media (hover: hover) and (pointer: fine) { .has-ba { cursor: ew-resize; } }
+
 .ba-line { position: absolute; inset: 0; pointer-events: none; }
 .ba-line::before { content: ''; position: absolute; inset-block: 0; left: -1.5px; width: 3px; background: #fff; box-shadow: 0 0 .9rem color-mix(in srgb, var(--primary) 80%, transparent), 0 0 0 1px #0003; }
-.ba-line::after { content: '‹ ›'; position: absolute; top: 50%; left: 0; translate: -50% -50%; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--primary); color: #fff; font: 700 .95rem/1 system-ui; letter-spacing: .1em; box-shadow: 0 .3rem 1rem #0007; }
+/* الدايرة: دي بس اللي بتتمسك وتتسحب */
+.ba-knob { position: absolute; top: 50%; left: 0; z-index: 3; translate: -50% -50%; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--primary); color: #fff; box-shadow: 0 .3rem 1rem #0007, 0 0 0 2px #fff; pointer-events: auto; touch-action: none; cursor: grab; transition: scale .2s; }
+.ba-knob::before { content: '‹ ›'; font: 700 1rem/1 system-ui; letter-spacing: .1em; }
+.ba-knob::after { content: ''; position: absolute; inset: -.7rem; border-radius: 50%; }
+.ba-knob:hover { scale: 1.12; }
+.has-ba.grab, .has-ba.grab .ba-knob { cursor: grabbing; }
+.has-ba.grab .ba-knob { scale: 1.18; }
 .ba-t { position: absolute; top: .55rem; z-index: 2; padding: .1rem .6rem; border-radius: 6px; font-size: .78rem; font-weight: 700; color: #fff; background: #000a; backdrop-filter: blur(4px); }
 .ba-t.bt { left: .55rem; }
 .ba-t.at { right: .55rem; background: color-mix(in srgb, var(--primary) 85%, transparent); }

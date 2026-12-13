@@ -12,7 +12,7 @@ import { FONTS, esc, safeUrl, waLink, alwaysPlain, openEnvelope, decryptBytes, m
 
 const app = document.getElementById('app');
 // لو المتصفح فاتح نسخة قديمة من الموقع من الكاش، بنفتح الجديدة لوحدنا
-export const BUILD = 30;
+export const BUILD = 31;
 if (!/[?&]preview/.test(location.search)) fetch('assets/build.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((b) => {
   b = parseInt(b, 10);
   const u = new URL(location.href);
@@ -186,7 +186,7 @@ function ratioName(r) {
 function tile(w, i, stage, quiet) {
   const a = ratioOf(w), sizes = stage ? `(max-width: 860px) min(62vw, ${Math.round(a * 260)}px), ${Math.round(a * 418)}px` : `(max-width: 860px) min(66vw, ${Math.round(a * 170)}px), min(92vw, ${Math.round(a * 330)}px)`;
   // قبل وبعد: الصورتين فوق بعض، وخط بيتحرك بينهم لوحده
-  const ba = w.image && w.before ? `<span class="ba" aria-hidden="true">${img(w.before, '', false, { sizes, full: false })}<span class="ba-a"><span class="ba-in">${img(w.image, '', false, { sizes, full: false })}</span></span><i class="ba-line"></i><b class="ba-t bt">${ui().before}</b><b class="ba-t at">${ui().after}</b></span>` : '';
+  const ba = w.image && w.before ? `<span class="ba" aria-hidden="true">${img(w.before, '', false, { sizes, full: false })}<span class="ba-a"><span class="ba-in">${img(w.image, '', false, { sizes, full: false })}</span></span><i class="ba-line"><b class="ba-knob"></b></i><b class="ba-t bt">${ui().before}</b><b class="ba-t at">${ui().after}</b></span>` : '';
   const body = ba ? ba + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '') : w.image
     ? img(w.image, t(w.title), false, { sizes, full: false }) + (t(w.title) ? `<span class="cap">${esc(t(w.title))}</span>` : '')
     : `<span class="ph"><span>${esc(t(w.title))}</span><small dir="ltr">${ratioName(ratioOf(w))}</small></span>`;
@@ -487,21 +487,32 @@ viewer.addEventListener('click', (e) => {
 });
 viewer.addEventListener('close', () => { unzoom(); viewer.innerHTML = ''; });
 
-// سلايدر قبل وبعد في الأعمال: بيمشي مع الماوس، ولما الماوس يمشي بيرجع النص بالراحة
+// سلايدر قبل وبعد في الأعمال: بيتحرك بس لما تمسك الدايرة وتسحبها. باقي الصورة بيفتح العمل عادي
+let baDrag = null;
+app.addEventListener('pointerdown', (e) => {
+  const knob = e.target.closest?.('.ba-knob');
+  if (!knob || e.button) return;
+  e.preventDefault(); e.stopPropagation(); // الشريط المتحرك مايتسحبش معاها
+  const tile = knob.closest('.has-ba');
+  baDrag = { id: e.pointerId, ba: tile.querySelector('.ba'), tile };
+  try { knob.setPointerCapture(e.pointerId); } catch {}
+  tile.classList.add('grab');
+}, true);
 app.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  const tile = e.target.closest?.('.has-ba'), ba = tile?.querySelector('.ba');
-  if (!ba) return;
-  const r = ba.getBoundingClientRect();
-  tile.classList.remove('ease');
-  ba.style.setProperty('--p', (Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100).toFixed(2) + '%');
+  if (!baDrag || e.pointerId !== baDrag.id) return;
+  const r = baDrag.ba.getBoundingClientRect();
+  baDrag.ba.style.setProperty('--p', (Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 100).toFixed(2) + '%');
+  baDrag.moved = true;
 });
-app.addEventListener('pointerout', (e) => {
-  const tile = e.target.closest?.('.has-ba');
-  if (!tile || tile.contains(e.relatedTarget)) return;
-  tile.classList.add('ease');
-  tile.querySelector('.ba')?.style.removeProperty('--p');
-});
+const baUp = (e) => {
+  if (!baDrag || e.pointerId !== baDrag.id) return;
+  baDrag.tile.classList.remove('grab');
+  baDrag.tile.dataset.held = '1'; // الضغطة اللي بعد السحب ماتفتحش العمل
+  setTimeout(() => { if (baDrag?.tile) delete baDrag.tile.dataset.held; baDrag = null; }, 0);
+};
+app.addEventListener('pointerup', baUp);
+app.addEventListener('pointercancel', baUp);
+app.addEventListener('click', (e) => { const t = e.target.closest?.('[data-held]'); if (t || e.target.closest?.('.ba-knob')) { e.preventDefault(); e.stopPropagation(); } }, true);
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-filter],[data-work],[data-shot],[data-lang],.menu a');
   if (preview) {
