@@ -1,7 +1,7 @@
 {
  "v": 1,
  "visibility": "public",
- "rev": "b1359736b6e1",
+ "rev": "31cdaaeababa",
  "content": {
   "brand": {
    "name": "DragonX",
@@ -409,7 +409,7 @@
      {
       "id": "d57d49e2",
       "on": true,
-      "featured": false,
+      "featured": true,
       "cat": "thumb",
       "ratio": 1.7771701982228298,
       "title": {
@@ -426,12 +426,13 @@
       },
       "image": "134cf6d9aa66fc03c751.webp",
       "gallery": [],
-      "link": ""
+      "link": "",
+      "wall": true
      },
      {
       "id": "67850043",
       "on": true,
-      "featured": false,
+      "featured": true,
       "cat": "thumb",
       "ratio": 1.7771701982228298,
       "title": {
@@ -448,7 +449,8 @@
       },
       "image": "5f51986c383f0d818514.webp",
       "gallery": [],
-      "link": ""
+      "link": "",
+      "wall": true
      },
      {
       "id": "04271b82",
@@ -503,7 +505,7 @@
      {
       "id": "d4c1e4d7",
       "on": true,
-      "featured": false,
+      "featured": true,
       "cat": "thumb",
       "ratio": 1.7778,
       "title": {
@@ -520,7 +522,8 @@
       },
       "image": "8a651222da96576fcd6f.webp",
       "gallery": [],
-      "link": ""
+      "link": "",
+      "wall": true
      },
      {
       "id": "7db1b932",
@@ -3172,7 +3175,9 @@
        "en": ""
       },
       "image": "c537f42265da5a1408eb.jpg",
-      "gallery": [],
+      "gallery": [
+       "b05fd2ccb3989d1fa8d8.webp"
+      ],
       "link": ""
      },
      {
@@ -7240,6 +7245,22 @@
      "m": {
       "w": 688,
       "p": "0b6825580ad438af6f0a9f3925b7149b449571de"
+     }
+    }
+   },
+   "b05fd2ccb3989d1fa8d8.webp": {
+    "w": 1638,
+    "h": 2048,
+    "p": "2d54da58d9d13c794c3b3dfdd3acb257da941ebc",
+    "q": "data:image/webp;base64,UklGRpACAABXRUJQVlA4WAoAAAAgAAAADwAAEwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggogAAABAFAJ0BKhAAFAA+0VSjS6gkoyGwCAEAGglsAJ0ygtP/GPbf4tfVjuTlClPlprXBMugA/uo2X8l9HjeaaUUwyXhVn/QM9JXeIOy2owlA08lPXCwXVV9pw3Uhcl4HDtwuASvF9nhrIoxd/+LljtD8lGk5ziDS4X1EL2DjbPj8js/HhcE23D+OrX5XsZS7JaXawKbJq9TJAL58XxVVxk1Qoo6AAA==",
+    "v": {
+     "s": {
+      "w": 336,
+      "p": "0b66e0b1b8b50852b51fc8e2d61a425137cdb4ac"
+     },
+     "m": {
+      "w": 688,
+      "p": "abe9049204ad0bdef080d51e70736e5ed7ee0baf"
      }
     }
    }
